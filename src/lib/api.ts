@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SUPABASE_KEY, SUPABASE_URL } from "./config";
 import type { Dashboard, Result, Saved, Word } from "./types";
 
@@ -67,13 +67,33 @@ export function useDashboard() {
     let on = true, again: ReturnType<typeof setTimeout> | undefined;
     if (!board) try { const old = JSON.parse(localStorage.getItem("step-dash") ?? "null"); if (old?.day === day()) set(old.d); } catch {}
     const run = () => void settled().then(() => student<Dashboard>("get_dashboard")).then((d) => {
-      board = d; try { localStorage.setItem("step-dash", JSON.stringify({ day: day(), d })); } catch {}
+      learn(d); try { localStorage.setItem("step-dash", JSON.stringify({ day: day(), d })); } catch {}
       if (on) set(d);
     }).catch(() => { if (on) again = setTimeout(run, 5000); });
     run(); return () => { on = false; clearTimeout(again); };
   }, []);
   return { data };
 }
+
+function learn(d: Dashboard) { board = d; kept = new Set(d.saved ?? []); tell(); }
+
+// ---- saved questions: shown at once, stored behind
+let kept: Set<string> | null = null, asking = false;
+const ears = new Set<() => void>(), tell = () => ears.forEach((f) => f());
+const listen = (f: () => void) => {
+  ears.add(f);
+  if (!kept && !asking) { asking = true; void student<Dashboard>("get_dashboard").then(learn).catch(() => {}).finally(() => { asking = false; }); }
+  return () => { ears.delete(f); };
+};
+export const useKept = (id: string) => useSyncExternalStore(listen, () => !!kept?.has(id), () => false);
+export function keep(id: string, on: boolean) {
+  const put = (v: boolean) => { kept = new Set(kept ?? []); if (v) kept.add(id); else kept.delete(id); if (board) board = { ...board, saved: [...kept] }; tell(); };
+  put(on); void save(student("set_saved", { p_question: id, p_on: on })).catch(() => put(!on));
+}
+/** the practice set played last, so its result can offer another round */
+let loose = "/mistakes";
+export const setLoose = (path: string) => { loose = path; };
+export const lastLoose = () => loose;
 
 export type Attempt = { id: string; time: number; answers: Record<string, Saved> };
 /** open attempts by model, mode and passage */

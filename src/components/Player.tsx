@@ -7,6 +7,7 @@ import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { clock, confetti, count, Failed, Icon, Loading, Rich } from "./bits";
 import PassageText from "./PassageText";
+import { Keep } from "./Keep";
 import { Say } from "./Say";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
@@ -191,7 +192,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           <div key={q.id} className={back ? "turn back" : "turn"}>
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
-          <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /></div>
+          <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
           <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} /></h2>
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">

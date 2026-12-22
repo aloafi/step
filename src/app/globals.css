@@ -288,3 +288,7 @@ img { max-width: 100%; height: auto; display: block; }
 [data-theme="dark"] .say-row.live { background: rgb(38 45 50 / .96); }
 [data-theme="dark"] .flame:not(.lit) { opacity: .75; } [data-theme="dark"] .flame:not(.lit) .edge { fill: #5c6368; stroke: #5c6368; } [data-theme="dark"] .flame:not(.lit) .fire { fill: #7b8389; }
 [data-theme="dark"] .reading figure img { background: #fff; }
+
+.links { display: grid; gap: 10px; margin-top: 16px; } .links .linkbar { margin: 0; } .linkbar[class*=" c-"] { background: var(--cs); color: var(--ink); }
+.keep { width: 44px; height: 44px; margin-inline-start: auto; display: grid; place-items: center; border-radius: 13px; color: var(--mute); transition: color .15s; } .keep:active { transform: scale(.85); }
+.keep[aria-pressed="true"] { color: var(--violet-d); } .keep[aria-pressed="true"] path { fill: currentColor; } .keep[aria-pressed="true"] svg { animation: pop .3s cubic-bezier(.3, 1.7, .5, 1); } [data-theme="dark"] .keep[aria-pressed="true"] { color: var(--violet); }

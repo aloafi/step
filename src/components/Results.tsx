@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { results, student, useLoad } from "@/lib/api";
+import { lastLoose, results, student, useLoad } from "@/lib/api";
 import type { Result } from "@/lib/types";
 import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 
@@ -23,7 +23,7 @@ export default function Results({ id }: { id: string }) {
   if (!r) return <Loading />;
   const pct = goal, blank = r.blank > r.total / 2;
   const items = only === "all" ? r.items : r.items.filter((x) => x.ok && x.c !== true);
-  const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : "/mistakes";
+  const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : lastLoose();
   return (
     <div className="page">
       <Top back={r.model ? `/m/${r.model}` : "/"} />
@@ -32,7 +32,7 @@ export default function Results({ id }: { id: string }) {
         <div className="c-green"><b>{r.correct}</b><span>صحيحة</span></div><div className="c-red"><b>{r.wrong}</b><span>خاطئة</span></div>
         {r.blank > 0 ? <div><b>{r.blank}</b><span>بلا إجابة</span></div> : null}<div><b dir="ltr">{clock(r.time)}</b><span>الوقت</span></div>
       </div>
-      <div className="row" style={{ justifyContent: "center" }}><Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link><Link className="btn ghost" href={again}>أعد المحاولة</Link>{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
+      <div className="row" style={{ justifyContent: "center" }}><Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link><Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : lastLoose() === "/quick" ? "عشرة أخرى" : "أعد المحاولة"}</Link>{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
       <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>
       {items.map((q) => {
         const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;

@@ -17,6 +17,11 @@ export default function Home({ catalog }: { catalog: Catalog }) {
           <div className="grow"><strong dir="ltr" style={{ textAlign: "right" }}>{d.last.title}</strong><span className="sub">{d.last.answered} من {d.last.total}</span></div>
           <Link className="btn c-green" href={`/m/${d.last.model}/play?mode=${d.last.mode}${d.last.passage ? `&p=${d.last.passage}` : ""}`}>أكمل</Link>
         </div>
+      ) : d ? (
+        <div className="resume">
+          <div className="grow"><strong>تدريب سريع</strong><span className="sub">10 أسئلة قواعد</span></div>
+          <Link className="btn c-green" href="/quick">ابدأ</Link>
+        </div>
       ) : null}
       <Progress d={d} catalog={catalog} />
       <nav className="sections" aria-label="الأقسام">
@@ -33,7 +38,11 @@ export default function Home({ catalog }: { catalog: Catalog }) {
           );
         })}
       </nav>
-      {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{d.mistakes}</span></Link> : null}
+      <div className="links">
+        {d?.last ? <Link className="linkbar c-green" href="/quick"><span>تدريب سريع</span><span>10 أسئلة قواعد</span></Link> : null}
+        {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{d.mistakes}</span></Link> : null}
+        {d?.saved?.length ? <Link className="linkbar c-violet" href="/saved"><span>الأسئلة المحفوظة</span><span>{d.saved.length}</span></Link> : null}
+      </div>
       <footer className="foot"><Install /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
     </div>
   );

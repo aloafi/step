@@ -1,0 +1,21 @@
+"use client";
+import Link from "next/link";
+import { settled, setLoose, student, useLoad } from "@/lib/api";
+import type { Passage, Question } from "@/lib/types";
+import { Failed, Loading } from "./bits";
+import Player from "./Player";
+
+const KINDS = {
+  mistakes: { fn: "get_mistakes", none: "لا توجد أخطاء للمراجعة", tone: "red" },
+  saved: { fn: "get_saved", none: "لم تحفظ أي سؤال بعد", tone: "violet" },
+  quick: { fn: "get_quick", none: "لا توجد أسئلة الآن", tone: "green" },
+} as const;
+/** Practice sets gathered from many models: past mistakes, saved questions, or ten quick ones. */
+export default function Loose({ kind }: { kind: keyof typeof KINDS }) {
+  const k = KINDS[kind];
+  const { data, failed, retry } = useLoad(() => settled().then(() => { setLoose(`/${kind}`); return student<{ questions: Question[]; passages: Passage[] }>(k.fn); }));
+  if (failed) return <Failed retry={retry} />;
+  if (!data) return <Loading />;
+  if (!data.questions.length) return <div className="empty"><strong>{k.none}</strong>{kind === "saved" ? <p>اضغط علامة الحفظ بجانب أي سؤال ليظهر هنا</p> : null}<Link className="btn" href="/">الرئيسية</Link></div>;
+  return <Player modelId={null} mode="learning" passages={data.passages} questions={data.questions} exit="/" tone={k.tone} />;
+}
