@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef } from "react";
 import { passageTitle, type Passage } from "@/lib/types";
-import { sentences } from "@/lib/spoken";
+import { passageLines } from "@/lib/spoken";
 import { useVoice } from "@/lib/voice";
 import { Rich } from "./bits";
 import { Say } from "./Say";
 
 export default function PassageText({ p, tone }: { p: Passage; tone: number }) {
-  const lines = useMemo(() => (p.text?.split("\n").filter(Boolean) ?? []).map((t) => ({ head: t.startsWith("## "), bits: sentences(t.replace(/^## /, "")) })), [p.text]);
+  const lines = useMemo(() => passageLines(p.text), [p.text]);
   const id = `p:${p.id}`, voice = useVoice(), box = useRef<HTMLElement>(null);
-  const pieces = useMemo(() => lines.flatMap((l, i) => l.bits.map((text, k) => ({ key: `${id}.${i}.${k}`, text }))), [lines, id]);
+  const pieces = useMemo(() => lines.flatMap((l, i) => l.bits.map((text, k) => ({ key: `${id}.${i}.${k}`, text, clip: `${p.id}.${i}-${k}` }))), [lines, id, p.id]);
   useEffect(() => { if (voice.group === id) box.current?.querySelector(".saying")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [voice.key, voice.group, id]);
   return (
     <>

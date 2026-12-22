@@ -19,3 +19,5 @@ export function sentences(t: string): string[] {
   }
   return out;
 }
+/** a passage as lines of sentences; the page and the voice must cut it the same way */
+export const passageLines = (text: string | null) => (text?.split("\n").filter(Boolean) ?? []).map((t) => ({ head: t.startsWith("## "), bits: sentences(t.replace(/^## /, "")) }));

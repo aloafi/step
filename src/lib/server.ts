@@ -10,4 +10,6 @@ async function get<T>(fn: string, query = ""): Promise<T> {
   return r.json();
 }
 export const getCatalog = () => get<Catalog>("get_catalog");
+/** word list by id, for the voice */
+export const getWords = () => get<Record<string, { w: string; s: string }>>("get_words");
 export const getModel = (id: string) => (/^[grl]\d{2}$/.test(id) ? get<Model | null>("get_model", `?p_id=${id}`) : Promise.resolve(null));

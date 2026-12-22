@@ -48,7 +48,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
 
   const voice = useVoice(), auto = voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
-  const pieces = useMemo<Piece[]>(() => (q ? [{ key: `${q.id}.q`, text: q.text, clip: `${q.id}.q` }, ...q.opts.map((o) => ({ key: `${q.id}.${o.l}`, text: o.t, clip: `${q.id}.${o.l}` }))].map((x) => (q.id[0] === "l" ? x : { key: x.key, text: x.text })) : []), [q]);
+  const pieces = useMemo<Piece[]>(() => (q ? [{ key: `${q.id}.q`, text: q.text, clip: `${q.id}.q` }, ...q.opts.map((o) => ({ key: `${q.id}.${o.l}`, text: o.t, clip: `${q.id}.${o.l}` }))] : []), [q]);
   const saying = (part: string) => (voice.key === `${q?.id}.${part}` ? "saying" : "");
   useEffect(() => stop, []);
   // reads each question as it appears; turning the switch on also starts the one on screen

@@ -1,17 +1,26 @@
-import { getModel } from "@/lib/server";
-import { partText, spoken } from "@/lib/spoken";
+import { getModel, getWords } from "@/lib/server";
+import { partText, passageLines, spoken } from "@/lib/spoken";
 
-// ElevenLabs "Mike". Only text already on the site can be spoken: the address names a question part, never free text.
+// ElevenLabs "Mike". Only text already on the site can be spoken: the address names a question part, a passage sentence or a word, never free text.
 const VOICE = "cBTYF7NiJbR8Bvmdeuse";
-const SECTIONS = process.env.VOICE_SECTIONS ?? "l";
+const SECTIONS = process.env.VOICE_SECTIONS ?? "lgrv"; // l listening, g grammar, r reading, v words
 const none = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 
+/** l03-q001.A, r44-p02.3-1 (line and sentence) or v001.w */
+async function lookup(id: string): Promise<string> {
+  const word = /^(v\d{3})\.([ws])$/.exec(id); if (word) return (await getWords())[word[1]]?.[word[2] as "w" | "s"] ?? "";
+  const m = /^([grl]\d{2})-(?:([a-z]\d{2,3})\.(q|[A-E])|([a-z]\d{2,3})\.(\d{1,3})-(\d{1,3}))$/.exec(id); if (!m) return "";
+  const model = await getModel(m[1]); if (!model) return "";
+  if (m[4]) return passageLines(model.passages.find((p) => p.id === `${m[1]}-${m[4]}`)?.text ?? null)[Number(m[5])]?.bits[Number(m[6])] ?? "";
+  const q = model.questions.find((x) => x.id === `${m[1]}-${m[2]}`); return q ? partText(q, m[3]) : "";
+}
+
 export async function GET(_: Request, { params }: { params: Promise<{ clip: string }> }) {
-  const m = /^(([grl])\d{2})-([qn]\d{3})\.(q|[A-E])$/.exec((await params).clip), key = process.env.ELEVENLABS_API_KEY;
-  if (!m) return none(404);
-  if (!key || !SECTIONS.includes(m[2])) return none(503);
-  const q = (await getModel(m[1]))?.questions.find((x) => x.id === `${m[1]}-${m[3]}`), text = q ? spoken(partText(q, m[4])) : "";
-  if (!text || text.length > 600) return none(404);
+  const id = (await params).clip, key = process.env.ELEVENLABS_API_KEY;
+  if (!/^[lgrv]\d/.test(id)) return none(404);
+  if (!key || !SECTIONS.includes(id[0])) return none(503);
+  const text = spoken(await lookup(id));
+  if (!text || text.length > 700) return none(404);
   // kept by the platform cache, so each sentence is paid for once
   const ask = () => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_64`, {
     method: "POST", cache: "force-cache", headers: { "xi-api-key": key, "Content-Type": "application/json" },

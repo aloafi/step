@@ -7,7 +7,7 @@ import { stop } from "@/lib/voice";
 import { confetti, Failed, Icon, Loading, Stairs, Top } from "./bits";
 import { Say } from "./Say";
 
-const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w }, { key: `${w.id}.s`, text: w.s }];
+const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
 
 const load = () => student<Word[]>("get_vocab");
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };

@@ -22,7 +22,7 @@ Practice site for the STEP English test: reading, grammar, listening and synonym
 
 ## Read aloud
 
-`src/lib/voice.ts` reads questions, options, passages and words. The voice built into the device is free and always available. Listening questions use the ElevenLabs voice "Mike" through `/api/say` when the Vercel project has the environment variable `ELEVENLABS_API_KEY` (redeploy after adding it). If the service fails or runs out of credit, the device voice takes over. The route accepts question ids only, never free text. `VOICE_SECTIONS` (default `l`) can add `r` or `g`; the client in `Player.tsx` must allow them too.
+`src/lib/voice.ts` reads questions, options, passages and words. The voice built into the device is free and always available. Every section uses the ElevenLabs voice "Mike" through `/api/say` when the Vercel project has the environment variable `ELEVENLABS_API_KEY` (redeploy after adding it). A sentence is generated the first time someone plays it, then kept. If the service fails or runs out of credit, the device voice takes over. The route accepts ids only (`l03-q001.A`, `r44-p02.3-1`, `v001.w`), never free text. `VOICE_SECTIONS` (default `lgrv`: listening, grammar, reading, words) limits which sections spend credit; for example `lv`. The whole site is about 700,000 characters (roughly 350,000 credits), listening and words about 46,000 characters. The answer line of open questions always uses the device voice, so no address reveals an answer.
 
 ## Adding a file
 
