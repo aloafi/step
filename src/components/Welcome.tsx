@@ -82,7 +82,7 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
       onKeyDown={(e) => { if (e.key === "Escape" && typing) back(); }}>
       <canvas ref={cv} aria-hidden="true" />
       {spot ? <div className="spot-fire" aria-hidden="true" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, "--w": `${Math.round(spot.tall * 0.86)}px` } as React.CSSProperties}><Flame lit /></div> : null}
-      {flat ? <div className="flat-art" aria-hidden="true"><Flame lit /><Stairs value={stage === "home" ? 0.2 : stage === "done" ? 1 : (i + 2) / 5} /></div> : null}
+      {flat ? ["night", "dawn"].map((k) => <div key={k} className={`flat-art ${k}`} aria-hidden="true"><img src={`/figures/gate-${k}.webp`} alt="" /><div><Flame lit /></div></div>) : null}
       <div className="gate-ui">
         <header>{typing ? <button type="button" className="round" onClick={back} aria-label="رجوع"><Icon name="back" /></button> : <span className="brand"><Stairs /><span>STEP MASTER</span></span>}</header>
         <div className="gate-panel" ref={panel}>
