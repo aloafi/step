@@ -51,8 +51,8 @@ export default function Progress({ d, catalog }: { d: Dashboard | null | undefin
       <div>
         <div className="streak">
           <div className="top-line">
-            <Flame lit={lit} />
-            {streak ? <b className={streak > 99 ? "long" : undefined}>{streak}</b> : null}
+            <Flame lit={lit} n={streak} />
+            {streak ? <span className="sr">{streak}</span> : null}
           </div>
           {streak ? <strong>{run(streak)}</strong> : null}
           <p>{lit ? "سلسلتك محفوظة اليوم" : streak ? "حل سؤالًا اليوم حتى لا تنقطع" : "حل سؤالًا وابدأ سلسلتك"}</p>

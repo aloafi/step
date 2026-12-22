@@ -8,7 +8,8 @@ type Clip = { src: string; at: number[] };
 type State = { group: string | null; key: string | null; waiting: boolean; rate: number; auto: string | null; wpm: number; silent: boolean };
 
 const SILENCE = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA";
-const RATES = [1, 0.75, 1.25], PACES = [100, 130, 160, 200, 240];
+export const RATES = [0.75, 1, 1.25, 1.5, 2];
+const PACES = [100, 130, 160, 200, 240];
 const idle: State = { group: null, key: null, waiting: false, rate: 1, auto: null, wpm: 130, silent: false };
 let state = idle, ready = false, turn = 0, cloud = true, misses = 0, again = 0, player: HTMLAudioElement | null = null, release: (() => void) | null = null;
 const heard = new Set<() => void>(), clips = new Map<string, Promise<Clip>>();
@@ -47,8 +48,8 @@ export function stop() {
   turn++; release?.(); release = null; player?.pause(); synth()?.cancel(); speaking = null; tell("", 0);
   if (state.group) set({ group: null, key: null, waiting: false, silent: false });
 }
-export function setRate() {
-  const rate = RATES[(RATES.indexOf(state.rate) + 1) % RATES.length]; keep("step-rate", String(rate)); if (player) player.playbackRate = rate; set({ rate });
+export function setRate(rate: number) {
+  if (rate === state.rate || !RATES.includes(rate)) return; keep("step-rate", String(rate)); if (player) player.playbackRate = rate; set({ rate });
 }
 /** one step faster or slower; the light goes on from the word it is at */
 export function setPace(by: 1 | -1) { const wpm = PACES[Math.max(0, Math.min(PACES.length - 1, PACES.indexOf(state.wpm) + by))]; keep("step-wpm", String(wpm)); set({ wpm }); }
