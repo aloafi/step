@@ -1,4 +1,4 @@
-/** The streak's little fire: awake and flickering once today counts, grey and asleep until then. Moved by CSS transforms only, so it costs phones nothing. */
+/** The streak's little fire: alight and flickering once today counts, grey and nearly still until then. Moved by CSS transforms only, so it costs phones nothing. */
 const Shape = () => (
   <>
     <path className="lick a" d="M13 48C6 40 8 31 13 24c2 7 11 9 11 19z" />
@@ -13,11 +13,7 @@ export default function Flame({ lit }: { lit: boolean }) {
       <g className="edge"><Shape /></g>
       <g className="fire"><Shape /></g>
       <path className="heart" d="M33 31c1 8 14 13 14 24 0 8-6 12-15 12s-15-4-15-12c0-7 6-9 8-15 2 3 4 4 6 4 0-5 0-9 2-13z" />
-      <g className="face">
-        {lit ? <g className="eyes"><ellipse cx="25.5" cy="53" rx="3" ry="4" /><ellipse cx="38.5" cy="53" rx="3" ry="4" /><circle cx="26.6" cy="51.4" r="1.1" fill="#fff" /><circle cx="39.6" cy="51.4" r="1.1" fill="#fff" /></g>
-          : <path className="line" d="M22.5 53q3 2.6 6 0M35.5 53q3 2.6 6 0" />}
-        <path className="line" d={lit ? "M28.5 59.5q3.5 3.6 7 0" : "M30.5 60h3"} />
-      </g>
+      <path className="spot" d="M33 47c1 5 7 7 7 12 0 4-3 6.5-8 6.5s-8-2.5-8-6.5c0-4 3-5 4-8 1 1.5 2 2 3 2 0-2 1-4 2-6z" />
     </svg>
   );
 }
