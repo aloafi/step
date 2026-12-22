@@ -27,9 +27,9 @@ function Watch() {
 
 export default function Mock() {
   const { data, failed, retry } = useLoad(() => settled().then(async () => ({ open: await student<Paper | null>("get_mock") })));
-  const [set, setSet] = useState<Paper | null>(null), [busy, setBusy] = useState(0), [err, setErr] = useState(false);
+  const [set, setSet] = useState<Paper | null>(null), [busy, setBusy] = useState(0), [err, setErr] = useState(false), [ask, setAsk] = useState(0);
   const start = async (n: number) => {
-    if (busy) return; setBusy(n); setErr(false);
+    if (busy) return; setAsk(0); setBusy(n); setErr(false);
     try { setSet(await student<Paper>("get_mock", { p_size: n })); scrollTo({ top: 0 }); } catch { setErr(true); }
     setBusy(0);
   };
@@ -46,9 +46,13 @@ export default function Mock() {
         <p><i className="dot c-blue" />قراءة<i className="dot c-green" />قواعد</p>
         {open ? <button className="btn c-orange wide" onClick={() => setSet(open)}>أكمل اختبارك، باقي {count(left)}</button> : null}
         {err ? <div className="warn" role="alert">تعذّر الاتصال، أعد المحاولة</div> : null}
-        <div className="sizes">{SIZES.map((s) => <button key={s.n} className={`size-card c-${s.tone}`} aria-busy={busy === s.n} disabled={!!busy} onClick={() => void start(s.n)}><b>{s.n}</b><span>سؤالًا</span><small><Icon name="clock" size={18} />{s.time}</small></button>)}</div>
+        <div className="sizes">{SIZES.map((s) => <button key={s.n} className={`size-card c-${s.tone}`} aria-busy={busy === s.n} disabled={!!busy} onClick={() => (left < (open?.size ?? 0) ? setAsk(s.n) : void start(s.n))}><b>{s.n}</b><span>سؤالًا</span><small><Icon name="clock" size={18} />{s.time}</small></button>)}</div>
         <Link className="note" href="/s/listening">الاستماع له قسمه، لأن المصدر بلا تسجيلات صوتية</Link>
       </div>
+      {ask && open ? <div className="modal" onClick={(e) => { if (e.target === e.currentTarget) setAsk(0); }} onKeyDown={(e) => { if (e.key === "Escape") setAsk(0); }}>
+        <div role="dialog" aria-modal="true" aria-label="اختبار لم يكتمل"><h2>عندك اختبار لم يكتمل</h2><p>إذا بدأت اختبارًا جديدًا لن تستطيع إكماله.</p>
+          <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => void start(ask)}>ابدأ جديدًا</button><button autoFocus className="btn c-orange" style={{ flex: 1 }} onClick={() => setSet(open)}>أكمل اختبارك</button></div></div>
+      </div> : null}
     </div>
   );
 }
