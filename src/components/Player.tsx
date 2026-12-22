@@ -8,6 +8,7 @@ import { passageTitle, type Mode, type Passage, type Question, type Result, type
 import { clock, confetti, count, Failed, Icon, Loading, Rich } from "./bits";
 import PassageText from "./PassageText";
 import { Keep } from "./Keep";
+import Report from "./Report";
 import { Say } from "./Say";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
@@ -152,7 +153,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (!q || sheet || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input,textarea,select")) return;
+      if (!q || sheet || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input,textarea,select,.modal")) return;
       const k = e.code.startsWith("Digit") ? Number(e.code[5]) - 1 : /^Key[A-E]$/.test(e.code) ? "ABCDE".indexOf(e.code[3]) : -1;
       if (q.type === "mcq" && k >= 0 && q.opts[k]) { e.preventDefault(); void choose(q.opts[k].l); }
       else if (e.key === "Enter" && !(e.target as HTMLElement).closest("a,.say,.opts ~ *,.sheet button")) {
@@ -204,6 +205,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           ) : rev ? <div className="answer" dir="auto"><span data-say={`${q.id}.at`}><Rich text={rev.at ?? ""} words /></span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
           {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
           {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
+          {rev && q.type === "open" ? <Report id={q.id} /> : null}
           </div>
         </section>
       </main>
@@ -217,6 +219,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               {state === "bad" ? <p><bdi>{rev?.a}. {right}</bdi></p> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
+              <Report key={q.id} id={q.id} />
             </div>
           ) : null}
           {exam ? (

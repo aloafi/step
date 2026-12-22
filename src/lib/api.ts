@@ -42,6 +42,9 @@ export function secret(): string {
 
 export const student = <T,>(fn: string, body: object = {}) => rpc<T>(fn, { p_secret: secret(), ...body });
 
+/** takes over the progress of another browser */
+export function adopt(key: string) { memory = key; try { localStorage.setItem("step-key", key); localStorage.removeItem("step-dash"); } catch {} }
+
 /** Writes that are still on their way. Anything that reads progress waits for them first. */
 const pending = new Set<Promise<unknown>>();
 export function save<T>(p: Promise<T>): Promise<T> { pending.add(p); const off = () => void pending.delete(p); p.then(off, off); return p; }

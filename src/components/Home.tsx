@@ -5,6 +5,7 @@ import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { Stairs, Top } from "./bits";
 import Install from "./Install";
 import Progress from "./Progress";
+import Transfer from "./Transfer";
 
 export default function Home({ catalog }: { catalog: Catalog }) {
   const { data: d } = useDashboard();
@@ -43,7 +44,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
         {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{d.mistakes}</span></Link> : null}
         {d?.saved?.length ? <Link className="linkbar c-violet" href="/saved"><span>الأسئلة المحفوظة</span><span>{d.saved.length}</span></Link> : null}
       </div>
-      <footer className="foot"><Install /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
+      <footer className="foot"><Transfer /><Install /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
     </div>
   );
 }

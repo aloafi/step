@@ -70,7 +70,7 @@ function Login({ done }: { done: () => void }) {
 }
 
 function Console({ leave }: { leave: () => void }) {
-  const [tab, setTab] = useState<"review" | "files" | "audio">("review"), [stats, setStats] = useState<Stats | null>(null), [bad, setBad] = useState(false);
+  const [tab, setTab] = useState<"review" | "reports" | "files" | "audio">("review"), [stats, setStats] = useState<Stats | null>(null), [bad, setBad] = useState(false);
   const load = useCallback(() => { setBad(false); call<Stats>("admin_stats").then(setStats).catch(() => setBad(true)); }, []);
   useEffect(load, [load]);
   if (bad) return <Failed retry={load} />;
@@ -82,10 +82,24 @@ function Console({ leave }: { leave: () => void }) {
         {Object.entries(STATUS).map(([k, t]) => <div className="stat" key={k}><div><b>{stats.status[k] ?? 0}</b><span>{t}</span></div></div>)}
         <div className="stat"><div><b>{stats.duplicates}</b><span>مكررة</span></div></div><div className="stat"><div><b>{stats.students}</b><span>طلاب</span></div></div>
       </div>
-      <div className="seg">{([["review", "الأسئلة"], ["files", "الملفات"], ["audio", "الصوتيات"]] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
-      {tab === "review" ? <Review pageKey={stats.page_key} changed={load} /> : tab === "files" ? <Files jobs={stats.jobs ?? []} changed={load} /> : <Audio />}
+      <div className="seg">{([["review", "الأسئلة"], ["reports", "البلاغات"], ["files", "الملفات"], ["audio", "الصوتيات"]] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
+      {tab === "review" ? <Review pageKey={stats.page_key} changed={load} /> : tab === "reports" ? <Reports /> : tab === "files" ? <Files jobs={stats.jobs ?? []} changed={load} /> : <Audio />}
     </div>
   );
+}
+
+type Told = { id: string; title: string; text: string; answer: string | null; n: number; kinds: string[]; notes: string[] };
+const TOLD: Record<string, string> = { answer: "الإجابة غير صحيحة", text: "السؤال ناقص أو غير واضح", voice: "الصوت" };
+function Reports() {
+  const [rows, setRows] = useState<Told[] | null>(null), [bad, setBad] = useState(false);
+  const load = useCallback(() => { setBad(false); call<Told[]>("admin_reports").then(setRows).catch(() => setBad(true)); }, []);
+  useEffect(load, [load]);
+  if (bad) return <Failed retry={load} />;
+  if (!rows) return <Loading />;
+  if (!rows.length) return <div className="empty"><strong>لا توجد بلاغات</strong></div>;
+  return <table className="table"><thead><tr><th>السؤال</th><th>الإجابة الحالية</th><th>البلاغ</th><th /></tr></thead><tbody>{rows.map((r) => (
+    <tr key={r.id}><td dir="ltr">{plain(r.text)}<br /><small>{r.title}, {r.id}</small></td><td dir="auto">{r.answer ?? "—"}</td><td>{r.kinds.map((k) => TOLD[k] ?? k).join("، ")} ({r.n}){r.notes.map((x, i) => <p key={i}>{x}</p>)}</td>
+      <td><button className="btn ghost small" onClick={() => void call("admin_report_done", { p_question: r.id }).then(load).catch(() => setBad(true))}>تمت المعالجة</button></td></tr>))}</tbody></table>;
 }
 
 function Review({ pageKey, changed }: { pageKey: string; changed: () => void }) {

@@ -256,7 +256,7 @@ img { max-width: 100%; height: auto; display: block; }
 .size { min-width: 48px; height: 44px; margin-inline-start: auto; border-radius: 13px; border: 2px solid var(--line); background: var(--white); color: var(--mute); font: 700 17px/1 var(--display); }
 .reading.live span[data-say] { cursor: pointer; } @media (hover: hover) { .reading.live span[data-say]:not(.saying):hover { background: var(--canvas); border-radius: 8px; } }
 /* one question gives way to the next */
-.turn { animation: turn .26s cubic-bezier(.2, .8, .3, 1) both; } .turn.back { animation-name: turn-back; }
+.turn { animation: turn .26s cubic-bezier(.2, .8, .3, 1) backwards; } .turn.back { animation-name: turn-back; }
 @keyframes turn { from { opacity: 0; transform: translateX(22px); } } @keyframes turn-back { from { opacity: 0; transform: translateX(-22px); } }
 .opt.right { animation: yes .38s cubic-bezier(.3, 1.6, .5, 1); } @keyframes yes { 35% { transform: scale(1.025); } }
 .opt.right kbd svg, .opt.wrong kbd svg { animation: pop .3s cubic-bezier(.3, 1.7, .5, 1) both; }
@@ -291,3 +291,7 @@ img { max-width: 100%; height: auto; display: block; }
 .links { display: grid; gap: 10px; margin-top: 16px; } .links .linkbar { margin: 0; } .linkbar[class*=" c-"] { background: var(--cs); color: var(--ink); }
 .keep { width: 44px; height: 44px; margin-inline-start: auto; display: grid; place-items: center; border-radius: 13px; color: var(--mute); transition: color .15s; } .keep:active { transform: scale(.85); }
 .keep[aria-pressed="true"] { color: var(--violet-d); } .keep[aria-pressed="true"] path { fill: currentColor; } .keep[aria-pressed="true"] svg { animation: pop .3s cubic-bezier(.3, 1.7, .5, 1); } [data-theme="dark"] .keep[aria-pressed="true"] { color: var(--violet); }
+
+.report { margin-top: 16px; font-size: 14px; color: var(--mute); } .report > .textlink { font-weight: 400; font-size: 14px; min-height: 44px; } .modal { text-align: start; } .modal p { margin-bottom: 18px; } .modal textarea.field { margin-bottom: 16px; color: var(--ink); font-size: 16px; } .foot .textlink { font-size: 13px; font-weight: 400; min-height: 0; }
+.picks { display: grid; gap: 10px; margin-bottom: 14px; } .picks button { min-height: 50px; padding: 0 16px; text-align: start; border-radius: 14px; border: 2px solid var(--line); font-size: 16px; color: var(--ink); } .picks button[aria-checked="true"] { background: var(--blue-soft); border-color: var(--blue); }
+.sheet .report { margin: 0; color: inherit; } .sheet .report .textlink { min-height: 32px; opacity: .85; } .sheet .msg p.report { font-size: 14px; }

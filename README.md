@@ -44,3 +44,10 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 ## Word marks
 
 `/api/say` asks the voice service for character times and sends the start of every word in the `X-Words` header (hundredths of a second). `src/lib/voice.ts` reports the word being said, `src/lib/trace.ts` moves a class that turns it green, and `places()` in `src/lib/spoken.ts` matches spoken words to the text on the page (a gap is said "blank"). Without times, words are spread by length; the device voice reports its own words where it can.
+
+## Small extras
+
+- Night mode: `Theme.tsx`; colours are overridden at the end of `globals.css`, and a line in the page head applies the choice before drawing.
+- `/quick` (ten standalone grammar questions, unsolved first), `/saved` and `/mistakes` share `Loose.tsx`.
+- Reports from students appear in `/admin` under البلاغات. A student can report 30 a day, one per question.
+- Progress belongs to the browser. "انقل تقدمك" makes a private link (`/#k=...`); whoever has it can use that progress.
