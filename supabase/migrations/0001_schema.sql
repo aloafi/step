@@ -257,7 +257,7 @@ declare who text := private.need_admin(); b jsonb; q public.questions; st text :
     insert into public.options (question_id, option_label, option_text, option_order, is_correct, underline_detected)
       select p_id, chr(64 + i::int), o ->> 'text', i, coalesce((p ->> 'answer') = chr(64 + i::int), false), (o ->> 'underline')::numeric from jsonb_array_elements(p -> 'options') with ordinality z(o, i);
   end if;
-  if st = 'ADMIN_VERIFIED' and case when q.question_type = 'mcq' then not exists (select 1 from public.options where question_id = p_id and option_label = p ->> 'answer') else coalesce(p ->> 'answer_text', '') = '' end then raise exception 'choose the answer first'; end if;
+  if (st = 'ADMIN_VERIFIED' and case when q.question_type = 'mcq' then not exists (select 1 from public.options where question_id = p_id and option_label = p ->> 'answer') else coalesce(p ->> 'answer_text', '') = '' end) then raise exception 'choose the answer first'; end if;
   update public.questions set question_text = coalesce(p ->> 'text', question_text), verified_answer_label = case when st = 'NEEDS_REVIEW' then null else p ->> 'answer' end,
     verified_answer_text = case when st = 'NEEDS_REVIEW' then null else nullif(p ->> 'answer_text', '') end, source_explanation = nullif(p ->> 'source_explanation', ''), ai_explanation = nullif(p ->> 'ai_explanation', ''),
     verification_status = st, updated_at = now() where id = p_id;
