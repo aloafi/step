@@ -7,6 +7,7 @@ import { sound } from "@/lib/sound";
 import { stop } from "@/lib/voice";
 import { confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 import Match from "./Match";
+import Spell from "./Spell";
 import { Say } from "./Say";
 import Track from "./Track";
 import Wave from "./Wave";
@@ -32,6 +33,7 @@ export function VocabHome() {
       <div className="head"><h1 dir="ltr">Synonyms</h1><p>{words(data.length)}</p></div>
       <div className="row acts">
         <Link className="btn c-violet" href="/vocab/today?mode=cards">كلمات اليوم</Link>
+        <Link className="btn ghost" href="/vocab/spell">اسمع واكتب</Link>
         <Link className="btn ghost" href="/vocab/match">لعبة المطابقة</Link>
         <Link className="btn ghost" href="/vocab/random?mode=quiz">تدريب عشوائي</Link>
         {h ? <Link className="btn ghost" href="/vocab/hard?mode=cards">الكلمات الصعبة ({h})</Link> : null}
@@ -56,6 +58,7 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
   }, [data, id]);
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
+  if (id === "spell") return <Spell all={data} back="/s/vocabulary" />;
   if (id === "match") return <Match all={data} back="/s/vocabulary" />;
   if (!list.length) return <div className="empty"><strong>{id === "today" ? "راجعت كل كلماتك، ارجع غدًا" : "لا توجد كلمات هنا"}</strong><Link className="btn c-violet" href="/s/vocabulary">رجوع</Link></div>;
   const back = /^\d+$/.test(id) && mode ? `/vocab/${id}` : "/s/vocabulary";

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SECTIONS, type Catalog, type Dashboard } from "@/lib/types";
 import { count } from "./bits";
@@ -75,7 +76,7 @@ export default function Progress({ d, catalog }: { d: Dashboard | null | undefin
         <div className="climbed">
           <div className="ends"><b>{done ? count(shownDone || 1) : "ابدأ الآن"}</b>{done < total ? <Goal value={goal} min={done + 1} max={total} onChange={aim} /> : <span>أنهيت كل الأسئلة</span>}</div>
           <div className="meter" aria-hidden="true">{parts.map((s) => <i key={s.id} className={`c-${s.color}`} style={{ width: `${(s.done / goal) * 100}%` }} />)}</div>
-          <p><b>{d?.completed ?? 0}</b> من {catalog.models.length} نموذج مكتمل</p>
+          <div className="ends"><p><b>{d?.completed ?? 0}</b> من {catalog.models.length} نموذج</p><Link className="medal-link" href="/medals" aria-label="الأوسمة"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M6 1h5l1 3 1-3h5l-4 9h-4z" /><circle cx="12" cy="17" r="8" /><path className="star" d="M12 12.4l1.4 2.9 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" /></svg></Link></div>
         </div>
       </div>
     </section>
