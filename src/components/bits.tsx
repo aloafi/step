@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import Theme from "./Theme";
 
 /** The product mark, and the only progress picture in the app: five steps that fill as you climb. */
 export function Stairs({ value = 1, className = "" }: { value?: number; className?: string }) {
@@ -17,7 +18,7 @@ export function Stairs({ value = 1, className = "" }: { value?: number; classNam
 const paths = {
   close: "M6 6l12 12M18 6L6 18", back: "M9 5l7 7-7 7", check: "M5 13l4 4L19 7", cross: "M7 7l10 10M17 7L7 17",
   flame: "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z", grid: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z",
-  target: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", sound: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11", stop: "M7 7h10v10H7z", again: "M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4", mute: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4", flag: "M6 21V4h11l-2 4 2 4H6",
+  target: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", sound: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11", stop: "M7 7h10v10H7z", moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z", sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19", keep: "M7 4h10v16l-5-4-5 4z", again: "M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4", mute: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4", flag: "M6 21V4h11l-2 4 2 4H6",
 };
 export function Icon({ name, size = 24 }: { name: keyof typeof paths; size?: number }) {
   return (
@@ -32,6 +33,7 @@ export function Top({ back, children }: { back?: string; children?: ReactNode })
       <Link href="/" className="brand"><Stairs /><span>STEP MASTER</span></Link>
       <span className="grow" />
       {children}
+      <Theme />
     </header>
   );
 }

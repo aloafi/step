@@ -10,5 +10,5 @@ export const metadata: Metadata = { metadataBase: new URL("https://step-master.v
 export const viewport: Viewport = { themeColor: "#f7f7f7", width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="ar" dir="rtl" data-voice={process.env.ELEVENLABS_API_KEY ? "1" : "0"} className={`${display.variable} ${body.variable}`}><head><link rel="preconnect" href={SUPABASE_URL} crossOrigin="anonymous" /></head><body>{children}</body></html>;
+  return <html lang="ar" dir="rtl" suppressHydrationWarning data-voice={process.env.ELEVENLABS_API_KEY ? "1" : "0"} className={`${display.variable} ${body.variable}`}><head><script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("step-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}` }} /><link rel="preconnect" href={SUPABASE_URL} crossOrigin="anonymous" /></head><body>{children}</body></html>;
 }

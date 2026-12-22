@@ -155,7 +155,7 @@ img { max-width: 100%; height: auto; display: block; }
 .opts { display: grid; gap: 12px; direction: ltr; }
 .opt { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; border-radius: 16px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--white); font-size: 17px; line-height: 1.55; transition: background .15s, border-color .15s; }
 .opt kbd { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; border: 2px solid var(--line); font: 700 15px/1 var(--display); color: var(--mute); margin-top: -1px; }
-.opt:hover:not(:disabled) { background: var(--canvas); }
+.opt:hover:not(:disabled, [aria-checked="true"]) { background: var(--canvas); }
 .opt[aria-checked="true"] { background: var(--blue-soft); border-color: var(--blue); } .opt[aria-checked="true"] kbd { border-color: var(--blue); color: var(--blue-d); background: var(--white); }
 .opt.right { background: var(--green-soft); border-color: var(--green); } .opt.right kbd { background: var(--green); border-color: var(--green); color: var(--green-ink); }
 .opt.wrong { background: var(--red-soft); border-color: var(--red); animation: shake .3s; } .opt.wrong kbd { background: var(--red); border-color: var(--red); color: #fff; }
@@ -273,3 +273,18 @@ img { max-width: 100%; height: auto; display: block; }
 /* on wide screens the bar and the buttons line up with the question */
 @media (min-width: 901px) { .player:not(:has(.split)) .ptop { max-width: 760px; } .player:not(:has(.split)) .sheet > div { max-width: 680px; } .player:not(:has(.split)) .sheet .btn { min-width: 210px; } }
 @media (max-width: 370px) { .climbed .ends { flex-wrap: wrap; } .climbed .ends b { white-space: nowrap; } .section-card { min-height: 158px; } .section-card .stairs { width: 40px; } .me > div { padding: 14px; gap: 12px; } .streak { width: 100px; } .ring { width: 82px; } .week .now { font-size: 11px; } }
+
+/* night */
+:root[data-theme="dark"] { color-scheme: dark; --green-soft: #20390f; --blue-soft: #103447; --orange-soft: #3f2c0b; --violet-soft: #2f2550; --red-soft: #46201f; --red-ink: #ffc9c9; --ink: #eceff1; --mute: #a9b2b8; --line: #363d42; --canvas: #14181b; --white: #1e2428; }
+[data-theme="dark"] .resume { background: #2b3338; color: #fff; }
+[data-theme="dark"] :is(.h0, .h1, .h2, .h3, .h4, .h5, .h6, .h7) { --h-bg: color-mix(in srgb, var(--h) 18%, #1e2428); --h-ink: color-mix(in srgb, var(--h) 30%, #fff); }
+[data-theme="dark"] :is(.tabs, .seg, .chip:not([class*=" h"])) { background: #2a3136; } [data-theme="dark"] .tabs button[aria-selected="true"], [data-theme="dark"] .seg button[aria-pressed="true"] { background: #434d54; }
+[data-theme="dark"] .icon-btn:hover { background: #2a3136; } [data-theme="dark"] .btn:disabled, [data-theme="dark"] .bubble button:disabled { background: #30373c; color: #8b949a; border-color: #272d31; }
+[data-theme="dark"] :is(.say.on .talk, .say .mini[aria-pressed="true"]) { color: #c5ebff; } [data-theme="dark"] .opt[aria-checked="true"]:not(.right, .wrong) kbd { color: #8fd8ff; }
+[data-theme="dark"] :is(.sheet.good .msg, .line.g, .tiles .c-green b, .tag.yes) { color: #b4ee80; } [data-theme="dark"] .sheet.wait .msg { color: #ffd79a; } [data-theme="dark"] :is(.line.r, .tiles .c-red b, .tag.no) { color: #ff9d9d; }
+[data-theme="dark"] :is(.model .stairs, .head .mark, .brand .stairs, .score .stairs) { color: var(--c, var(--green)); }
+[data-theme="dark"] .src-note { background: #3d3110; color: #ffe2a0; }
+[data-theme="dark"] .mark { background: #3f8f10; mix-blend-mode: screen; } [data-theme="dark"] .reading .saying { background: #26351b; } [data-theme="dark"] .reading.live span[data-say]:not(.saying):hover { background: #293136; }
+[data-theme="dark"] .say-row.live { background: rgb(38 45 50 / .96); }
+[data-theme="dark"] .flame:not(.lit) { opacity: .75; } [data-theme="dark"] .flame:not(.lit) .edge { fill: #5c6368; stroke: #5c6368; } [data-theme="dark"] .flame:not(.lit) .fire { fill: #7b8389; }
+[data-theme="dark"] .reading figure img { background: #fff; }
