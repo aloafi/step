@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: { default: "STEP MASTER", template: "
 export const viewport: Viewport = { themeColor: "#f7f7f7", width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="ar" dir="rtl" className={`${display.variable} ${body.variable}`}><body>{children}</body></html>;
+  return <html lang="ar" dir="rtl" data-voice={process.env.ELEVENLABS_API_KEY ? "1" : "0"} className={`${display.variable} ${body.variable}`}><body>{children}</body></html>;
 }

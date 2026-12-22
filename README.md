@@ -20,6 +20,10 @@ Practice site for the STEP English test: reading, grammar, listening and synonym
 - Re-importing never overwrites a question an admin has approved or rejected.
 - AI explanations have their own column and are labelled on screen.
 
+## Read aloud
+
+`src/lib/voice.ts` reads questions, options, passages and words. The voice built into the device is free and always available. Listening questions use the ElevenLabs voice "Mike" through `/api/say` when the Vercel project has the environment variable `ELEVENLABS_API_KEY` (redeploy after adding it). If the service fails or runs out of credit, the device voice takes over. The route accepts question ids only, never free text. `VOICE_SECTIONS` (default `l`) can add `r` or `g`; the client in `Player.tsx` must allow them too.
+
 ## Adding a file
 
 ```

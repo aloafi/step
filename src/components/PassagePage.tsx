@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
 import type { Model, Passage } from "@/lib/types";
+import { useEffect } from "react";
+import { stop } from "@/lib/voice";
 import { count, Rich, Top } from "./bits";
 import PassageText from "./PassageText";
 
 export default function PassagePage({ model, passage }: { model: Model; passage: Passage }) {
   const qs = model.questions.filter((q) => q.p === passage.id);
   const i = model.passages.findIndex((p) => p.id === passage.id);
+  useEffect(() => stop, []);
   return (
     <div className="page">
       <Top back={`/m/${model.id}`} />

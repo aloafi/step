@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { student } from "@/lib/api";
+import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Reveal, type Saved } from "@/lib/types";
 import { clock, confetti, count, Failed, Icon, Loading, Rich } from "./bits";
 import PassageText from "./PassageText";
+import { Say } from "./Say";
 
 type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; tone?: string };
 type Attempt = { id: string; time: number; answers: Record<string, Saved> };
@@ -45,6 +47,18 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const rich = !!passage && !!(passage.text || passage.figs.length || passage.audio);
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
 
+  const voice = useVoice(), auto = voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
+  const pieces = useMemo<Piece[]>(() => (q ? [{ key: `${q.id}.q`, text: q.text, clip: `${q.id}.q` }, ...q.opts.map((o) => ({ key: `${q.id}.${o.l}`, text: o.t, clip: `${q.id}.${o.l}` }))].map((x) => (q.id[0] === "l" ? x : { key: x.key, text: x.text })) : []), [q]);
+  const saying = (part: string) => (voice.key === `${q?.id}.${part}` ? "saying" : "");
+  useEffect(() => stop, []);
+  // reads each question as it appears; turning the switch on also starts the one on screen
+  useEffect(() => {
+    stop();
+    if (!q || !att || !auto || att.answers[q.id] || (rich && tab === "p" && innerWidth < 900)) return;
+    const t = setTimeout(() => void play(q.id, pieces), 250); return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q?.id, att?.id, auto, tab]);
+
   // a new passage opens on its text; its later questions open on the question
   useEffect(() => {
     if (!q || !att) return;
@@ -77,7 +91,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const check = async (known?: boolean) => {
     if (!att || !q || busy) return;
     if (q.type === "mcq" && !pick) return;
-    setBusy(true); setErr("");
+    stop(); setBusy(true); setErr("");
     try {
       const r = await student<Reveal>("answer", { p_attempt: att.id, p_question: q.id, p_option: q.type === "mcq" ? pick : null, p_known: known ?? null, p_time: time() });
       if (q.type === "mcq" || known !== undefined) { note(q.id, { o: pick, c: r.c }); run.current = r.c ? run.current + 1 : r.c === false ? 0 : run.current; if (run.current && run.current % 5 === 0) confetti(); }
@@ -96,7 +110,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       if (!q || sheet || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input,textarea,select")) return;
       const k = e.code.startsWith("Digit") ? Number(e.code[5]) - 1 : /^Key[A-E]$/.test(e.code) ? "ABCDE".indexOf(e.code[3]) : -1;
       if (q.type === "mcq" && k >= 0 && q.opts[k]) { e.preventDefault(); void choose(q.opts[k].l); }
-      else if (e.key === "Enter" && !(e.target as HTMLElement).closest("a,.opts ~ *,.sheet button")) {
+      else if (e.key === "Enter" && !(e.target as HTMLElement).closest("a,.say,.opts ~ *,.sheet button")) {
         e.preventDefault();
         if (exam) { if (i < qs.length - 1) setI(i + 1); else setSheet("end"); }
         else if (rev) { if (q.type === "mcq") next(); } else void check();
@@ -132,16 +146,17 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {err ? <div className="warn" role="alert" dir="rtl">{err}</div> : null}
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
-          <h2 className="qtext" dir="auto"><Rich text={q.text} /></h2>
+          <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /></div>
+          <h2 className={`qtext ${saying("q")}`} dir="auto"><Rich text={q.text} /></h2>
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">
               {q.opts.map((o) => (
                 <button key={o.l} type="button" role="radio" aria-checked={pick === o.l} disabled={!!rev} onClick={() => void choose(o.l)}
-                  className={`opt ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{o.l}</kbd><span dir="auto">{o.t}</span></button>
+                  className={`opt ${saying(o.l)} ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{o.l}</kbd><span dir="auto">{o.t}</span></button>
               ))}
             </div>
-          ) : rev ? <div className="answer" dir="auto">{rev.at}</div> : null}
-          {q.type === "open" && rev?.src ? <p className="note" dir="rtl">{rev.src}</p> : null}
+          ) : rev ? <div className="answer" dir="auto"><span>{rev.at}</span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
+          {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
           {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
         </section>
       </main>

@@ -19,7 +19,7 @@ export default function Overview({ model }: { model: Model }) {
         <Link className={`btn c-${color}`} href={`/m/${model.id}/play?mode=learning`}>{open && d?.last?.mode === "learning" ? "أكمل التعلّم" : "تعلّم"}</Link>
         {mcq >= 5 ? <Link className="btn ghost" href={`/m/${model.id}/play?mode=exam`}>{open && d?.last?.mode === "exam" ? "أكمل الاختبار" : "اختبار"}{mcq !== model.questions.length ? ` (${count(mcq)})` : ""}</Link> : null}
       </div>
-      {noAudio ? <p className="note"><Icon name="mute" size={18} />لا يوجد ملف صوتي في المصدر</p> : null}
+      {noAudio ? <p className="note"><Icon name="sound" size={18} />الصوت يقرأ السؤال والخيارات. التسجيل الأصلي غير موجود في المصدر</p> : null}
       {model.passages.length ? (
         <div className="bars">
           {model.passages.map((x, i) => {
