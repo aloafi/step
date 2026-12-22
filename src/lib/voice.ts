@@ -1,17 +1,32 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { spoken, stamp } from "./spoken";
+import { sayWords, spoken, stamp } from "./spoken";
 
 /** One voice for the whole site. A piece with a clip uses the recorded voice; everything else, and any clip that fails, uses the voice built into the device. */
 export type Piece = { key: string; text: string; clip?: string };
+type Clip = { src: string; at: number[] };
 type State = { group: string | null; key: string | null; waiting: boolean; rate: number; auto: string | null };
 
 const SILENCE = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA";
 const RATES = [1, 0.75, 1.25];
 const idle: State = { group: null, key: null, waiting: false, rate: 1, auto: null };
 let state = idle, ready = false, turn = 0, cloud = true, misses = 0, again = 0, player: HTMLAudioElement | null = null, release: (() => void) | null = null;
-const heard = new Set<() => void>(), clips = new Map<string, Promise<string>>();
+const heard = new Set<() => void>(), clips = new Map<string, Promise<Clip>>();
 let speaking: SpeechSynthesisUtterance | null = null; // Chrome forgets an utterance nobody holds
+
+/** which word is being said right now; key "" means silence */
+const watchers = new Set<(key: string, word: number) => void>();
+export const onWord = (f: (key: string, word: number) => void) => { watchers.add(f); return () => void watchers.delete(f); };
+let last = "";
+const tell = (key: string, word: number) => { const id = `${key}#${word}`; if (id !== last) { last = id; watchers.forEach((f) => f(key, word)); } };
+/** time a word takes, by its length; corrected by how long the device really needs */
+const cost = (w: string) => 0.11 + 0.055 * w.length; let pace = 1;
+/** calls back with the word at the current time until stopped; `at` are the times words start */
+function follow(key: string, base: number, at: () => number[], clock: () => number) {
+  let id = 0; const step = () => { const t = clock() + 0.05, a = at(); let i = 0; while (i + 1 < a.length && a[i + 1] <= t) i++; if (a.length) tell(key, base + i); id = requestAnimationFrame(step); };
+  id = requestAnimationFrame(step); return () => cancelAnimationFrame(id);
+}
+const starts = (words: string[]) => { let t = 0; return words.map((w) => { const s = t; t += cost(w); return s; }); };
 
 const set = (s: Partial<State>) => { state = { ...state, ...s }; heard.forEach((f) => f()); };
 const keep = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
@@ -24,7 +39,7 @@ export const useVoice = () => useSyncExternalStore(subscribe, () => state, () =>
 const synth = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
 
 export function stop() {
-  turn++; release?.(); release = null; player?.pause(); synth()?.cancel(); speaking = null;
+  turn++; release?.(); release = null; player?.pause(); synth()?.cancel(); speaking = null; tell("", 0);
   if (state.group) set({ group: null, key: null, waiting: false });
 }
 export function setRate() {
@@ -32,21 +47,24 @@ export function setRate() {
 }
 export function setAuto(on: boolean) { keep("step-auto", on ? "1" : "0"); set({ auto: on ? "1" : "0" }); }
 
-function clip(p: Piece): Promise<string> {
-  const url = `/api/say/${p.clip}?v=${stamp(p.text)}`; let c = clips.get(url);
+function clip(p: Piece): Promise<Clip> {
+  const url = `/api/say/${p.clip}?v=${stamp(p.text)}&w=1`; let c = clips.get(url);
   if (!c) {
     const cut = new AbortController(), t = setTimeout(() => cut.abort(), 8000);
-    c = fetch(url, { signal: cut.signal }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); }).then((b) => URL.createObjectURL(b)).finally(() => clearTimeout(t));
+    c = fetch(url, { signal: cut.signal }).then((r) => { if (!r.ok) throw new Error(String(r.status)); const at = (r.headers.get("x-words") ?? "").split(",").filter(Boolean).map((n) => Number(n) / 100); return r.blob().then((b) => ({ src: URL.createObjectURL(b), at })); }).finally(() => clearTimeout(t));
     c.catch(() => clips.delete(url)); clips.set(url, c);
-    if (clips.size > 60) { const [old, u] = clips.entries().next().value!; clips.delete(old); u.then(URL.revokeObjectURL, () => {}); }
+    if (clips.size > 60) { const [old, u] = clips.entries().next().value!; clips.delete(old); u.then((x) => URL.revokeObjectURL(x.src), () => {}); }
   }
   return c;
 }
-function playClip(src: string) {
+function playClip({ src, at }: Clip, key: string, words: string[]) {
+  let quiet = () => {};
   return new Promise<void>((ok, no) => {
-    const a = player!; release = ok; a.onended = () => ok(); a.onerror = () => no(new Error("clip"));
+    const a = player!, guess = starts(words), whole = guess.length ? guess[guess.length - 1] + cost(words[words.length - 1]) : 1;
+    // real times from the voice service; without them, spread the words over the length of the clip
+    quiet = follow(key, 0, () => (at.length === words.length ? at : a.duration > 0 ? guess.map((t) => (t / whole) * a.duration) : []), () => a.currentTime); release = ok; a.onended = () => ok(); a.onerror = () => no(new Error("clip"));
     a.src = src; a.playbackRate = state.rate; a.play().catch(no);
-  });
+  }).finally(() => quiet());
 }
 
 const good = [/natural/i, /google us english/i, /samantha/i, /ava|allison|evan|aaron/i];
@@ -70,14 +88,18 @@ function runs(text: string) {
   }
   return out;
 }
-function utter(lang: "en" | "ar", t: string) {
+function utter(lang: "en" | "ar", t: string, key: string, base: number) {
+  let quiet = () => {}; const words = sayWords(t);
   return new Promise<void>((ok, no) => {
     const s = synth()!, u = new SpeechSynthesisUtterance(t), v = pick(lang); speaking = u;
     if (v) u.voice = v; u.lang = v?.lang ?? (lang === "ar" ? "ar-SA" : "en-US"); u.rate = state.rate * 0.95;
     // some phones never report the end of a sentence
-    const t0 = setTimeout(ok, 4000 + (t.length * 130) / state.rate); const done = () => { clearTimeout(t0); ok(); };
+    const t0 = setTimeout(ok, 4000 + (t.length * 130) / state.rate); let from = 0, exact = false; const done = () => { clearTimeout(t0); if (from && !exact && words.length > 3) pace = Math.min(2, Math.max(0.5, pace * 0.5 + 0.5 * (((performance.now() - from) / 1000) * u.rate) / words.reduce((n, w) => n + cost(w), 0))); ok(); };
+    u.onstart = () => { from = performance.now(); if (!exact) quiet = follow(key, base, () => starts(words).map((x) => (x * pace) / u.rate), () => (performance.now() - from) / 1000); };
+    // most devices report each word as they say it; the rest are followed by time
+    u.onboundary = (e) => { if (e.name && e.name !== "word") return; exact = true; quiet(); tell(key, base + Math.min(words.length - 1, sayWords(t.slice(0, e.charIndex)).length)); };
     release = done; u.onend = done; u.onerror = (e) => { if (e.error === "not-allowed") { clearTimeout(t0); no(new Error("blocked")); } else done(); }; s.speak(u);
-  });
+  }).finally(() => quiet());
 }
 
 /** Must be called from a tap the first time: that is what lets phones play sound. */
@@ -95,16 +117,18 @@ export async function play(group: string, pieces: Piece[]) {
         try {
           const wait = clip(p); if (list[i + 1]?.clip) void clip(list[i + 1]).catch(() => {});
           const src = await wait; if (me !== turn) return;
-          misses = 0; set({ waiting: false }); await playClip(src); if (me !== turn) return; continue;
+          misses = 0; set({ waiting: false }); await playClip(src, p.key, sayWords(p.say)); if (me !== turn) return; continue;
         } catch (e) { if (me !== turn) return; if ((e as Error).name === "NotAllowedError") break; if (++misses > 1) { cloud = false; again = Date.now() + 60000; } }
       }
       if (!s) break;
       if (!s.getVoices().length) await new Promise<void>((ok) => { s.addEventListener("voiceschanged", () => ok(), { once: true }); setTimeout(ok, 700); });
       if (me !== turn) return;
       set({ key: p.key, waiting: false });
-      for (const r of runs(p.say)) { if (r.lang === "ar" && s.getVoices().length && !pick("ar")) continue; await utter(r.lang, r.t); if (me !== turn) return; }
+      let base = 0;
+      for (const r of runs(p.say)) { const n = sayWords(r.t).length; if (!(r.lang === "ar" && s.getVoices().length && !pick("ar"))) await utter(r.lang, r.t, p.key, base); base += n; if (me !== turn) return; }
     }
   } catch {}
+  if (me === turn) tell("", 0);
   if (me === turn) set({ group: null, key: null, waiting: false });
 }
 export const toggle = (group: string, pieces: Piece[]) => (state.group === group ? stop() : void play(group, pieces));

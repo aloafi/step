@@ -55,7 +55,7 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
       <Top back="/s/vocabulary" />
       <div className="head"><h1 dir="ltr">{name(Number(id))}</h1><p>{words(list.length)}</p></div>
       <div className="row"><Link className="btn c-violet" href={`/vocab/${id}?mode=cards`}>بطاقات</Link><Link className="btn ghost" href={`/vocab/${id}?mode=quiz`}>اختيار من متعدد</Link></div>
-      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b>{w.w}</b><span>{w.s}</span><i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
+      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b data-say={`${w.id}.w`}>{w.w}</b><span data-say={`${w.id}.s`}>{w.s}</span><i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
     </div>
   );
 }
@@ -84,7 +84,7 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
     <Frame i={i} n={list.length} back={back} foot={
       <footer className="sheet"><div>{on ? <><button className="btn ghost half" onClick={() => go(false)}>صعبة</button><button className="btn c-green half" onClick={() => go(true)}>أعرفها</button></> : <button className="btn" onClick={() => setOn(true)}>اقلب البطاقة</button>}</div></footer>}>
       <button key={w.id} className={`flip ${on ? "on" : ""}`} onClick={() => setOn(!on)} aria-label={on ? `${w.s}` : `${w.w}، اقلب البطاقة`}>
-        <span><span className="face"><b>{w.w}</b></span><span className="face back" aria-hidden={!on}><b>{w.s}</b>{w.ar ? <em>{w.ar}</em> : null}</span></span>
+        <span><span className="face"><b data-say={`${w.id}.w`}>{w.w}</b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}>{w.s}</b>{w.ar ? <em>{w.ar}</em> : null}</span></span>
       </button>
       <div className="say-row mid"><Say id={`c:${w.id}`} pieces={on ? line(w) : line(w).slice(0, 1)} label="استمع" bar /></div>
     </Frame>
@@ -121,7 +121,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
         {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? w.ar : `${w.s}${w.ar ? ` (${w.ar})` : ""}`}</p></div> : null}
         {shown ? <button className={`btn ${good ? "c-green" : "c-red"}`} onClick={next}>متابعة</button> : <button className="btn" disabled={!pick} onClick={check}>تحقّق</button>}
       </div></footer>}>
-      <h2 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}>{w.w}<Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h2>
+      <h2 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}>{w.w}</span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h2>
       <div className="opts" role="radiogroup" aria-label="المرادف">
         {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => setPick(o)} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span>{o}</span></button>)}
       </div>

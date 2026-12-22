@@ -243,10 +243,10 @@ img { max-width: 100%; height: auto; display: block; }
 .say .mini { color: var(--mute); font-size: 15px; } .say .mini[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-ink); }
 .say.on .talk { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-ink); }
 .say [aria-busy="true"] svg { animation: wait 1s ease-in-out infinite; } @keyframes wait { 50% { opacity: .3; } }
-.qtext, .reading span { transition: background .15s, box-shadow .15s; border-radius: 8px; }
-.qtext.saying { background: var(--blue-soft); box-shadow: 0 0 0 7px var(--blue-soft); }
-.reading .saying { background: #c9ecff; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 0; scroll-margin: 90px 0 120px; }
-.opt.saying { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+[data-trace], [data-say]:not([data-trace] *) { position: relative; isolation: isolate; }
+.mark { position: absolute; z-index: 1; mix-blend-mode: multiply; top: 0; left: 0; border-radius: 8px; background: #a9ec6b; opacity: 0; pointer-events: none; will-change: transform; transition: transform .2s cubic-bezier(.3, .85, .35, 1), width .2s cubic-bezier(.3, .85, .35, 1), opacity .22s ease-out; }
+.reading span { transition: background .35s; border-radius: 8px; }
+.reading .saying { background: #f1fbe6; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 0; scroll-margin: 110px 0 140px; }
 .answer:has(.say) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .say [aria-busy="true"] svg { animation: none; opacity: .5; } }
 /* a tap shows at once, before anything loads */

@@ -21,3 +21,23 @@ export function sentences(t: string): string[] {
 }
 /** a passage as lines of sentences; the page and the voice must cut it the same way */
 export const passageLines = (text: string | null) => (text?.split("\n").filter(Boolean) ?? []).map((t) => ({ head: t.startsWith("## "), bits: sentences(t.replace(/^## /, "")) }));
+/** the words a voice says, in order; the server times them and the page marks them, so both must count the same way */
+export const sayWords = (t: string) => t.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w));
+
+const GAP = "\u2026|\\.{3,}|_{3,}|-{4,}";
+const TOKEN = new RegExp(`(?:${GAP})[.\u2026_\\-]*|(?:(?!${GAP})\\S)+`, "gu");
+const bare = (w: string) => w.toLowerCase().replace(/[^\p{L}\d]/gu, "");
+/** For every spoken word, where it stands in the text on the page ([start, end]). A gap is said "blank", "=" is said "means"; anything unmatched stays on the word before it. */
+export function places(shown: string): [number, number][] {
+  const here = [...shown.matchAll(TOKEN)].map((m) => ({ s: m.index, e: m.index + m[0].length, w: bare(m[0]) || (m[0] === "=" ? "means" : new RegExp(GAP, "u").test(m[0]) ? "blank" : "") })).filter((x) => x.w);
+  const said = sayWords(spoken(shown)).map(bare), n = said.length, k = here.length;
+  const best = Array.from({ length: n + 1 }, () => new Uint16Array(k + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = k - 1; j >= 0; j--) best[i][j] = said[i] === here[j].w ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+  const at: number[] = []; let j = 0;
+  for (let i = 0; i < n; i++) {
+    let to = -1;
+    while (j < k && best[i][j] > best[i + 1][j]) { if (said[i] === here[j].w && best[i][j] === best[i + 1][j + 1] + 1) { to = j++; break; } j++; }
+    at.push(to >= 0 ? to : at.length ? at[at.length - 1] : 0);
+  }
+  return k ? at.map((x) => [here[x].s, here[x].e]) : [];
+}

@@ -1,5 +1,5 @@
 import { getModel, getWords } from "@/lib/server";
-import { partText, passageLines, spoken } from "@/lib/spoken";
+import { partText, passageLines, sayWords, spoken } from "@/lib/spoken";
 
 // ElevenLabs "Mike". Only text already on the site can be spoken: the address names a question part, a passage sentence or a word, never free text.
 const VOICE = "cBTYF7NiJbR8Bvmdeuse";
@@ -22,7 +22,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ clip: stri
   const text = spoken(await lookup(id));
   if (!text || text.length > 700) return none(404);
   // kept by the platform cache, so each sentence is paid for once
-  const ask = () => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_44100_64`, {
+  const ask = () => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}/with-timestamps?output_format=mp3_44100_64`, {
     method: "POST", cache: "force-cache", headers: { "xi-api-key": key, "Content-Type": "application/json" },
     body: JSON.stringify({ text, model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.6, similarity_boost: 0.75 } }),
   });
@@ -30,5 +30,14 @@ export async function GET(_: Request, { params }: { params: Promise<{ clip: stri
   // busy moments pass quickly; a refused key or an empty balance is not retried
   for (let i = 1; i < 4 && (r.status === 409 || r.status === 429 || r.status >= 500); i++) { await new Promise((ok) => setTimeout(ok, i * 500)); r = await ask(); }
   if (!r.ok) { console.error("voice", r.status, (await r.text()).slice(0, 200)); return none(503); }
-  return new Response(await r.arrayBuffer(), { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000, s-maxage=31536000, immutable" } });
+  const { audio_base64, alignment } = (await r.json()) as { audio_base64: string; alignment?: { characters: string[]; character_start_times_seconds: number[] } | null };
+  return new Response(Buffer.from(audio_base64, "base64"), { headers: { "Content-Type": "audio/mpeg", "X-Words": wordTimes(text, alignment), "Cache-Control": "public, max-age=2592000, s-maxage=31536000, immutable" } });
+}
+/** when each word starts, in hundredths of a second */
+function wordTimes(text: string, a?: { characters: string[]; character_start_times_seconds: number[] } | null): string {
+  if (!a) return "";
+  const at: number[] = []; let open = false, word = "", start = 0;
+  const close = () => { if (open && sayWords(word).length) at.push(Math.round(start * 100)); open = false; word = ""; };
+  a.characters.forEach((c, i) => { if (/^\s*$/.test(c)) return close(); if (!open) { open = true; start = a.character_start_times_seconds[i]; } word += c; });
+  close(); return at.length === sayWords(text).length ? at.join(",") : "";
 }

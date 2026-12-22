@@ -67,7 +67,6 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
 
   const voice = useVoice(), auto = voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
   const pieces = useMemo<Piece[]>(() => (q ? [{ key: `${q.id}.q`, text: q.text, clip: `${q.id}.q` }, ...q.opts.map((o) => ({ key: `${q.id}.${o.l}`, text: o.t, clip: `${q.id}.${o.l}` }))] : []), [q]);
-  const saying = (part: string) => (voice.key === `${q?.id}.${part}` ? "saying" : "");
   useEffect(() => stop, []);
   // reads each question as it appears; turning the switch on also starts the one on screen
   useEffect(() => {
@@ -191,15 +190,15 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /></div>
-          <h2 className={`qtext ${saying("q")}`} dir="auto"><Rich text={q.text} /></h2>
+          <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} /></h2>
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">
               {q.opts.map((o) => (
                 <button key={o.l} type="button" role="radio" aria-checked={pick === o.l} disabled={!!rev} onClick={() => void choose(o.l)}
-                  className={`opt ${saying(o.l)} ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{o.l}</kbd><span dir="auto">{o.t}</span></button>
+                  className={`opt ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{o.l}</kbd><span dir="auto" data-say={`${q.id}.${o.l}`}>{o.t}</span></button>
               ))}
             </div>
-          ) : rev ? <div className="answer" dir="auto"><span>{rev.at}</span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
+          ) : rev ? <div className="answer" dir="auto"><span data-say={`${q.id}.at`}>{rev.at}</span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
           {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
           {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
         </section>

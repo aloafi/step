@@ -17,11 +17,11 @@ export default function PassageText({ p, tone }: { p: Passage; tone: number }) {
       {p.audio ? <audio controls preload="none" src={p.audio} style={{ width: "100%", marginBottom: 14 }} /> : null}
       {lines.length ? <div className="say-row"><Say id={id} pieces={pieces} label="استمع للقطعة" bar /></div> : null}
       {p.text || p.figs.length ? (
-        <article className="reading" lang="en" ref={box}>
+        <article className="reading" lang="en" ref={box} data-trace="">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {p.figs.map((f) => <figure key={f.src}><img src={f.src} width={f.w} height={f.h} alt={`رسم من المصدر، صفحة ${f.page}`} /></figure>)}
           {lines.map((l, i) => {
-            const inner = l.bits.map((t, k) => <span key={k} className={voice.key === `${id}.${i}.${k}` ? "saying" : undefined}><Rich text={t} /></span>);
+            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={voice.key === `${id}.${i}.${k}` ? "saying" : undefined}><Rich text={t} /></span>);
             return l.head ? <h3 key={i}>{inner}</h3> : <p key={i}>{inner}</p>;
           })}
         </article>
