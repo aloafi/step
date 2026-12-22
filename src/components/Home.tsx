@@ -23,10 +23,11 @@ export default function Home({ catalog }: { catalog: Catalog }) {
           const ms = catalog.models.filter((m) => m.section === s.id);
           const n = s.id === "vocabulary" ? Math.ceil(catalog.vocab / SET) : ms.length;
           const total = ms.reduce((a, m) => a + m.q, 0), done = ms.reduce((a, m) => a + (d?.models[m.id]?.done ?? 0), 0);
+          const vocab = s.id === "vocabulary", all = vocab ? catalog.vocab : total, got = vocab ? Math.min(d?.words ?? 0, all) : done;
           return (
             <Link key={s.id} href={`/s/${s.id}`} className={`section-card c-${s.color}`}>
-              <b dir="ltr">{s.en}</b><span>{s.id === "vocabulary" ? `${catalog.vocab} كلمة` : `${n} نموذج`}</span>
-              <Stairs value={s.id === "vocabulary" ? 0 : total ? done / total : 0} />
+              <b dir="ltr">{s.en}</b><span>{vocab ? `${all} كلمة` : `${n} نموذج`}{got ? <em>{vocab ? `تعرف ${got}` : `حللت ${got}`}</em> : null}</span>
+              <Stairs value={all ? got / all : 0} />
             </Link>
           );
         })}
