@@ -1,5 +1,6 @@
 import { SECTIONS, type Catalog, type Dashboard } from "@/lib/types";
 import { count } from "./bits";
+import Flame from "./Flame";
 
 const DAYS = [["ح", "الأحد"], ["ن", "الإثنين"], ["ث", "الثلاثاء"], ["ر", "الأربعاء"], ["خ", "الخميس"], ["ج", "الجمعة"], ["س", "السبت"]];
 const run = (n: number) => (n <= 1 ? "يوم" : n === 2 ? "يومان متتاليان" : n <= 10 ? "أيام متتالية" : n < 100 ? "يومًا متتاليًا" : "يوم متتالٍ");
@@ -23,11 +24,8 @@ export default function Progress({ d, catalog }: { d: Dashboard | null | undefin
       <div>
         <div className="streak">
           <div className="top-line">
-            <svg width="44" height="50" viewBox="0 0 44 50" aria-hidden="true">
-              <path d="M23 1c1 9 17 14 17 30a18 18 0 0 1-36 0c0-8 4-13 8-17 0 4 1 7 4 8 1-8 1-15 7-21z" fill={lit ? "var(--orange)" : "#cfcfcf"} />
-              <path d="M23 24c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-8 1 2 2 3 3 3 0-3 0-6 2-9z" fill={lit ? "#ffd84d" : "#ececec"} />
-            </svg>
-            {streak ? <b>{streak}</b> : null}
+            <Flame lit={lit} />
+            {streak ? <b className={streak > 99 ? "long" : undefined}>{streak}</b> : null}
           </div>
           {streak ? <strong>{run(streak)}</strong> : null}
           <p>{lit ? "سلسلتك محفوظة اليوم" : streak ? "حل سؤالًا اليوم حتى لا تنقطع" : "حل سؤالًا وابدأ سلسلتك"}</p>
