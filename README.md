@@ -58,3 +58,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/mock`: a timed mixed exam (70 or 21 questions, reading to grammar as 4 to 3). `get_mock` keeps its question list on the attempt (`question_ids`), so it can be resumed. Listening is left out: the source has no recordings.
 - `/vocab/match`: sixty seconds of matching words to synonyms. Words that share a synonym never appear on one board. The best score is kept on the device.
 - Three right answers in a row light the progress bar (`Track`). Sounds are made in the browser (`src/lib/sound.ts`) and can be turned off from the home page.
+
+## Recordings are paid for once
+`/api/say/<clip>` first looks in the permanent store: the file `voice/<fingerprint>.mp3` in Supabase Storage and its row in `private.voice_clips`. The fingerprint comes from the text and its mood, so a sentence repeated across models is one recording, and an edited sentence gets a new one. Only a sentence never recorded before goes to ElevenLabs; `voice_claim` lets one request record it while the others wait for that recording.
+Writing goes through the `voice` edge function (`supabase/functions/voice`), which accepts only the production deployment, proven by the identity Vercel signs for it (OIDC); there is no shared secret. If the store cannot be asked, the page uses the device voice and nothing is paid. To record everything again on purpose, raise `TAKE` in `src/lib/store.ts`.
