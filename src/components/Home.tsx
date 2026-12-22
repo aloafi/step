@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useDashboard } from "@/lib/api";
 import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { count, Icon, Stairs, Top } from "./bits";
+import ExamDay from "./ExamDay";
 import Install from "./Install";
 import Progress from "./Progress";
 import Transfer from "./Transfer";
@@ -25,6 +26,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
         </div>
       ) : null}
       <Progress d={d} catalog={catalog} />
+      <ExamDay />
       <nav className="sections" aria-label="الأقسام">
         {SECTIONS.map((s) => {
           const ms = catalog.models.filter((m) => m.section === s.id);

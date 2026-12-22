@@ -51,3 +51,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/quick` (ten standalone grammar questions, unsolved first), `/saved` and `/mistakes` share `Loose.tsx`.
 - Reports from students appear in `/admin` under البلاغات. A student can report 30 a day, one per question.
 - Progress belongs to the browser. "انقل تقدمك" makes a private link (`/#k=...`); whoever has it can use that progress.
+- `/search` finds passages by name and questions by words (`public.search`, no answers returned); `?q=<question id>` opens a model at that question.
+- `/repeated`: grammar and reading questions that appear in three models or more, most repeated first. Every question carries `n`, the number of models it appears in.
+- Words of the day (`/vocab/today`): due reviews first (after 1, 3, 7, 14, 30 days by level), then new words, fifteen in all.
+- The exam date is kept on the device only.

@@ -302,3 +302,7 @@ img { max-width: 100%; height: auto; display: block; }
 .hit { display: grid; gap: 6px; padding: 14px 18px; margin-bottom: 10px; border-radius: 16px; border: 2px solid var(--line); background: var(--white); } .hit > span { text-align: start; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .hit small { font-size: 14px; color: var(--mute); } .hit:active { transform: scale(.98); }
 .icon-btn.end { margin-inline-start: auto; } .chip.often { background: var(--orange-soft); color: var(--orange-ink); } [data-theme="dark"] .chip.often { background: var(--orange-soft); color: #ffd79a; }
 @media (max-width: 360px) { .brand { font-size: 18px; gap: 6px; } .brand .stairs { width: 28px; } }
+
+/* exam day */
+.exam-day { display: block; width: 100%; min-height: 48px; margin: -12px 0 14px; border-radius: 16px; font-size: 15px; color: var(--mute); } .exam-day.set { background: var(--blue-soft); color: var(--ink); } .exam-day b { font: 800 18px/1 var(--display); } .exam-day:active { transform: scale(.98); }
+.modal > form { width: 100%; max-width: 560px; background: var(--white); border-radius: 26px 26px 0 0; padding: 24px 22px calc(24px + env(safe-area-inset-bottom)); animation: rise .2s ease-out; } .modal form .field { font-size: 18px; margin-bottom: 18px; }

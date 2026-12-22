@@ -7,7 +7,7 @@ import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bit
 
 const score = (r: Result) => { const graded = r.mode === "exam" ? r.total : r.correct + r.wrong; return graded ? Math.round((r.correct / graded) * 100) : 0; };
 
-export default function Results({ id }: { id: string }) {
+export default function Results({ id, order = [] }: { id: string; order?: string[] }) {
   const { data: r, failed, retry } = useLoad(async () => results.get(id) ?? (await student<Result>("get_result", { p_attempt: id })), [id], results.get(id) ?? null);
   const [up, setUp] = useState(0);
   const [only, setOnly] = useState<"wrong" | "all">("wrong");
@@ -22,6 +22,8 @@ export default function Results({ id }: { id: string }) {
   if (failed) return <Failed retry={retry} />;
   if (!r) return <Loading />;
   const pct = goal, blank = r.blank > r.total / 2;
+  // after a whole model, the one that follows it in the same section
+  const after = r.model && !r.passage ? order.filter((x) => x[0] === r.model![0]).sort() : [], next = r.model ? after[after.indexOf(r.model) + 1] : undefined;
   const items = only === "all" ? r.items : r.items.filter((x) => x.ok && x.c !== true);
   const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : lastLoose();
   return (
@@ -32,7 +34,7 @@ export default function Results({ id }: { id: string }) {
         <div className="c-green"><b>{r.correct}</b><span>صحيحة</span></div><div className="c-red"><b>{r.wrong}</b><span>خاطئة</span></div>
         {r.blank > 0 ? <div><b>{r.blank}</b><span>بلا إجابة</span></div> : null}<div><b dir="ltr">{clock(r.time)}</b><span>الوقت</span></div>
       </div>
-      <div className="row" style={{ justifyContent: "center" }}><Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link><Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : lastLoose() === "/quick" ? "عشرة أخرى" : lastLoose() === "/repeated" ? "المجموعة التالية" : "أعد المحاولة"}</Link>{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
+      <div className="row" style={{ justifyContent: "center" }}>{next ? <Link className="btn" href={`/m/${next}`}>النموذج التالي ({Number(next.slice(1))})</Link> : <Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link>}<Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : lastLoose() === "/quick" ? "عشرة أخرى" : lastLoose() === "/repeated" ? "المجموعة التالية" : "أعد المحاولة"}</Link>{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
       <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>
       {items.map((q) => {
         const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;
