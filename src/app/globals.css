@@ -243,10 +243,9 @@ img { max-width: 100%; height: auto; display: block; }
 .say .mini { color: var(--mute); font-size: 15px; } .say .mini[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-ink); }
 .say.on .talk { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-ink); }
 .say [aria-busy="true"] svg { animation: wait 1s ease-in-out infinite; } @keyframes wait { 50% { opacity: .3; } }
-[data-trace], [data-say]:not([data-trace] *) { position: relative; isolation: isolate; }
-.mark { position: absolute; z-index: 1; mix-blend-mode: multiply; top: 0; left: 0; border-radius: 8px; background: #a9ec6b; opacity: 0; pointer-events: none; will-change: transform; transition: transform .2s cubic-bezier(.3, .85, .35, 1), width .2s cubic-bezier(.3, .85, .35, 1), opacity .22s ease-out; }
-.reading span { transition: background .35s; border-radius: 8px; }
-.reading .saying { background: #f1fbe6; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 0; scroll-margin: 110px 0 140px; }
+/* the word being said turns green, then fades back slowly */
+.w { transition: color .5s ease-out, -webkit-text-stroke-color .5s ease-out; -webkit-text-stroke: .35px transparent; } .w.now { color: #3a9600; -webkit-text-stroke-color: #3a9600; transition-duration: .12s; }
+.reading .saying { scroll-margin: 110px 0 140px; }
 .answer:has(.say) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .say [aria-busy="true"] svg { animation: none; opacity: .5; } }
 /* a tap shows at once, before anything loads */
@@ -255,7 +254,7 @@ img { max-width: 100%; height: auto; display: block; }
 .say-row.stick { align-items: center; gap: 8px; flex-wrap: wrap; } .say-row.stick small { flex-basis: 100%; font-size: 13px; color: var(--mute); padding-inline-start: 4px; }
 .say-row.live { position: sticky; top: 8px; z-index: 4; margin-inline: -8px; padding: 8px; border-radius: 18px; background: rgb(255 255 255 / .94); box-shadow: 0 4px 18px rgb(0 0 0 / .1); animation: show .25s both; }
 .size { min-width: 48px; height: 44px; margin-inline-start: auto; border-radius: 13px; border: 2px solid var(--line); background: var(--white); color: var(--mute); font: 700 17px/1 var(--display); }
-.reading.live span[data-say] { cursor: pointer; } @media (hover: hover) { .reading.live span[data-say]:not(.saying):hover { background: #f4f4f4; } }
+.reading.live span[data-say] { cursor: pointer; } @media (hover: hover) { .reading.live span[data-say]:not(.saying):hover { background: var(--canvas); border-radius: 8px; } }
 /* one question gives way to the next */
 .turn { animation: turn .26s cubic-bezier(.2, .8, .3, 1) both; } .turn.back { animation-name: turn-back; }
 @keyframes turn { from { opacity: 0; transform: translateX(22px); } } @keyframes turn-back { from { opacity: 0; transform: translateX(-22px); } }
@@ -284,7 +283,7 @@ img { max-width: 100%; height: auto; display: block; }
 [data-theme="dark"] :is(.sheet.good .msg, .line.g, .tiles .c-green b, .tag.yes) { color: #b4ee80; } [data-theme="dark"] .sheet.wait .msg { color: #ffd79a; } [data-theme="dark"] :is(.line.r, .tiles .c-red b, .tag.no) { color: #ff9d9d; }
 [data-theme="dark"] :is(.model .stairs, .head .mark, .brand .stairs, .score .stairs) { color: var(--c, var(--green)); }
 [data-theme="dark"] .src-note { background: #3d3110; color: #ffe2a0; }
-[data-theme="dark"] .mark { background: #3f8f10; mix-blend-mode: screen; } [data-theme="dark"] .reading .saying { background: #26351b; } [data-theme="dark"] .reading.live span[data-say]:not(.saying):hover { background: #293136; }
+[data-theme="dark"] .w.now { color: #8ff04a; -webkit-text-stroke-color: #8ff04a; }
 [data-theme="dark"] .say-row.live { background: rgb(38 45 50 / .96); }
 [data-theme="dark"] .flame:not(.lit) { opacity: .75; } [data-theme="dark"] .flame:not(.lit) .edge { fill: #5c6368; stroke: #5c6368; } [data-theme="dark"] .flame:not(.lit) .fire { fill: #7b8389; }
 [data-theme="dark"] .reading figure img { background: #fff; }

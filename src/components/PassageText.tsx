@@ -28,11 +28,11 @@ export default function PassageText({ p, tone }: { p: Passage; tone: number }) {
       {p.audio ? <audio controls preload="none" src={p.audio} style={{ width: "100%", marginBottom: 14 }} /> : null}
       {lines.length ? <div className={`say-row stick ${on ? "live" : ""}`}><Say id={id} pieces={pieces} label="استمع للقطعة" bar resume /><button type="button" className="size" onClick={grow} aria-label={`حجم الخط ${size + 1} من 4`}>Aa</button>{on ? <small>اضغط أي جملة لتقرأ منها</small> : null}</div> : null}
       {p.text || p.figs.length ? (
-        <article className={`reading ${on ? "live" : ""}`} style={{ fontSize: 17 + size * 2 }} onClick={jump} lang="en" ref={box} data-trace="">
+        <article className={`reading ${on ? "live" : ""}`} style={{ fontSize: 17 + size * 2 }} onClick={jump} lang="en" ref={box}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {p.figs.map((f) => <figure key={f.src}><img src={f.src} width={f.w} height={f.h} alt={`رسم من المصدر، صفحة ${f.page}`} /></figure>)}
           {lines.map((l, i) => {
-            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={voice.key === `${id}.${i}.${k}` ? "saying" : undefined}><Rich text={t} /></span>);
+            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={voice.key === `${id}.${i}.${k}` ? "saying" : undefined}><Rich text={t} words /></span>);
             return l.head ? <h3 key={i}>{inner}</h3> : <p key={i}>{inner}</p>;
           })}
         </article>

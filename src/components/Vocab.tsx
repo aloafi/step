@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { knownWords, loadWords as load, rateWord as rate, useLoad } from "@/lib/api";
 import { SET, type Word } from "@/lib/types";
 import { stop } from "@/lib/voice";
-import { confetti, Failed, Icon, Loading, Stairs, Top } from "./bits";
+import { confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 import { Say } from "./Say";
 
 const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
@@ -55,7 +55,7 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
       <Top back="/s/vocabulary" />
       <div className="head"><h1 dir="ltr">{name(Number(id))}</h1><p>{words(list.length)}</p></div>
       <div className="row"><Link className="btn c-violet" href={`/vocab/${id}?mode=cards`}>بطاقات</Link><Link className="btn ghost" href={`/vocab/${id}?mode=quiz`}>اختيار من متعدد</Link></div>
-      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b data-say={`${w.id}.w`}>{w.w}</b><span data-say={`${w.id}.s`}>{w.s}</span><i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
+      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b><span data-say={`${w.id}.s`}><Rich text={w.s} words /></span><i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
     </div>
   );
 }
@@ -100,7 +100,7 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
         onPointerMove={(e) => { const g = grab.current; if (!g || leaving.current) return; const dx = e.clientX - g.x; if (!moved.current && Math.abs(dx) > 8) { moved.current = true; card.current?.setPointerCapture(g.id); } if (moved.current) lean(dx); }}
         onPointerUp={(e) => { if (grab.current) drop(e.clientX - grab.current.x); }} onPointerCancel={() => drop(0)}>
       <button className={`flip ${on ? "on" : ""}`} onClick={() => { if (moved.current) { moved.current = false; return; } setOn(!on); }} aria-label={on ? `${w.s}` : `${w.w}، اقلب البطاقة`}>
-        <span><span className="face"><b data-say={`${w.id}.w`}>{w.w}</b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}>{w.s}</b>{w.ar ? <em>{w.ar}</em> : null}</span></span>
+        <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em>{w.ar}</em> : null}</span></span>
       </button>
       <span className="tag yes" aria-hidden="true">أعرفها</span><span className="tag no" aria-hidden="true">صعبة</span>
       </div>
@@ -140,7 +140,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
         {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? w.ar : `${w.s}${w.ar ? ` (${w.ar})` : ""}`}</p></div> : null}
         {shown ? <button className={`btn ${good ? "c-green" : "c-red"}`} onClick={next}>متابعة</button> : <button className="btn" disabled={!pick} onClick={check}>تحقّق</button>}
       </div></footer>}>
-      <h2 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}>{w.w}</span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h2>
+      <h2 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}><Rich text={w.w} words /></span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h2>
       <div className="opts" role="radiogroup" aria-label="المرادف">
         {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => setPick(o)} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span>{o}</span></button>)}
       </div>

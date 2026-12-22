@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Theme from "./Theme";
 
 /** The product mark, and the only progress picture in the app: five steps that fill as you climb. */
@@ -43,9 +43,10 @@ export function Failed({ retry }: { retry: () => void }) {
   return <div className="empty"><strong>تعذّر الاتصال</strong><button className="btn" onClick={retry}>أعد المحاولة</button></div>;
 }
 
-/** [u]word[/u] marks words underlined inside the original question */
-export function Rich({ text }: { text: string }) {
-  return <>{text.split(/(\[u\][\s\S]*?\[\/u\])/).map((s, i) => (s.startsWith("[u]") ? <u key={i}>{s.slice(3, -4)}</u> : s))}</>;
+/** [u]word[/u] marks words underlined inside the original question; `words` makes every word its own span, so the voice can colour it */
+export function Rich({ text, words = false }: { text: string; words?: boolean }) {
+  const cut = (t: string) => (words ? t.split(/(\s+)/).map((w, k) => (/\S/.test(w) ? <span key={k} className="w">{w}</span> : w)) : t);
+  return <>{text.split(/(\[u\][\s\S]*?\[\/u\])/).map((s, i) => (s.startsWith("[u]") ? <u key={i}>{cut(s.slice(3, -4))}</u> : <Fragment key={i}>{cut(s)}</Fragment>))}</>;
 }
 export const plain = (t: string) => t.replace(/\[\/?u\]/g, "");
 export const count = (n: number) => (n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : n <= 10 ? `${n} أسئلة` : `${n} سؤال`);
