@@ -557,7 +557,7 @@ def classify(q):
     if len(tr) == len(o) + 1 and sum(u for _, u in tr[1:]) == 1 and len(under) == 1:
         q["xcheck"] = [u for _, u in tr[1:]].index(True) == under[0]
         if not q["xcheck"]: why.append("translation_disagrees")
-    idx = under[0] if len(under) == 1 and not (set(why) - {"two_options", "option_labels"}) else None
+    idx = under[0] if len(under) == 1 and not why else None      # flagged items never carry an answer
     return "mcq", idx, "AUTO_CONFIRMED" if not why else "NEEDS_REVIEW", why
 
 
