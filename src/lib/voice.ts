@@ -9,7 +9,7 @@ type State = { group: string | null; key: string | null; waiting: boolean; rate:
 const SILENCE = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA";
 const RATES = [1, 0.75, 1.25];
 const idle: State = { group: null, key: null, waiting: false, rate: 1, auto: null };
-let state = idle, ready = false, turn = 0, cloud = true, player: HTMLAudioElement | null = null, release: (() => void) | null = null;
+let state = idle, ready = false, turn = 0, cloud = true, misses = 0, again = 0, player: HTMLAudioElement | null = null, release: (() => void) | null = null;
 const heard = new Set<() => void>(), clips = new Map<string, Promise<string>>();
 let speaking: SpeechSynthesisUtterance | null = null; // Chrome forgets an utterance nobody holds
 
@@ -82,6 +82,7 @@ function utter(lang: "en" | "ar", t: string) {
 
 /** Must be called from a tap the first time: that is what lets phones play sound. */
 export async function play(group: string, pieces: Piece[]) {
+  if (again && Date.now() > again) { cloud = true; misses = 0; again = 0; }
   stop(); const me = ++turn, s = synth(), list = pieces.map((p) => ({ ...p, say: spoken(p.text) })).filter((p) => p.say);
   if (!list.length) return;
   if (cloud && list.some((p) => p.clip)) { player ??= new Audio(); player.onended = player.onerror = null; player.src = SILENCE; player.play().catch(() => {}); }
@@ -94,8 +95,8 @@ export async function play(group: string, pieces: Piece[]) {
         try {
           const wait = clip(p); if (list[i + 1]?.clip) void clip(list[i + 1]).catch(() => {});
           const src = await wait; if (me !== turn) return;
-          set({ waiting: false }); await playClip(src); if (me !== turn) return; continue;
-        } catch (e) { if (me !== turn) return; if ((e as Error).name === "NotAllowedError") break; cloud = false; }
+          misses = 0; set({ waiting: false }); await playClip(src); if (me !== turn) return; continue;
+        } catch (e) { if (me !== turn) return; if ((e as Error).name === "NotAllowedError") break; if (++misses > 1) { cloud = false; again = Date.now() + 60000; } }
       }
       if (!s) break;
       if (!s.getVoices().length) await new Promise<void>((ok) => { s.addEventListener("voiceschanged", () => ok(), { once: true }); setTimeout(ok, 700); });
