@@ -40,3 +40,7 @@ Content compiled by [Free STEP Academy](https://t.me/stepacademy); rights stay w
 ## Speed
 
 Every page is built ahead of time and served from the nearest edge; mode and passage are read in the browser (`Play.tsx`), so opening a model needs no server. Student calls are plain form posts, which browsers send without a permission request first. `src/lib/api.ts` keeps the progress, open attempts, results and words of the tab in memory and refreshes them behind the page. In learning mode `peek` fetches the answer once an option is picked, so "check" shows at once while the answer is saved behind it; a failed save puts the question back. Exam mode never uses `peek`, and the database refuses it there.
+
+## Word marks
+
+`/api/say` asks the voice service for character times and sends the start of every word in the `X-Words` header (hundredths of a second). `src/lib/voice.ts` reports the word being said, `src/lib/trace.ts` moves one green mark under it, and `places()` in `src/lib/spoken.ts` matches spoken words to the text on the page (a gap is said "blank"). Without times, words are spread by length; the device voice reports its own words where it can.

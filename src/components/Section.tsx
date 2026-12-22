@@ -15,8 +15,8 @@ export default function Section({ id, models }: { id: SectionId; models: ModelCa
         {models.map((m) => {
           const p = d?.models[m.id], r = p ? Math.min(1, p.done / m.q) : 0;
           return (
-            <Link key={m.id} href={`/m/${m.id}`} className={`model ${r === 1 ? "done" : ""}`}>
-              <span className="t">{m.title}<Stairs value={r} /></span>
+            <Link key={m.id} href={`/m/${m.id}`} aria-label={`${m.title}، ${count(m.q)}`} className={`model ${r === 1 ? "done" : ""}`}>
+              <span className="t"><b>{String(m.n).padStart(2, "0")}</b><Stairs value={r} /></span>
               <span className="n">{count(m.q)}</span>
               {p && r > 0 ? <span className="n">{Math.round(r * 100)}%{p.attempts ? ` (${p.attempts === 1 ? "محاولة" : `${p.attempts} محاولات`})` : ""}</span> : null}
             </Link>

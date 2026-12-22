@@ -29,7 +29,7 @@ export function VocabHome() {
       </div>
       <div className="models">
         {sets.map((s, i) => { const r = s.filter((w) => w.lvl > 0).length / s.length; return (
-          <Link key={i} href={`/vocab/${i + 1}`} className={`model ${r === 1 ? "done" : ""}`}><span className="t">{name(i + 1)}<Stairs value={r} /></span><span className="n">{words(s.length)}</span></Link>
+          <Link key={i} href={`/vocab/${i + 1}`} aria-label={`${name(i + 1)}، ${words(s.length)}`} className={`model ${r === 1 ? "done" : ""}`}><span className="t"><b>{String(i + 1).padStart(2, "0")}</b><Stairs value={r} /></span><span className="n">{words(s.length)}</span></Link>
         ); })}
       </div>
     </div>

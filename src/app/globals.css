@@ -31,7 +31,7 @@ img { max-width: 100%; height: auto; display: block; }
 .page { max-width: 960px; margin: 0 auto; padding: 0 20px 72px; }
 .top { display: flex; align-items: center; gap: 12px; height: 68px; }
 .stairs { width: 34px; height: auto; flex: none; }
-.brand { white-space: nowrap; display: flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); direction: ltr; } .brand .stairs { color: var(--green-d); }
+.brand { min-height: 44px; white-space: nowrap; display: flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); direction: ltr; } .brand .stairs { color: var(--green-d); }
 .top .grow { flex: 1; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; color: var(--mute); }
 .icon-btn:hover { background: #ececec; }
@@ -229,7 +229,7 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 760px) { .me { grid-template-columns: 1fr; border-radius: 22px; } .me > div { padding: 18px; gap: 18px; } .me > div + div { border-inline-start: 0; border-top: 2px solid var(--line); } .streak { width: 112px; } .streak b { font-size: 38px; } .streak b.long { font-size: 24px; } .flame { width: 58px; } .week { gap: 4px; } .week .slot { height: 82px; } .ring { width: 92px; } .ring b { font-size: 22px; } .ring b.full { font-size: 18px; } }
 @media (max-width: 560px) {
   .page { padding: 0 16px 60px; } .stats:not(.wrap) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .stats:not(.wrap) .stat { flex-direction: column; text-align: center; gap: 4px; } .stat b { font-size: 21px; } .stat span { font-size: 13px; } .sections { gap: 12px; } .section-card { min-height: 146px; padding: 18px; border-radius: 22px; } .section-card .stairs { width: 60px; inset-inline-end: 14px; }
-  .models { grid-template-columns: repeat(2, 1fr); gap: 10px; } .model { padding: 14px; } .model .t { font-size: 17px; } .resume { padding: 16px; border-radius: 20px; } .sheet .btn { flex: 1 1 100%; } .sheet .btn.half { flex: 1 1 40%; min-width: 0; } .reading { font-size: 17px; border-radius: 18px; }
+  .models { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .model { padding: 14px; } .model .t { font-size: 17px; } .resume { padding: 16px; border-radius: 20px; } .sheet .btn { flex: 1 1 100%; } .sheet .btn.half { flex: 1 1 40%; min-width: 0; } .reading { font-size: 17px; border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .src-note { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: #fff4d6; color: #6b4a00; font-size: 14px; line-height: 1.7; }
@@ -268,3 +268,8 @@ img { max-width: 100%; height: auto; display: block; }
 .tag { position: absolute; top: 22px; padding: 8px 16px; border-radius: 14px; border: 3px solid; font: 800 20px/1.2 var(--display); pointer-events: none; } .tag.yes { left: 22px; color: #357a00; background: var(--green-soft); opacity: var(--yes, 0); transform: rotate(-8deg); } .tag.no { right: 22px; color: var(--red-d); background: var(--red-soft); opacity: var(--no, 0); transform: rotate(8deg); }
 .hint { text-align: center; margin-top: 14px; font-size: 14px; color: var(--mute); } .pbody:has(.swipe) { overflow-x: clip; }
 .section-card span em { display: block; font-style: normal; font-weight: 600; }
+/* the section is named once on top; a card needs only its number */
+.model .t b { font: 800 30px/1 var(--display); } .model .stairs { width: 42px; }
+/* on wide screens the bar and the buttons line up with the question */
+@media (min-width: 901px) { .player:not(:has(.split)) .ptop { max-width: 760px; } .player:not(:has(.split)) .sheet > div { max-width: 680px; } .player:not(:has(.split)) .sheet .btn { min-width: 210px; } }
+@media (max-width: 370px) { .climbed .ends { flex-wrap: wrap; } .climbed .ends b { white-space: nowrap; } .section-card { min-height: 158px; } .section-card .stairs { width: 40px; } .me > div { padding: 14px; gap: 12px; } .streak { width: 100px; } .ring { width: 82px; } .week .now { font-size: 11px; } }
