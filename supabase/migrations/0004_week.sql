@@ -10,8 +10,8 @@ declare s uuid := private.student(p_secret); r jsonb; begin
     'streak', coalesce((select case when last >= (now() at time zone 'Asia/Riyadh')::date - 1 then n else 0 end from streak), 0),
     'today', exists (select 1 from days where d = (now() at time zone 'Asia/Riyadh')::date),
     'week', (select jsonb_agg(coalesce(c.n, 0) order by g.d) from pg_catalog.generate_series(0, 6) g(d) left join (
-        select day, count(*) n from (select (answered_at at time zone 'Asia/Riyadh')::date day from a union all select (last_reviewed_at at time zone 'Asia/Riyadh')::date from public.vocabulary_progress where student_id = s) z group by day) c
-        on c.day = (now() at time zone 'Asia/Riyadh')::date - 6 + g.d),
+        select z.dt, count(*) n from (select (answered_at at time zone 'Asia/Riyadh')::date as dt from a union all select (last_reviewed_at at time zone 'Asia/Riyadh')::date from public.vocabulary_progress where student_id = s) z group by z.dt) c
+        on c.dt = (now() at time zone 'Asia/Riyadh')::date - 6 + g.d),
     'completed', (select count(distinct model_id) from public.student_attempts where student_id = s and completed_at is not null and passage_id is null and model_id is not null and not abandoned),
     'models', coalesce((select jsonb_object_agg(model_id, jsonb_build_object('done', done, 'attempts', attempts)) from (
         select t.model_id, (select count(distinct a.question_id) from a where a.question_id like t.model_id || '-%') done, count(*) filter (where t.completed_at is not null and not t.abandoned) attempts
