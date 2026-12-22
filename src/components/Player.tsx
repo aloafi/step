@@ -63,6 +63,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const pi = passage ? passages.indexOf(passage) : 0;
   const rich = !!passage && !!(passage.text || passage.figs.length || passage.audio);
   now.current = q?.id;
+  const from = useRef(0), back = i < from.current; useEffect(() => { from.current = i; }, [i]);
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
 
   const voice = useVoice(), auto = voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
@@ -130,7 +131,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     if (q.type === "mcq" && !pick) return;
     stop(); setErr(""); acted.current = true;
     const id = q.id, o = q.type === "mcq" ? pick : null;
-    const score = (c: boolean | null | undefined) => { note(id, { o, c }); run.current = c ? run.current + 1 : c === false ? 0 : run.current; if (run.current && run.current % 5 === 0) confetti(); };
+    const score = (c: boolean | null | undefined) => { note(id, { o, c }); run.current = c ? run.current + 1 : c === false ? 0 : run.current; try { navigator.vibrate?.(c ? 12 : c === false ? [18, 50, 18] : 0); } catch {} if (run.current && run.current % 5 === 0) confetti(); };
     // saved in the background; if that fails the question goes back to unanswered and is asked again
     const behind = (body: object) => void send(id, body).then(() => lost.current.delete(id), () => { note(id, null); lost.current.add(id); setErr(LOST); });
     if (known !== undefined) { score(known); behind({ p_known: known }); return next({ ...att.answers, [id]: { o: null, c: known } }); }
@@ -187,6 +188,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
         ) : null}
         <section className="question-side" dir="ltr">
           {err ? <div className="warn" role="alert" dir="rtl">{err}</div> : null}
+          <div key={q.id} className={back ? "turn back" : "turn"}>
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /></div>
@@ -195,12 +197,13 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
             <div className="opts" role="radiogroup" aria-label="الخيارات">
               {q.opts.map((o) => (
                 <button key={o.l} type="button" role="radio" aria-checked={pick === o.l} disabled={!!rev} onClick={() => void choose(o.l)}
-                  className={`opt ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{o.l}</kbd><span dir="auto" data-say={`${q.id}.${o.l}`}>{o.t}</span></button>
+                  className={`opt ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{rev?.a === o.l ? <Icon name="check" size={18} /> : rev && rev.ok && pick === o.l ? <Icon name="cross" size={18} /> : o.l}</kbd><span dir="auto" data-say={`${q.id}.${o.l}`}>{o.t}</span></button>
               ))}
             </div>
           ) : rev ? <div className="answer" dir="auto"><span data-say={`${q.id}.at`}>{rev.at}</span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
           {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
           {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
+          </div>
         </section>
       </main>
 
@@ -209,7 +212,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {rich ? <button className="btn to-q" onClick={() => { setTab("q"); scrollTo({ top: 0 }); }}>إلى السؤال</button> : null}
           {state ? (
             <div className="msg">
-              <strong>{state !== "wait" ? <Icon name={state === "good" ? "check" : "cross"} /> : null}{state === "good" ? "صحيح" : state === "bad" ? "الإجابة الصحيحة" : "لا توجد إجابة مؤكدة في المصدر"}</strong>
+              <strong>{state !== "wait" ? <Icon name={state === "good" ? "check" : "cross"} /> : null}{state === "good" ? <>صحيح{run.current >= 3 ? <em>{run.current} متتالية</em> : null}</> : state === "bad" ? "الإجابة الصحيحة" : "لا توجد إجابة مؤكدة في المصدر"}</strong>
               {state === "bad" ? <p><bdi>{rev?.a}. {right}</bdi></p> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}

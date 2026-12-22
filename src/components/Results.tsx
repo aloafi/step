@@ -5,24 +5,34 @@ import { results, student, useLoad } from "@/lib/api";
 import type { Result } from "@/lib/types";
 import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 
+const score = (r: Result) => { const graded = r.mode === "exam" ? r.total : r.correct + r.wrong; return graded ? Math.round((r.correct / graded) * 100) : 0; };
+
 export default function Results({ id }: { id: string }) {
   const { data: r, failed, retry } = useLoad(async () => results.get(id) ?? (await student<Result>("get_result", { p_attempt: id })), [id], results.get(id) ?? null);
+  const [up, setUp] = useState(0);
   const [only, setOnly] = useState<"wrong" | "all">("wrong");
   useEffect(() => { if (r && r.correct >= r.wrong + r.blank) confetti(); if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
+  // the score climbs to its value once
+  const goal = r ? score(r) : 0;
+  useEffect(() => {
+    if (!goal || matchMedia("(prefers-reduced-motion: reduce)").matches) return setUp(goal);
+    const t0 = performance.now(); let id = requestAnimationFrame(function step(t) { const k = Math.min(1, (t - t0) / 900); setUp(Math.round(goal * (1 - (1 - k) ** 3))); if (k < 1) id = requestAnimationFrame(step); });
+    return () => cancelAnimationFrame(id);
+  }, [goal]);
   if (failed) return <Failed retry={retry} />;
   if (!r) return <Loading />;
-  const graded = r.mode === "exam" ? r.total : r.correct + r.wrong, pct = graded ? Math.round((r.correct / graded) * 100) : 0;
+  const pct = goal, blank = r.blank > r.total / 2;
   const items = only === "all" ? r.items : r.items.filter((x) => x.ok && x.c !== true);
   const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : "/mistakes";
   return (
     <div className="page">
       <Top back={r.model ? `/m/${r.model}` : "/"} />
-      <div className="score"><Stairs value={pct / 100} /><b>{pct}%</b></div>
+      <div className="score"><Stairs value={up / 100} /><b aria-label={`${pct}%`}>{up}%</b><p>{blank ? "بقيت أسئلة بلا إجابة" : pct >= 90 ? "ممتاز" : pct >= 75 ? "جيد جدًا" : pct >= 50 ? "جيد، راجع أخطاءك وترتفع" : "راجع الأخطاء وأعد المحاولة"}</p></div>
       <div className="tiles">
         <div className="c-green"><b>{r.correct}</b><span>صحيحة</span></div><div className="c-red"><b>{r.wrong}</b><span>خاطئة</span></div>
         {r.blank > 0 ? <div><b>{r.blank}</b><span>بلا إجابة</span></div> : null}<div><b dir="ltr">{clock(r.time)}</b><span>الوقت</span></div>
       </div>
-      <div className="row" style={{ justifyContent: "center" }}><Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link><Link className="btn ghost" href={again}>أعد المحاولة</Link></div>
+      <div className="row" style={{ justifyContent: "center" }}><Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link><Link className="btn ghost" href={again}>أعد المحاولة</Link>{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
       <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>
       {items.map((q) => {
         const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;

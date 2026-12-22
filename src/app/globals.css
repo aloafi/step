@@ -256,3 +256,10 @@ img { max-width: 100%; height: auto; display: block; }
 .say-row.live { position: sticky; top: 8px; z-index: 4; margin-inline: -8px; padding: 8px; border-radius: 18px; background: rgb(255 255 255 / .94); box-shadow: 0 4px 18px rgb(0 0 0 / .1); animation: show .25s both; }
 .size { min-width: 48px; height: 44px; margin-inline-start: auto; border-radius: 13px; border: 2px solid var(--line); background: var(--white); color: var(--mute); font: 700 17px/1 var(--display); }
 .reading.live span[data-say] { cursor: pointer; } @media (hover: hover) { .reading.live span[data-say]:not(.saying):hover { background: #f4f4f4; } }
+/* one question gives way to the next */
+.turn { animation: turn .26s cubic-bezier(.2, .8, .3, 1) both; } .turn.back { animation-name: turn-back; }
+@keyframes turn { from { opacity: 0; transform: translateX(22px); } } @keyframes turn-back { from { opacity: 0; transform: translateX(-22px); } }
+.opt.right { animation: yes .38s cubic-bezier(.3, 1.6, .5, 1); } @keyframes yes { 35% { transform: scale(1.025); } }
+.opt.right kbd svg, .opt.wrong kbd svg { animation: pop .3s cubic-bezier(.3, 1.7, .5, 1) both; }
+.sheet .msg strong em { font: 700 15px/1 var(--display); padding: 6px 10px; border-radius: 10px; background: var(--orange); color: var(--orange-ink); animation: pop .35s .1s cubic-bezier(.3, 1.7, .5, 1) both; }
+.score p { font: 700 19px/1.4 var(--display); color: var(--mute); } .score .stairs rect { transition: opacity .3s; }
