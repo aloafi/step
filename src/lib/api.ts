@@ -1,17 +1,18 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { SUPABASE_KEY, SUPABASE_URL } from "./config";
-import type { Dashboard } from "./types";
+import type { Dashboard, Result, Saved, Word } from "./types";
+
+/** A plain form post with the public key in the address: the browser sends it without asking the server for permission first, one trip instead of two. */
+const form = (body: object) => new URLSearchParams(Object.entries(body).flatMap(([k, v]) => (v === null || v === undefined ? [] : [[k, String(v)]])));
 
 export async function rpc<T>(fn: string, body: object = {}, token?: string): Promise<T> {
   let last: unknown;
   for (let i = 0; i < 2; i++) {
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify(body),
-      });
+      const r = token
+        ? await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, body: JSON.stringify(body) })
+        : await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}?apikey=${SUPABASE_KEY}`, { method: "POST", body: form(body), keepalive: true });
       const text = await r.text();
       if (r.ok) return (text ? JSON.parse(text) : null) as T;
       const e = new Error(JSON.parse(text || "{}").message ?? r.statusText) as Error & { status?: number };
@@ -41,12 +42,50 @@ export function secret(): string {
 
 export const student = <T,>(fn: string, body: object = {}) => rpc<T>(fn, { p_secret: secret(), ...body });
 
-export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = []) {
-  const [data, set] = useState<T | null>(null);
+/** Writes that are still on their way. Anything that reads progress waits for them first. */
+const pending = new Set<Promise<unknown>>();
+export function save<T>(p: Promise<T>): Promise<T> { pending.add(p); const off = () => void pending.delete(p); p.then(off, off); return p; }
+export const settled = () => Promise.allSettled([...pending]);
+
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = [], known: T | null = null) {
+  const [data, set] = useState<T | null>(known);
   const [failed, fail] = useState(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(() => { fail(false); load().then(set, () => fail(true)); }, deps);
   useEffect(run, [run]);
   return { data, failed, retry: run };
 }
-export const useDashboard = () => useLoad(() => student<Dashboard>("get_dashboard"));
+
+// ---- what this tab already knows, so moving between pages never starts from nothing
+const day = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // Riyadh
+let board: Dashboard | null = null;
+export const known = () => board;
+/** The last known progress at once, then the fresh one. */
+export function useDashboard() {
+  const [data, set] = useState<Dashboard | null>(board);
+  useEffect(() => {
+    let on = true, again: ReturnType<typeof setTimeout> | undefined;
+    if (!board) try { const old = JSON.parse(localStorage.getItem("step-dash") ?? "null"); if (old?.day === day()) set(old.d); } catch {}
+    const run = () => void settled().then(() => student<Dashboard>("get_dashboard")).then((d) => {
+      board = d; try { localStorage.setItem("step-dash", JSON.stringify({ day: day(), d })); } catch {}
+      if (on) set(d);
+    }).catch(() => { if (on) again = setTimeout(run, 5000); });
+    run(); return () => { on = false; clearTimeout(again); };
+  }, []);
+  return { data };
+}
+
+export type Attempt = { id: string; time: number; answers: Record<string, Saved> };
+/** open attempts by model, mode and passage */
+export const attempts = new Map<string, Attempt>();
+/** results by attempt: finishing one already returns them */
+export const results = new Map<string, Result>();
+
+let words: Word[] | null = null;
+export const knownWords = () => words;
+export const loadWords = async () => (words ??= await student<Word[]>("get_vocab"));
+/** same rule as the database */
+export function rateWord(w: Word, ok: boolean) {
+  words = words?.map((x) => (x.id === w.id ? { ...x, seen: true, lvl: ok ? (x.seen ? Math.min(5, x.lvl + 1) : 1) : 0, x: x.x + (ok ? 0 : 1) } : x)) ?? null;
+  void save(student("rate_vocab", { p_id: w.id, p_ok: ok })).catch(() => {});
+}

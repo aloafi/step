@@ -2,19 +2,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { student } from "@/lib/api";
+import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
-import { passageTitle, type Mode, type Passage, type Question, type Reveal, type Saved } from "@/lib/types";
+import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { clock, confetti, count, Failed, Icon, Loading, Rich } from "./bits";
 import PassageText from "./PassageText";
 import { Say } from "./Say";
 
+const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
 type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; tone?: string };
-type Attempt = { id: string; time: number; answers: Record<string, Saved> };
 
-export default function Player({ modelId, mode, passageId = null, passages, questions, exit, fresh = false, tone = "green" }: Props) {
+export default function Player({ modelId, mode, passageId = null, passages, questions, exit, fresh: asked = false, tone = "green" }: Props) {
   const router = useRouter();
   const exam = mode === "exam";
+  const [fresh] = useState(asked); // the address loses it once the new attempt starts
   const qs = useMemo(() => questions.filter((q) => (!passageId || q.p === passageId) && (!exam || (q.ok && q.type === "mcq"))), [questions, passageId, exam]);
   const [att, setAtt] = useState<Attempt | null>(null);
   const [fail, setFail] = useState(false);
@@ -26,25 +27,42 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const [tab, setTab] = useState<"p" | "q">("q");
   const [sheet, setSheet] = useState<"" | "nums" | "end">("");
   const [tr, setTr] = useState(false);
-  const run = useRef(0), started = useRef(Date.now()), seen = useRef("");
+  const [epoch, setEpoch] = useState(0); // grows when the whole attempt on screen is replaced
+  const run = useRef(0), started = useRef(Date.now()), seen = useRef(""), acted = useRef(false), flash = useRef("");
+  const server = useRef<Promise<Attempt> | null>(null), queue = useRef<Promise<unknown>>(Promise.resolve()), lost = useRef(new Set<string>()), peeks = useRef(new Map<string, Promise<Reveal>>());
+  const slot = `${modelId}|${mode}|${passageId}`;
+  const now = useRef<string | undefined>(undefined);
   const time = () => Math.round((att?.time ?? 0) + (Date.now() - started.current) / 1000);
 
+  const show = useCallback((a: Attempt) => {
+    setAtt(a); setEpoch((e) => e + 1); started.current = Date.now();
+    const at = qs.findIndex((q) => !a.answers[q.id]);
+    setI(at < 0 ? qs.length - 1 : at);
+  }, [qs]);
   const begin = useCallback(() => {
-    setFail(false);
-    student<Attempt>("start_attempt", { p_model: modelId, p_mode: mode, p_passage: passageId, p_fresh: fresh || modelId === null })
-      .then((a) => {
-        setAtt(a); started.current = Date.now();
-        const at = qs.findIndex((q) => !a.answers[q.id]);
-        setI(at < 0 ? qs.length - 1 : at);
-        if (fresh) history.replaceState(null, "", location.href.replace(/&fresh=1/, ""));
-      }).catch(() => setFail(true));
-  }, [modelId, mode, passageId, fresh, qs]);
+    if (!qs.length) return;
+    setFail(false); acted.current = false;
+    const anew = fresh || modelId === null; if (anew) attempts.delete(slot);
+    // first question at once when it is certain where the student stands; the server confirms behind it
+    const old = attempts.get(slot), d = known(), guess = old ?? (anew || (d && !d.models[modelId!]?.done) ? { id: "", time: 0, answers: {} } : null);
+    if (guess) show(guess);
+    const asking = server.current = student<Attempt>("start_attempt", { p_model: modelId, p_mode: mode, p_passage: passageId, p_fresh: anew });
+    asking.then((a) => {
+      if (server.current !== asking) return;
+      if (fresh && location.href.includes("&fresh=1")) history.replaceState(null, "", location.href.replace(/&fresh=1/, ""));
+      const same = guess && (guess.id ? guess.id === a.id : !Object.keys(a.answers).length);
+      if (guess && (same || (acted.current && !guess.id))) setAtt((x) => ({ id: a.id, time: a.time, answers: { ...a.answers, ...x?.answers } })); else show(a);
+    }).catch(() => { if (server.current === asking) setFail(true); });
+  }, [modelId, mode, passageId, fresh, qs, slot, show]);
   useEffect(begin, [begin]);
+
+  useEffect(() => { if (att?.id && modelId) attempts.set(slot, att); }, [att, slot, modelId]);
 
   const q = qs[i];
   const passage = q?.p ? passages.find((p) => p.id === q.p) ?? null : null;
   const pi = passage ? passages.indexOf(passage) : 0;
   const rich = !!passage && !!(passage.text || passage.figs.length || passage.audio);
+  now.current = q?.id;
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
 
   const voice = useVoice(), auto = voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
@@ -57,45 +75,71 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     if (!q || !att || !auto || att.answers[q.id] || (rich && tab === "p" && innerWidth < 900)) return;
     const t = setTimeout(() => void play(q.id, pieces), 250); return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q?.id, att?.id, auto, tab]);
+  }, [q?.id, epoch, auto, tab]);
 
   // a new passage opens on its text; its later questions open on the question
   useEffect(() => {
     if (!q || !att) return;
-    setRev(null); setErr(""); setTr(false); setPick(att.answers[q.id]?.o ?? null);
+    setRev(null); setErr(flash.current); flash.current = ""; setTr(false); setPick(att.answers[q.id]?.o ?? null);
     const key = q.p ?? "";
     setTab(rich && seen.current !== key ? "p" : "q"); seen.current = key;
     scrollTo({ top: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q?.id, att?.id]);
+  }, [q?.id, epoch]);
 
   const finish = useCallback(async () => {
     if (!att) return;
     setBusy(true); setErr("");
-    try { await student("finish_attempt", { p_attempt: att.id, p_time: time() }); router.replace(`/result/${att.id}`); }
+    try {
+      const { id } = await server.current!; await settled();
+      const back = qs.findIndex((x) => lost.current.has(x.id));
+      if (back >= 0) { lost.current.clear(); flash.current = LOST; setErr(LOST); setSheet(""); setBusy(false); setI(back); return; }
+      results.set(id, await student<Result>("finish_attempt", { p_attempt: id, p_time: time() })); attempts.set(slot, { id: "", time: 0, answers: {} });
+      router.replace(`/result/${id}`);
+    }
     catch { setBusy(false); setErr("لم يُحفظ الاختبار"); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [att, router]);
 
+  // the result page is fetched ahead near the end
+  const near = !!att?.id && qs.length - answered <= 2;
+  useEffect(() => { if (near && att?.id) router.prefetch(`/result/${att.id}`); }, [near, att?.id, router]);
+
   const note = (id: string, s: Saved | null) => setAtt((a) => { if (!a) return a; const answers = { ...a.answers }; if (s) answers[id] = s; else delete answers[id]; return { ...a, answers }; });
 
+  /** answers go out one after another, so a later choice never loses to an earlier one */
+  const send = (id: string, body: object) => {
+    const p = queue.current.catch(() => {}).then(async () => student<Reveal>("answer", { p_attempt: (await server.current!).id, p_question: id, p_time: time(), ...body }));
+    queue.current = p; return save(p);
+  };
   const choose = async (l: string) => {
     if (!att || !q || rev || busy) return;
-    if (!exam) return setPick(l);
+    acted.current = true;
+    if (!exam) {
+      setPick(l); const id = q.id;
+      if (!peeks.current.has(id)) { const p = server.current!.then((a) => student<Reveal>("peek", { p_attempt: a.id, p_question: id })); peeks.current.set(id, p); p.catch(() => peeks.current.delete(id)); }
+      return;
+    }
     const before = att.answers[q.id] ?? null;
     setPick(l); note(q.id, { o: l }); setErr("");
-    try { await student("answer", { p_attempt: att.id, p_question: q.id, p_option: l, p_time: time() }); }
-    catch { note(q.id, before); setPick(before?.o ?? null); setErr("لم تُحفظ الإجابة، اختر مرة أخرى"); }
+    try { await send(q.id, { p_option: l }); lost.current.delete(q.id); }
+    catch { note(q.id, before); lost.current.add(q.id); if (now.current === q.id) setPick(before?.o ?? null); setErr(LOST); }
   };
 
   const check = async (known?: boolean) => {
     if (!att || !q || busy) return;
     if (q.type === "mcq" && !pick) return;
-    stop(); setBusy(true); setErr("");
+    stop(); setErr(""); acted.current = true;
+    const id = q.id, o = q.type === "mcq" ? pick : null;
+    const score = (c: boolean | null | undefined) => { note(id, { o, c }); run.current = c ? run.current + 1 : c === false ? 0 : run.current; if (run.current && run.current % 5 === 0) confetti(); };
+    // saved in the background; if that fails the question goes back to unanswered and is asked again
+    const behind = (body: object) => void send(id, body).then(() => lost.current.delete(id), () => { note(id, null); lost.current.add(id); setErr(LOST); });
+    if (known !== undefined) { score(known); behind({ p_known: known }); return next({ ...att.answers, [id]: { o: null, c: known } }); }
+    setBusy(true);
     try {
-      const r = await student<Reveal>("answer", { p_attempt: att.id, p_question: q.id, p_option: q.type === "mcq" ? pick : null, p_known: known ?? null, p_time: time() });
-      if (q.type === "mcq" || known !== undefined) { note(q.id, { o: pick, c: r.c }); run.current = r.c ? run.current + 1 : r.c === false ? 0 : run.current; if (run.current && run.current % 5 === 0) confetti(); }
-      if (known !== undefined) next({ ...att.answers, [q.id]: { o: null, c: known } }); else setRev(r);
+      const ready = o ? await peeks.current.get(id)?.catch(() => null) : null;
+      if (ready) { const c = ready.ok ? ready.a === o : null; score(c); setRev({ ...ready, c }); behind({ p_option: o }); }
+      else { const r = await send(id, { p_option: o }); if (o) score(r.c); setRev(r); }
     } catch { setErr("تعذّر الاتصال، أعد المحاولة"); }
     setBusy(false);
   };
@@ -179,9 +223,9 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
             </>
           ) : q.type === "open" && rev ? (
             <><button className="btn ghost half" disabled={busy} onClick={() => void check(false)}>لم أعرفها</button><button className="btn c-green half" disabled={busy} onClick={() => void check(true)}>عرفتها</button></>
-          ) : rev ? <button className={`btn ${state === "bad" ? "c-red" : "c-green"}`} disabled={busy} onClick={() => next()}>متابعة</button>
-            : q.type === "open" ? <button className="btn" disabled={busy} onClick={() => void check()}>اعرض الإجابة</button>
-            : <button className="btn" disabled={!pick || busy} onClick={() => void check()}>تحقّق</button>}
+          ) : rev ? <button className={`btn ${state === "bad" ? "c-red" : "c-green"}`} disabled={busy} aria-busy={busy} onClick={() => next()}>متابعة</button>
+            : q.type === "open" ? <button className="btn" disabled={busy} aria-busy={busy} onClick={() => void check()}>اعرض الإجابة</button>
+            : <button className="btn" disabled={!pick || busy} aria-busy={busy} onClick={() => void check()}>تحقّق</button>}
         </div>
       </footer>
 
@@ -191,7 +235,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
             <h2>{answered === qs.length ? "أجبت عن كل الأسئلة" : `${count(qs.length - answered)} بلا إجابة`}</h2>
             <div className="nums">{qs.map((x, k) => <button key={x.id} className={`${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>
             {err ? <div className="warn" role="alert">{err}</div> : null}
-            <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => setSheet("")}>العودة</button><button className="btn" style={{ flex: 1 }} disabled={busy} onClick={() => void finish()}>إنهاء الاختبار</button></div>
+            <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => setSheet("")}>العودة</button><button className="btn" style={{ flex: 1 }} disabled={busy} aria-busy={busy} onClick={() => void finish()}>إنهاء الاختبار</button></div>
             <p className="note" dir="ltr">{clock(time())}</p>
           </div>
         </div>

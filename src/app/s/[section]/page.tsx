@@ -3,7 +3,7 @@ import Section from "@/components/Section";
 import { VocabHome } from "@/components/Vocab";
 import { getCatalog } from "@/lib/server";
 import { SECTIONS } from "@/lib/types";
-export const revalidate = 300;
+export const revalidate = 3600;
 export const generateStaticParams = () => SECTIONS.map((s) => ({ section: s.id }));
 type P = { params: Promise<{ section: string }> };
 export async function generateMetadata({ params }: P) { const { section } = await params; return { title: SECTIONS.find((s) => s.id === section)?.en }; }

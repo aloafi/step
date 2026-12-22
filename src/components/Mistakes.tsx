@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import { student, useLoad } from "@/lib/api";
+import { settled, student, useLoad } from "@/lib/api";
 import type { Passage, Question } from "@/lib/types";
 import { Failed, Loading } from "./bits";
 import Player from "./Player";
 
 export default function Mistakes() {
-  const { data, failed, retry } = useLoad(() => student<{ questions: Question[]; passages: Passage[] }>("get_mistakes"));
+  const { data, failed, retry } = useLoad(() => settled().then(() => student<{ questions: Question[]; passages: Passage[] }>("get_mistakes")));
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
   if (!data.questions.length) return <div className="empty"><strong>لا توجد أخطاء للمراجعة</strong><Link className="btn" href="/">الرئيسية</Link></div>;

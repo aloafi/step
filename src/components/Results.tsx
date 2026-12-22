@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { student, useLoad } from "@/lib/api";
+import { results, student, useLoad } from "@/lib/api";
 import type { Result } from "@/lib/types";
 import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 
 export default function Results({ id }: { id: string }) {
-  const { data: r, failed, retry } = useLoad(() => student<Result>("get_result", { p_attempt: id }), [id]);
+  const { data: r, failed, retry } = useLoad(async () => results.get(id) ?? (await student<Result>("get_result", { p_attempt: id })), [id], results.get(id) ?? null);
   const [only, setOnly] = useState<"wrong" | "all">("wrong");
   useEffect(() => { if (r && r.correct >= r.wrong + r.blank) confetti(); if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
   if (failed) return <Failed retry={retry} />;

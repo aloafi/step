@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { student, useLoad } from "@/lib/api";
+import { knownWords, loadWords as load, rateWord as rate, useLoad } from "@/lib/api";
 import { SET, type Word } from "@/lib/types";
 import { stop } from "@/lib/voice";
 import { confetti, Failed, Icon, Loading, Stairs, Top } from "./bits";
@@ -9,14 +9,13 @@ import { Say } from "./Say";
 
 const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
 
-const load = () => student<Word[]>("get_vocab");
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const hard = (w: Word) => w.x > 0 && w.lvl < 2;
 const name = (n: number) => `Synonyms ${String(n).padStart(2, "0")}`;
 const words = (n: number) => (n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتان" : n <= 10 ? `${n} كلمات` : `${n} كلمة`);
 
 export function VocabHome() {
-  const { data, failed, retry } = useLoad(load);
+  const { data, failed, retry } = useLoad(load, [], knownWords());
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
   const sets = Array.from({ length: Math.ceil(data.length / SET) }, (_, i) => data.slice(i * SET, i * SET + SET)), h = data.filter(hard).length;
@@ -38,7 +37,7 @@ export function VocabHome() {
 }
 
 export function VocabSet({ id, mode }: { id: string; mode: string }) {
-  const { data, failed, retry } = useLoad(load);
+  const { data, failed, retry } = useLoad(load, [], knownWords());
   const list = useMemo(() => {
     if (!data) return [];
     if (id === "random") return shuffle(data).slice(0, 20);
@@ -75,7 +74,6 @@ function Done({ ok, n, back }: { ok: number; n: number; back: string }) {
   useEffect(() => { if (ok / n >= 0.5) confetti(); }, [ok, n]);
   return <div className="page"><div className="score c-violet"><Stairs value={ok / n} /><b>{ok} / {n}</b></div><div className="row" style={{ justifyContent: "center" }}><Link className="btn c-violet" href={back}>تم</Link><button className="btn ghost" onClick={() => location.reload()}>أعد المحاولة</button></div></div>;
 }
-const rate = (w: Word, ok: boolean) => void student("rate_vocab", { p_id: w.id, p_ok: ok }).catch(() => {});
 
 function Cards({ list, back }: { list: Word[]; back: string }) {
   const [i, setI] = useState(0), [on, setOn] = useState(false), [ok, setOk] = useState(0);

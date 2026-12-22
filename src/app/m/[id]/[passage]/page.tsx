@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import PassagePage from "@/components/PassagePage";
-import { getModel } from "@/lib/server";
-export const revalidate = 300;
-export const generateStaticParams = async () => [];
+import { allModels, getModel } from "@/lib/server";
+export const revalidate = 3600;
+export const generateStaticParams = async () => (await Promise.all((await allModels()).map(async ({ id }) => ((await getModel(id))?.passages ?? []).map((p) => ({ id, passage: p.id }))))).flat();
 export default async function Page({ params }: { params: Promise<{ id: string; passage: string }> }) {
   const { id, passage } = await params;
   const model = await getModel(id), p = model?.passages.find((x) => x.id === passage);
   if (!model || !p) notFound();
-  return <PassagePage model={model} passage={p} />;
+  return <PassagePage model={id} passage={p} tone={model.passages.indexOf(p)} stems={model.questions.filter((q) => q.p === p.id).map((q) => ({ id: q.id, text: q.text }))} />;
 }

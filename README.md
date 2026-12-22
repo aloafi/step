@@ -36,3 +36,7 @@ python3 ingestion/build_bank.py  work work/bank.pkl work/bank.json work/audit.js
 Then load `bank.json` with `select private.load_bank(...)`.
 
 Content compiled by [Free STEP Academy](https://t.me/stepacademy); rights stay with its authors.
+
+## Speed
+
+Every page is built ahead of time and served from the nearest edge; mode and passage are read in the browser (`Play.tsx`), so opening a model needs no server. Student calls are plain form posts, which browsers send without a permission request first. `src/lib/api.ts` keeps the progress, open attempts, results and words of the tab in memory and refreshes them behind the page. In learning mode `peek` fetches the answer once an option is picked, so "check" shows at once while the answer is saved behind it; a failed save puts the question back. Exam mode never uses `peek`, and the database refuses it there.
