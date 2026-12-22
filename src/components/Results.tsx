@@ -1,0 +1,40 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { student, useLoad } from "@/lib/api";
+import type { Result } from "@/lib/types";
+import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
+
+export default function Results({ id }: { id: string }) {
+  const { data: r, failed, retry } = useLoad(() => student<Result>("get_result", { p_attempt: id }), [id]);
+  const [only, setOnly] = useState<"wrong" | "all">("wrong");
+  useEffect(() => { if (r && r.correct >= r.wrong + r.blank) confetti(); if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
+  if (failed) return <Failed retry={retry} />;
+  if (!r) return <Loading />;
+  const graded = r.mode === "exam" ? r.total : r.correct + r.wrong, pct = graded ? Math.round((r.correct / graded) * 100) : 0;
+  const items = only === "all" ? r.items : r.items.filter((x) => x.ok && x.c !== true);
+  const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : "/mistakes";
+  return (
+    <div className="page">
+      <Top back={r.model ? `/m/${r.model}` : "/"} />
+      <div className="score"><Stairs value={pct / 100} /><b>{pct}%</b></div>
+      <div className="tiles">
+        <div className="c-green"><b>{r.correct}</b><span>صحيحة</span></div><div className="c-red"><b>{r.wrong}</b><span>خاطئة</span></div>
+        {r.blank > 0 ? <div><b>{r.blank}</b><span>بلا إجابة</span></div> : null}<div><b dir="ltr">{clock(r.time)}</b><span>الوقت</span></div>
+      </div>
+      <div className="row" style={{ justifyContent: "center" }}><Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link><Link className="btn ghost" href={again}>أعد المحاولة</Link></div>
+      <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>
+      {items.map((q) => {
+        const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;
+        return (
+          <article className="item" key={q.id}>
+            <p className="q" dir="auto"><Rich text={q.text} /></p>
+            {mine && q.c === false ? <p className="line r"><Icon name="cross" size={18} /><span dir="auto">{mine.t}</span></p> : null}
+            {right ? <p className="line g"><Icon name="check" size={18} /><span dir="auto">{right}</span></p> : <p dir="rtl">لا توجد إجابة مؤكدة في المصدر</p>}
+          </article>
+        );
+      })}
+      {!items.length ? <div className="empty"><strong>لا أخطاء</strong></div> : null}
+    </div>
+  );
+}

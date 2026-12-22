@@ -1,0 +1,126 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { student, useLoad } from "@/lib/api";
+import { SET, type Word } from "@/lib/types";
+import { confetti, Failed, Icon, Loading, Stairs, Top } from "./bits";
+
+const load = () => student<Word[]>("get_vocab");
+const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const hard = (w: Word) => w.x > 0 && w.lvl < 2;
+const name = (n: number) => `Synonyms ${String(n).padStart(2, "0")}`;
+const words = (n: number) => (n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتان" : n <= 10 ? `${n} كلمات` : `${n} كلمة`);
+
+export function VocabHome() {
+  const { data, failed, retry } = useLoad(load);
+  if (failed) return <Failed retry={retry} />;
+  if (!data) return <Loading />;
+  const sets = Array.from({ length: Math.ceil(data.length / SET) }, (_, i) => data.slice(i * SET, i * SET + SET)), h = data.filter(hard).length;
+  return (
+    <div className="page c-violet">
+      <Top back="/" />
+      <div className="head"><h1 dir="ltr">Synonyms</h1><p>{words(data.length)}</p></div>
+      <div className="row" style={{ marginBottom: 26 }}>
+        <Link className="btn c-violet" href="/vocab/random?mode=quiz">تدريب عشوائي</Link>
+        {h ? <Link className="btn ghost" href="/vocab/hard?mode=cards">الكلمات الصعبة ({h})</Link> : null}
+      </div>
+      <div className="models">
+        {sets.map((s, i) => { const r = s.filter((w) => w.lvl > 0).length / s.length; return (
+          <Link key={i} href={`/vocab/${i + 1}`} className={`model ${r === 1 ? "done" : ""}`}><span className="t">{name(i + 1)}<Stairs value={r} /></span><span className="n">{words(s.length)}</span></Link>
+        ); })}
+      </div>
+    </div>
+  );
+}
+
+export function VocabSet({ id, mode }: { id: string; mode: string }) {
+  const { data, failed, retry } = useLoad(load);
+  const list = useMemo(() => {
+    if (!data) return [];
+    if (id === "random") return shuffle(data).slice(0, 20);
+    if (id === "hard") return shuffle(data.filter(hard)).slice(0, 40);
+    const n = Number(id); return data.slice((n - 1) * SET, n * SET);
+  }, [data, id]);
+  if (failed) return <Failed retry={retry} />;
+  if (!data) return <Loading />;
+  if (!list.length) return <div className="empty"><strong>لا توجد كلمات هنا</strong><Link className="btn c-violet" href="/s/vocabulary">رجوع</Link></div>;
+  const back = /^\d+$/.test(id) && mode ? `/vocab/${id}` : "/s/vocabulary";
+  if (mode === "cards") return <Cards key={id} list={list} back={back} />;
+  if (mode === "quiz") return <Quiz key={id} list={list} all={data} back={back} />;
+  return (
+    <div className="page c-violet">
+      <Top back="/s/vocabulary" />
+      <div className="head"><h1 dir="ltr">{name(Number(id))}</h1><p>{words(list.length)}</p></div>
+      <div className="row"><Link className="btn c-violet" href={`/vocab/${id}?mode=cards`}>بطاقات</Link><Link className="btn ghost" href={`/vocab/${id}?mode=quiz`}>اختيار من متعدد</Link></div>
+      <ul className="words">{list.map((w) => <li key={w.id}><b>{w.w}</b><span>{w.s}</span><i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
+    </div>
+  );
+}
+
+function Frame({ i, n, back, children, foot }: { i: number; n: number; back: string; children: React.ReactNode; foot: React.ReactNode }) {
+  return (
+    <div className="player c-violet">
+      <header className="ptop"><Link className="icon-btn" href={back} aria-label="خروج"><Icon name="close" /></Link><div className="track"><i style={{ width: `${(i / n) * 100}%` }} /></div><span className="count">{Math.min(i + 1, n)} / {n}</span></header>
+      <main className="pbody">{children}</main>
+      {foot}
+    </div>
+  );
+}
+function Done({ ok, n, back }: { ok: number; n: number; back: string }) {
+  useEffect(() => { if (ok / n >= 0.5) confetti(); }, [ok, n]);
+  return <div className="page"><div className="score c-violet"><Stairs value={ok / n} /><b>{ok} / {n}</b></div><div className="row" style={{ justifyContent: "center" }}><Link className="btn c-violet" href={back}>تم</Link><button className="btn ghost" onClick={() => location.reload()}>أعد المحاولة</button></div></div>;
+}
+const rate = (w: Word, ok: boolean) => void student("rate_vocab", { p_id: w.id, p_ok: ok }).catch(() => {});
+
+function Cards({ list, back }: { list: Word[]; back: string }) {
+  const [i, setI] = useState(0), [on, setOn] = useState(false), [ok, setOk] = useState(0);
+  const w = list[i];
+  const go = (good: boolean) => { rate(w, good); if (good) setOk(ok + 1); setOn(false); setI(i + 1); };
+  if (!w) return <Done ok={ok} n={list.length} back={back} />;
+  return (
+    <Frame i={i} n={list.length} back={back} foot={
+      <footer className="sheet"><div>{on ? <><button className="btn ghost half" onClick={() => go(false)}>صعبة</button><button className="btn c-green half" onClick={() => go(true)}>أعرفها</button></> : <button className="btn" onClick={() => setOn(true)}>اقلب البطاقة</button>}</div></footer>}>
+      <button key={w.id} className={`flip ${on ? "on" : ""}`} onClick={() => setOn(!on)} aria-label={on ? `${w.s}` : `${w.w}، اقلب البطاقة`}>
+        <span><span className="face"><b>{w.w}</b></span><span className="face back" aria-hidden={!on}><b>{w.s}</b>{w.ar ? <em>{w.ar}</em> : null}</span></span>
+      </button>
+    </Frame>
+  );
+}
+
+const key = (s: string) => s.toLowerCase().split(/\s*,\s*/).map((x) => x.trim());
+function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) {
+  const [i, setI] = useState(0), [pick, setPick] = useState(""), [shown, show] = useState(false), [ok, setOk] = useState(0);
+  const w = list[i];
+  // wrong choices are other entries of the same source list, never words tied to this one
+  const opts = useMemo(() => {
+    if (!w) return [];
+    const ties = new Set([...key(w.w), ...key(w.s)]);
+    for (const x of all) if ([...key(x.w), ...key(x.s)].some((t) => ties.has(t))) for (const t of [...key(x.w), ...key(x.s)]) ties.add(t);
+    const out: string[] = [];
+    for (const x of shuffle(all)) { if (out.length === 3) break; if (!key(x.s).some((t) => ties.has(t)) && !out.includes(x.s)) out.push(x.s); }
+    return shuffle([w.s, ...out]);
+  }, [w, all]);
+  const check = () => { if (!pick) return; show(true); const good = pick === w.s; rate(w, good); if (good) setOk(ok + 1); };
+  const next = () => { show(false); setPick(""); setI(i + 1); };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const k = e.code.startsWith("Digit") ? Number(e.code[5]) - 1 : /^Key[A-D]$/.test(e.code) ? "ABCD".indexOf(e.code[3]) : -1;
+      if (k >= 0 && opts[k] && !shown) setPick(opts[k]); else if (e.key === "Enter" && !(e.target as HTMLElement).closest("a,.sheet button")) { e.preventDefault(); if (shown) next(); else check(); }
+    };
+    addEventListener("keydown", h); return () => removeEventListener("keydown", h);
+  });
+  if (!w) return <Done ok={ok} n={list.length} back={back} />;
+  const good = pick === w.s;
+  return (
+    <Frame i={i} n={list.length} back={back} foot={
+      <footer className={`sheet ${shown ? (good ? "good" : "bad") : ""}`} aria-live="polite"><div>
+        {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? w.ar : `${w.s}${w.ar ? ` (${w.ar})` : ""}`}</p></div> : null}
+        {shown ? <button className={`btn ${good ? "c-green" : "c-red"}`} onClick={next}>متابعة</button> : <button className="btn" disabled={!pick} onClick={check}>تحقّق</button>}
+      </div></footer>}>
+      <h2 className="qtext" dir="ltr" style={{ fontSize: 34 }}>{w.w}</h2>
+      <div className="opts" role="radiogroup" aria-label="المرادف">
+        {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => setPick(o)} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span>{o}</span></button>)}
+      </div>
+    </Frame>
+  );
+}

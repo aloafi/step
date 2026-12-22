@@ -158,7 +158,7 @@ declare s uuid := private.student(p_secret); t public.student_attempts; begin
   return jsonb_build_object('id', t.id, 'time', t.time_spent_sec, 'answers', coalesce((select jsonb_object_agg(question_id, case when p_mode = 'exam' then jsonb_build_object('o', selected_option) else jsonb_build_object('o', selected_option, 'c', is_correct) end) from public.student_answers where attempt_id = t.id), '{}')); end $$;
 
 create or replace function private.reveal(q public.questions) returns jsonb language sql stable set search_path = '' as $$
-  select jsonb_build_object('ok', private.ok(q), 'a', q.verified_answer_label, 'text', q.verified_answer_text, 'tr', q.translation_ar, 'src', q.source_explanation, 'ai', q.ai_explanation) $$;
+  select jsonb_build_object('ok', private.ok(q), 'a', q.verified_answer_label, 'at', q.verified_answer_text, 'tr', q.translation_ar, 'src', q.source_explanation, 'ai', q.ai_explanation) $$;
 
 create or replace function public.answer(p_secret text, p_attempt uuid, p_question text, p_option text default null, p_known boolean default null, p_time int default 0) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare s uuid := private.student(p_secret); t public.student_attempts; q public.questions; c boolean; begin

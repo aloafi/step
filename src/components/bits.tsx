@@ -1,0 +1,67 @@
+"use client";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+/** The product mark, and the only progress picture in the app: five steps that fill as you climb. */
+export function Stairs({ value = 1, className = "" }: { value?: number; className?: string }) {
+  const lit = value <= 0 ? 0 : Math.max(1, Math.round(value * 5));
+  return (
+    <svg className={`stairs ${className}`} viewBox="0 0 50 40" fill="currentColor" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={i * 10} y={32 - i * 8} width="8.4" height={8 + i * 8} rx="2" opacity={i < lit ? 1 : 0.22} style={{ "--i": i } as React.CSSProperties} />
+      ))}
+    </svg>
+  );
+}
+
+const paths = {
+  close: "M6 6l12 12M18 6L6 18", back: "M9 5l7 7-7 7", check: "M5 13l4 4L19 7", cross: "M7 7l10 10M17 7L7 17",
+  flame: "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z", grid: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z",
+  target: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", mute: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4", flag: "M6 21V4h11l-2 4 2 4H6",
+};
+export function Icon({ name, size = 24 }: { name: keyof typeof paths; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>
+  );
+}
+
+export function Top({ back, children }: { back?: string; children?: ReactNode }) {
+  return (
+    <header className="top">
+      {back ? <Link className="icon-btn" href={back} aria-label="رجوع"><Icon name="back" /></Link> : null}
+      <Link href="/" className="brand"><Stairs /><span>STEP MASTER</span></Link>
+      <span className="grow" />
+      {children}
+    </header>
+  );
+}
+
+export const Loading = () => <div className="load" role="status"><Stairs value={1} /><span className="sr">جارٍ التحميل</span></div>;
+export function Failed({ retry }: { retry: () => void }) {
+  return <div className="empty"><strong>تعذّر الاتصال</strong><button className="btn" onClick={retry}>أعد المحاولة</button></div>;
+}
+
+/** [u]word[/u] marks words underlined inside the original question */
+export function Rich({ text }: { text: string }) {
+  return <>{text.split(/(\[u\][\s\S]*?\[\/u\])/).map((s, i) => (s.startsWith("[u]") ? <u key={i}>{s.slice(3, -4)}</u> : s))}</>;
+}
+export const plain = (t: string) => t.replace(/\[\/?u\]/g, "");
+export const count = (n: number) => (n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : n <= 10 ? `${n} أسئلة` : `${n} سؤال`);
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+export function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  if (!g) return;
+  Object.assign(c.style, { position: "fixed", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "50" });
+  c.width = innerWidth; c.height = innerHeight; document.body.append(c);
+  const colors = ["#58cc02", "#1cb0f6", "#ff9600", "#ff4b4b", "#b691ff"];
+  const bits = Array.from({ length: 110 }, () => ({ x: c.width / 2, y: c.height * 0.45, vx: (Math.random() - 0.5) * 17, vy: -Math.random() * 15 - 4, s: 6 + Math.random() * 6, r: Math.random() * 6, k: colors[Math.floor(Math.random() * 5)] }));
+  const t0 = performance.now();
+  const step = (t: number) => {
+    g.clearRect(0, 0, c.width, c.height);
+    for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += 0.45; b.vx *= 0.985; b.r += 0.12; g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.k; g.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * 0.6); g.restore(); }
+    if (t - t0 < 1900) requestAnimationFrame(step); else c.remove();
+  };
+  requestAnimationFrame(step);
+}
