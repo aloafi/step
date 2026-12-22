@@ -19,7 +19,7 @@ export default function Search() {
     <div className="page">
       <Top back="/" />
       <h1 className="sr">البحث</h1>
-      <input className="field find" type="search" autoFocus enterKeyHint="search" placeholder="اسم القطعة أو كلمة من السؤال" aria-label="البحث" dir="auto" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="field find" type="search" autoFocus enterKeyHint="search" placeholder="اسم القطعة أو كلمة من السؤال" aria-label="البحث" dir={q ? "auto" : "rtl"} value={q} onChange={(e) => setQ(e.target.value)} />
       <div aria-live="polite" aria-busy={word.length > 1 && got?.for !== word && !bad} className="found">
         {bad ? <p className="note">تعذّر البحث، تأكد من الاتصال</p> : null}
         {r && !r.passages.length && !r.questions.length ? <div className="empty"><strong>لا توجد نتائج</strong></div> : null}
