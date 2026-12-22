@@ -4,9 +4,9 @@ import { useDashboard } from "@/lib/api";
 import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { bloom } from "@/lib/bloom";
 import { count, Icon, Stairs, Top } from "./bits";
-import ExamDay from "./ExamDay";
 import Install from "./Install";
 import Progress from "./Progress";
+import Road from "./Road";
 import SoundSwitch from "./SoundSwitch";
 import Transfer from "./Transfer";
 import Wave from "./Wave";
@@ -17,6 +17,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
     <div className="page">
       <Top><Link className="icon-btn" href="/search" aria-label="البحث"><Icon name="find" /></Link></Top>
       <h1 className="sr">STEP MASTER</h1>
+      <Road d={d} />
       {d?.last ? (
         <div className="resume">
           <div className="grow"><strong dir="ltr" style={{ textAlign: "right" }}>{d.last.title}</strong><span className="sub">{d.last.answered} من {d.last.total}</span></div>
@@ -29,7 +30,6 @@ export default function Home({ catalog }: { catalog: Catalog }) {
         </div>
       ) : null}
       <Progress d={d} catalog={catalog} />
-      <ExamDay />
       <nav className="sections" aria-label="الأقسام">
         {SECTIONS.map((s) => {
           const ms = catalog.models.filter((m) => m.section === s.id);

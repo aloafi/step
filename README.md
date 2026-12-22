@@ -68,6 +68,8 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 
 - `/vocab/spell`: hear a word and build it from its letters. `/medals`: nine medals with three metals each, counted by `get_medals`; what was already seen is remembered on the device.
 
+- Today's road on the home page (`Road`): the daily challenge, ten practice answers, ten words, three old mistakes put right, then the flag of the exam day. Its numbers are `path` in `get_dashboard`.
+
 ## Recordings are paid for once
 `/api/say/<clip>` first looks in the permanent store: the file `voice/<fingerprint>.mp3` in Supabase Storage and its row in `private.voice_clips`. The fingerprint comes from the text and its mood, so a sentence repeated across models is one recording, and an edited sentence gets a new one. Only a sentence never recorded before goes to ElevenLabs; `voice_claim` lets one request record it while the others wait for that recording.
 Writing goes through the `voice` edge function (`supabase/functions/voice`), which accepts only the production deployment, proven by the identity Vercel signs for it (OIDC); there is no shared secret. If the store cannot be asked, the page uses the device voice and nothing is paid. To record everything again on purpose, raise `TAKE` in `src/lib/store.ts`.

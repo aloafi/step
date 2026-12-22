@@ -1,0 +1,29 @@
+"use client";
+import Link from "next/link";
+import type { Dashboard } from "@/lib/types";
+import { Icon } from "./bits";
+import ExamDay from "./ExamDay";
+import Flame from "./Flame";
+
+const STOPS = [
+  { id: "daily", name: "التحدي", icon: "grid", href: "/daily" }, { id: "train", name: "التدريب", icon: "target", href: "/quick" },
+  { id: "words", name: "الكلمات", icon: "book", href: "/vocab/today?mode=cards" }, { id: "fix", name: "الأخطاء", icon: "again", href: "/mistakes" },
+] as const;
+// where each stop stands, from the right, in hundredths of the width; heights in pixels
+const X = [9, 29.5, 50, 70.5, 91], Y = [44, 26, 44, 26, 44];
+const WAY = "M91 44C81 44 80.5 26 70.5 26S60 44 50 44S39.5 26 29.5 26S19 44 9 44";
+
+/** Today's road: four stops to the flag of the exam day. The flame stands at the next one to do. */
+export default function Road({ d }: { d: Dashboard | null | undefined }) {
+  const p = d?.path, n = p?.n ?? 0;
+  const done = [!!d?.daily, n - (d?.daily ? 10 : 0) >= 10, (p?.w ?? 0) >= 10, (p?.f ?? 0) >= 3 || (!!d && !d.mistakes && n > 0)];
+  const next = done.indexOf(false), all = !!d && next < 0, count = done.filter(Boolean).length;
+  return (
+    <nav className={`road ${all ? "all" : ""} ${d ? "" : "wait"}`} aria-label={`طريق اليوم، ${count} من 4`}>
+      <svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d={WAY} /><path d={WAY} className="gone" style={{ clipPath: `inset(-20px -20px -20px ${all ? -5 : 100 - X[Math.max(0, next)]}%)` }} /></svg>
+      {STOPS.map((s, i) => <Link key={s.id} href={s.href} className={`stop ${done[i] ? "ok" : i === next ? "now" : ""}`} style={{ right: `${X[i]}%`, top: Y[i], "--k": i } as React.CSSProperties} aria-label={`${s.name}${done[i] ? "، تم" : ""}`}><span><Icon name={done[i] ? "check" : s.icon} size={24} /></span><small>{s.name}</small></Link>)}
+      {d && !all ? <span className="walker" aria-hidden="true" style={{ right: `${X[next]}%`, top: Y[next] }}><Flame lit /></span> : null}
+      <ExamDay flag={{ right: `${X[4]}%`, top: Y[4] }} all={all} />
+    </nav>
+  );
+}
