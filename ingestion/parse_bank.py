@@ -13,7 +13,7 @@ from collections import Counter
 AR = re.compile("[\u0600-\u06ff]")
 LAT = re.compile("[A-Za-z]")
 LABEL = re.compile(r"^\s*[\(\[]?\s?([A-Da-dА])\s*\d?\s*(?:[\)\]\.:]|[-–](?=\s|[A-Za-z0-9(]))\s*|^\s*([A-D])\s+[–-]\s*|^\s*([A-D])\s+(?=[A-Za-z0-9])")
-QNUM = re.compile(r"^\s*[\[\(]?(?:Q\s*[I\d]*\s*[\.:]|Q?\d{1,2}\s*[\]\)\.\-–/:])\s*(?=[^\d\s])|^\s*[1-9]\d?\s+(?=[A-Z])")
+QNUM = re.compile(r"^\s*[\[\(]?(?:Q\s*[I\d]*\s*[\.:]|Q?\d{1,2}\s*[\]\)\.\-–/:])\s*(?=[^\d\s?.])|^\s*[1-9]\d?\s+(?=(?:What|When|Why|How|Where|Who|Which|The)\b)")
 STEM_START = re.compile(r"^[\s\-*•\"“(\d.)]*(what|which|where|when|why|who|whom|whose|how|the (?:word|phrase|pronoun|underlined|best|main|writer|author|passage)|in paragraph|according to|choose|find|q\s*\d*:|is|are|does|do|did|all of the following|we can|it can be|from (?:the )?p)\b", re.I)
 ORD = {"الأول": 1, "الاول": 1, "الثاني": 2, "الثالث": 3, "الرابع": 4, "الخامس": 5, "السادس": 6, "السابع": 7, "الثامن": 8,
        "التاسع": 9, "العاشر": 10, "الحاديعشر": 11, "الثانيعشر": 12, "الثالثعشر": 13, "الرابععشر": 14, "الخامسعشر": 15,
@@ -106,17 +106,17 @@ def load(d, key):
                 en = [w for w in ws if not AR.search(w["t"])]
                 if len(en) >= 5 and sum(len(LAT.findall(w["t"])) for w in en) > 1.3 * len(AR.findall(l.t)): l = Line(en, p["page"])
             l.brk = first; first = False; raw.append(l)
-    R = {"g": 583, "r": 583, "l": 562}[key]; L = {"g": 14, "r": 14, "l": 34}[key]
+    R = {"g": 583, "r": 577, "l": 560}[key]; L = {"g": 14, "r": 14, "l": 34}[key]
     out = []
     for l in raw:
         if out:
             p = out[-1]
             l.gap = 99 if l.brk else l.y0 - p.y1
-            tight = l.brk or l.gap < 5
+            tight = l.brk or l.gap < 7
             same = p.ar == l.ar and abs(p.size - l.size) < 1.5 and chroma(p.color) == chroma(l.color)
             if not l.ar:
                 full = p.x1 + l.fw + l.size * .25 > R
-                if tight and same and full and p.x0 < L + 60 and not strong(p.t) and not (label(l.t)[0] and not re.match(r'^A\s+[a-z]', l.t)) and not QNUM.match(l.t) and len(p.t) > 40: p.join(l); continue
+                if tight and same and full and p.x0 < L + 60 and not strong(p.t) and not (p.nl == 1 and p.t[-1:] == '.' and len(p.t) < 130 and l.t[:1].isupper()) and not (label(l.t)[0] and not re.match(r'^A\s+[a-z]', l.t)) and not QNUM.match(l.t) and len(p.t) > 40: p.join(l); continue
             else:
                 full = p.x0 - l.fw - l.size * .25 < L
                 if tight and same and full and len(p.t) > 40: p.join(l); continue
@@ -309,12 +309,20 @@ def main(d, out):
             inl = split_inline(l) if not lab else None
             if inl and q is None or inl and inl[0].rstrip().endswith("?"):
                 cs = cells(l); us = [sum(w["u"] >= .7 for w in c) / len(c) for c in cs]
-                first = next((i for i, c in enumerate(cs) if strong(text_of(c, False)) or i == 0 and len(cs) > 2), None)
+                k = next((i for i, c in enumerate(cs) if any(w["t"].endswith("?") for w in c[:-1])), None)
+                if k is not None and len(cs) > k + 1:         # "...? first option    second option"
+                    j = next(i for i, w in enumerate(cs[k]) if w["t"].endswith("?"))
+                    cs = cs[:k] + [cs[k][:j + 1], cs[k][j + 1:]] + cs[k + 1:]; us = [sum(w["u"] >= .7 for w in c) / len(c) for c in cs]
+                first = next((i for i, c in enumerate(cs) if strong(text_of(c, False))), None)
+                if first is None and "?" not in l.t and len(cs) >= 4 and len(cs[0]) >= 4 and STEM_START.match(text_of(cs[0], False)): first = 0
                 if first is not None and len(cs) - first - 1 >= 2 and sum(u > .9 for u in us[first + 1:]) == 1 and all(u > .9 or u < .1 for u in us[first + 1:]):
                     close(); q = dict(stem=[l], qt=" ".join(text_of(c, False) for c in cs[:first + 1]), lab=False, ls=[l], p=passage,
                                       opts=[dict(lab=None, t=text_of(c, False), u=u, l=l) for c, u in zip(cs[first + 1:], us[first + 1:])]); close(); continue
                 if strong(inl[0]) or inl[0].rstrip().endswith((".", " to", " is", " means")):
-                    close(); q = dict(stem=[l], opts=[], ans=inl[1], qt=inl[0], ls=[l], p=passage); close(); continue
+                    pre = []
+                    if q and q["stem"] and not q["opts"] and not strong(q["stem"][-1].t) and l.gap < 9 and not l.brk and len(q["stem"][-1].t) < 130 and STEM_START.match(q["stem"][-1].t): pre = [q["stem"].pop()]
+                    if q and not q["stem"]: q = None
+                    close(); q = dict(stem=pre + [l], opts=[], ans=inl[1], qt=" ".join([x.t for x in pre] + [inl[0]]), ls=pre + [l], p=passage); close(); continue
             if q is None:
                 q = dict(stem=[l], opts=[], ls=[l], p=passage, lab=False); continue
             # q has a stem but no options yet
@@ -446,7 +454,7 @@ def grammar(d):
     def nopts(ls): return sum(1 for l in ls if label(l.t)[0])
 
     NUMD = re.compile(r"^[\-\s]*[\[(]?\s*\d\s*(?:[\])]|[-.])\s*\S")
-    ORDOPT = re.compile(r"^(?:[A-Da-d]\s*[\).-]|\([A-D]\))?\s*[\[(]?\s*\d\s*[\])]?(?:[\s,.\-–]*[\[(]?\s*\d\s*[\])]?)*[\s.,]*$")
+    ORDOPT = re.compile(r"^(?:\(?\s*[A-Da-d]\s*[\).-]?)?\s*[\[(]?\s*\d\s*[\])]?(?:[\s,.\-–]*[\[(]?\s*\d\s*[\])]?)*[\s.,]*$")
 
     def newq(b, loose=False):
         if loose: return bool(re.search(r"\?\s*[\"”]?$|\.{3,}|…", b[0].t) or re.match(r"^\W*(choose|in which|which|to which)", b[0].t, re.I)) or b[0].ar

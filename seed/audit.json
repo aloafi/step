@@ -31,14 +31,14 @@
   "listening": 26
  },
  "questions": {
-  "grammar/mcq/AUTO_CONFIRMED": 1686,
-  "grammar/mcq/NEEDS_REVIEW": 15,
+  "grammar/mcq/AUTO_CONFIRMED": 1687,
+  "grammar/mcq/NEEDS_REVIEW": 13,
   "listening/mcq/AUTO_CONFIRMED": 285,
   "listening/mcq/NEEDS_REVIEW": 40,
   "listening/open/AUTO_CONFIRMED": 178,
-  "reading/mcq/AUTO_CONFIRMED": 1241,
-  "reading/mcq/NEEDS_REVIEW": 19,
-  "reading/open/AUTO_CONFIRMED": 837,
+  "reading/mcq/AUTO_CONFIRMED": 1239,
+  "reading/mcq/NEEDS_REVIEW": 15,
+  "reading/open/AUTO_CONFIRMED": 842,
   "reading/open/NEEDS_REVIEW": 11
  },
  "per_model": [
@@ -245,9 +245,9 @@
   {
    "model": "Grammar 26",
    "pages": 147,
-   "questions": 41,
-   "confirmed": 38,
-   "needs_review": 3,
+   "questions": 40,
+   "confirmed": 39,
+   "needs_review": 1,
    "passages": 0
   },
   {
@@ -445,8 +445,8 @@
   {
    "model": "Reading 07",
    "pages": 75,
-   "questions": 58,
-   "confirmed": 56,
+   "questions": 57,
+   "confirmed": 55,
    "needs_review": 2,
    "passages": 9
   },
@@ -501,10 +501,10 @@
   {
    "model": "Reading 14",
    "pages": 157,
-   "questions": 4,
-   "confirmed": 4,
+   "questions": 3,
+   "confirmed": 3,
    "needs_review": 0,
-   "passages": 4
+   "passages": 3
   },
   {
    "model": "Reading 15",
@@ -533,9 +533,9 @@
   {
    "model": "Reading 18",
    "pages": 196,
-   "questions": 69,
-   "confirmed": 68,
-   "needs_review": 1,
+   "questions": 70,
+   "confirmed": 70,
+   "needs_review": 0,
    "passages": 22
   },
   {
@@ -646,8 +646,8 @@
    "model": "Reading 32",
    "pages": 391,
    "questions": 36,
-   "confirmed": 35,
-   "needs_review": 1,
+   "confirmed": 36,
+   "needs_review": 0,
    "passages": 13
   },
   {
@@ -694,16 +694,16 @@
    "model": "Reading 38",
    "pages": 480,
    "questions": 41,
-   "confirmed": 39,
-   "needs_review": 2,
+   "confirmed": 40,
+   "needs_review": 1,
    "passages": 11
   },
   {
    "model": "Reading 39",
    "pages": 495,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 13
   },
   {
@@ -1051,21 +1051,7 @@
    ]
   },
   {
-   "id": "g26-q001",
-   "page": 147,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "g26-q002",
-   "page": 147,
-   "reasons": [
-    "missing_stem"
-   ]
-  },
-  {
-   "id": "g26-q010",
+   "id": "g26-q009",
    "page": 148,
    "reasons": [
     "no_underline",
@@ -1268,22 +1254,6 @@
    ]
   },
   {
-   "id": "r18-q017",
-   "page": 201,
-   "reasons": [
-    "multiple_underlines",
-    "two_options"
-   ]
-  },
-  {
-   "id": "r32-q035",
-   "page": 403,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
    "id": "r34-q011",
    "page": 423,
    "reasons": [
@@ -1295,21 +1265,6 @@
    "page": 482,
    "reasons": [
     "no_underline"
-   ]
-  },
-  {
-   "id": "r38-q034",
-   "page": 492,
-   "reasons": [
-    "translation_disagrees"
-   ]
-  },
-  {
-   "id": "r39-q036",
-   "page": 507,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
    ]
   },
   {
@@ -1636,10 +1591,6 @@
   {
    "file": "g",
    "page": 153
-  },
-  {
-   "file": "g",
-   "page": 262
   },
   {
    "file": "r",
@@ -2523,10 +2474,6 @@
   },
   {
    "file": "r",
-   "page": 266
-  },
-  {
-   "file": "r",
    "page": 276
   },
   {
@@ -2540,10 +2487,6 @@
   {
    "file": "r",
    "page": 353
-  },
-  {
-   "file": "r",
-   "page": 403
   },
   {
    "file": "r",
@@ -2591,10 +2534,6 @@
   },
   {
    "file": "r",
-   "page": 492
-  },
-  {
-   "file": "r",
    "page": 495
   },
   {
@@ -2607,15 +2546,7 @@
   },
   {
    "file": "r",
-   "page": 507
-  },
-  {
-   "file": "r",
    "page": 668
-  },
-  {
-   "file": "r",
-   "page": 669
   },
   {
    "file": "r",
@@ -3263,6 +3194,10 @@
   },
   {
    "file": "r",
+   "page": 158
+  },
+  {
+   "file": "r",
    "page": 166
   },
   {
@@ -3327,9 +3262,9 @@
   }
  ],
  "compiler_notes": 211,
- "visual_check": "48 random confirmed answers compared with their rendered source pages: 48 match",
+ "visual_check": "72 random confirmed answers compared with their rendered source pages: 72 match",
  "translation_cross_check": {
-  "agree": 699,
-  "disagree": 1
+  "agree": 702,
+  "disagree": 0
  }
 }

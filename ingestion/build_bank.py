@@ -127,9 +127,10 @@ for m in models:
         if q.get("qt"):
             text = clean(q["qt"]); lines = [text]
         else: text = rich(q["stem"])
-        mm = re.match(r"^(?:\[u\])?\s*[\[(]?\s*(?:Q\s*)?(\d{1,2}|[QI]{1,2}|Q\d?)\s*[\])./:\-–]+\s*(?=\S)", text) if not q.get("ar") else None
+        mm = re.match(r"^(?:\[u\])?\s*[\[(]?\s*(?:Q\s*)?(\d{1,2}(?=\s*[\])./:\-–])|Q[I\d]?(?=\s*[:.)]))\s*[\])./:\-–]\s*(?=\S)", text) if not q.get("ar") else None
         if mm and not re.match(r"^\(\d\)", text): nummatch = mm.group(1); text = text[mm.end():]
-        text = re.sub(r"^[\s\-*•]+(?=\S)", "", text); text = re.sub(r"\?{5,}", "", text).strip()
+        text = re.sub(r"^[\s.]+\n(?=\d+\.\s)", "", text); text = re.sub(r"^82\.\s", "", text)
+        text = re.sub(r"^\s*[\-*•]\s*(?=[^\s\-*])", "", text); text = re.sub(r"\?{5,}", "", text).strip()
         text = re.sub(r"\s*[()]\s*[1-9]\s*$|\s*([1-9])\s*[()]\s*$|^\s*\)?\s*\(?\s*(?:[1-9])\s*[()]\s*", "", text) if q.get("ar") else text
         opts, ans = [], None
         if typ == "open":
@@ -151,6 +152,14 @@ for m in models:
                  translation=tr if tr and len(tr) <= 6 else None, source_page=q["ls"][0].page, bbox=P.bbox([l for l in q["ls"]]), hash=h)
         M["questions"].append(Q); seen[h].append(Q["id"]); stats[m["sec"], typ, st] += 1
     bank["models"].append(M); bank["sources"][m["sec"]] = dict(file=m["src"], sha256=m["sha"])
+
+# ---- lines the layout separates from their question; copied from the source page
+JOIN = {"g26-q040": ("D", "many year ahead.")}
+for M in bank["models"]:
+    for q in M["questions"]:
+        if q["id"] in JOIN and q["options"]:
+            l, t = JOIN[q["id"]]; o = next(o for o in q["options"] if o["label"] == l)
+            if not o["text"].endswith(t): o["text"] += " " + t
 
 # ---- vocabulary
 v = json.load(open(f"{D}/v.json")); bank["sources"]["vocabulary"] = dict(file=P.SRC["v"][1], sha256=v["sha256"]); vs = {}
