@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
+import { sound } from "@/lib/sound";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { clock, confetti, count, times, Failed, Icon, Loading, Rich } from "./bits";
@@ -10,11 +11,12 @@ import PassageText from "./PassageText";
 import { Keep } from "./Keep";
 import Report from "./Report";
 import { Say } from "./Say";
+import Track from "./Track";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
-type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; at?: string | null; tone?: string };
+type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; at?: string | null; tone?: string };
 
-export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, tone = "green" }: Props) {
+export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, tone = "green" }: Props) {
   const router = useRouter();
   const exam = mode === "exam";
   const [fresh] = useState(asked); // the address loses it once the new attempt starts
@@ -30,7 +32,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const [sheet, setSheet] = useState<"" | "nums" | "end">("");
   const [tr, setTr] = useState(false);
   const [epoch, setEpoch] = useState(0); // grows when the whole attempt on screen is replaced
-  const run = useRef(0), started = useRef(Date.now()), seen = useRef(""), acted = useRef(false), goal = useRef(aim), flash = useRef("");
+  const run = useRef(0), out = useRef(0), started = useRef(Date.now()), seen = useRef(""), acted = useRef(false), goal = useRef(aim), flash = useRef("");
   const server = useRef<Promise<Attempt> | null>(null), queue = useRef<Promise<unknown>>(Promise.resolve()), lost = useRef(new Set<string>()), peeks = useRef(new Map<string, Promise<Reveal>>());
   const slot = `${modelId}|${mode}|${passageId}`;
   const now = useRef<string | undefined>(undefined);
@@ -45,6 +47,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const begin = useCallback(() => {
     if (!qs.length) return;
     setFail(false); acted.current = false;
+    if (given) { server.current = Promise.resolve(given); return show(given); } // a set that came with its own attempt
     const anew = fresh || modelId === null; if (anew) attempts.delete(slot);
     // first question at once when it is certain where the student stands; the server confirms behind it
     const old = attempts.get(slot), d = known(), guess = old ?? (anew || (d && !d.models[modelId!]?.done) ? { id: "", time: 0, answers: {} } : null);
@@ -56,7 +59,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       const same = guess && (guess.id ? guess.id === a.id : !Object.keys(a.answers).length);
       if (guess && (same || (acted.current && !guess.id))) setAtt((x) => ({ id: a.id, time: a.time, answers: { ...a.answers, ...x?.answers } })); else show(a);
     }).catch(() => { if (server.current === asking) setFail(true); });
-  }, [modelId, mode, passageId, fresh, qs, slot, show]);
+  }, [modelId, mode, passageId, fresh, given, qs, slot, show]);
   useEffect(begin, [begin]);
 
   useEffect(() => { if (att?.id && modelId) attempts.set(slot, att); }, [att, slot, modelId]);
@@ -104,6 +107,10 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [att, router]);
 
+  // the bell of a timed exam hands the paper in
+  const [late, setLate] = useState(false);
+  const expire = useCallback(() => { setLate(true); setSheet("end"); void finish(); }, [finish]);
+
   // the result page is fetched ahead near the end
   const near = !!att?.id && qs.length - answered <= 2;
   useEffect(() => { if (near && att?.id) router.prefetch(`/result/${att.id}`); }, [near, att?.id, router]);
@@ -134,7 +141,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     if (q.type === "mcq" && !pick) return;
     stop(); setErr(""); acted.current = true;
     const id = q.id, o = q.type === "mcq" ? pick : null;
-    const score = (c: boolean | null | undefined) => { note(id, { o, c }); run.current = c ? run.current + 1 : c === false ? 0 : run.current; try { navigator.vibrate?.(c ? 12 : c === false ? [18, 50, 18] : 0); } catch {} if (run.current && run.current % 5 === 0) confetti(); };
+    const score = (c: boolean | null | undefined) => { note(id, { o, c }); if (c === false && run.current >= 3) out.current++; run.current = c ? run.current + 1 : c === false ? 0 : run.current; if (c) sound.good(run.current); else if (c === false) sound.bad(); try { navigator.vibrate?.(c ? 12 : c === false ? [18, 50, 18] : 0); } catch {} if (run.current && run.current % 5 === 0) confetti(); };
     // saved in the background; if that fails the question goes back to unanswered and is asked again
     const behind = (body: object) => void send(id, body).then(() => lost.current.delete(id), () => { note(id, null); lost.current.add(id); setErr(LOST); });
     if (known !== undefined) { score(known); behind({ p_known: known }); return next({ ...att.answers, [id]: { o: null, c: known } }); }
@@ -177,8 +184,9 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     <div className={`player c-${tone}`} data-tab={rich ? tab : "q"}>
       <header className="ptop">
         <Link className="icon-btn" href={exit} aria-label="خروج"><Icon name="close" /></Link>
-        <div className="track" role="progressbar" aria-valuemin={0} aria-valuemax={qs.length} aria-valuenow={answered} aria-label="التقدم"><i style={{ width: `${(answered / qs.length) * 100}%` }} /></div>
-        <span className="count" dir="ltr">{i + 1} / {qs.length}</span>
+        <Track done={answered} of={qs.length} run={run.current} out={out.current} />
+        {limit ? <Countdown left={() => limit - time()} of={limit} end={expire} /> : null}
+        <span className={`count ${limit ? "slim" : ""}`} dir="ltr">{i + 1} / {qs.length}</span>
         {exam ? <button className="icon-btn" onClick={() => setSheet("nums")} aria-label="كل الأسئلة"><Icon name="grid" /></button> : null}
       </header>
 
@@ -238,16 +246,24 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       </footer>
 
       {sheet ? (
-        <div className="modal" onClick={(e) => e.target === e.currentTarget && setSheet("")}>
+        <div className="modal" onClick={(e) => e.target === e.currentTarget && !late && setSheet("")}>
           <div role="dialog" aria-modal="true" aria-label={sheet === "nums" ? "كل الأسئلة" : "إنهاء الاختبار"}>
-            <h2>{answered === qs.length ? "أجبت عن كل الأسئلة" : `${count(qs.length - answered)} بلا إجابة`}</h2>
-            <div className="nums">{qs.map((x, k) => <button key={x.id} className={`${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>
+            <h2>{late ? "انتهى الوقت" : answered === qs.length ? "أجبت عن كل الأسئلة" : `${count(qs.length - answered)} بلا إجابة`}</h2>
+            {late ? null : <div className="nums">{qs.map((x, k) => <button key={x.id} className={`${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>}
             {err ? <div className="warn" role="alert">{err}</div> : null}
-            <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => setSheet("")}>العودة</button><button className="btn" style={{ flex: 1 }} disabled={busy} aria-busy={busy} onClick={() => void finish()}>إنهاء الاختبار</button></div>
+            <div className="row">{late ? null : <button className="btn ghost" style={{ flex: 1 }} onClick={() => setSheet("")}>العودة</button>}<button className="btn" style={{ flex: 1 }} disabled={busy} aria-busy={busy} onClick={() => void finish()}>{late ? "اعرض النتيجة" : "إنهاء الاختبار"}</button></div>
             <p className="note" dir="ltr">{clock(time())}</p>
           </div>
         </div>
       ) : null}
     </div>
   );
+}
+
+/** Time left, as a small ring that empties. It turns red for the last five minutes. */
+function Countdown({ left, of, end }: { left: () => number; of: number; end: () => void }) {
+  const [s, set] = useState(() => left()), f = useRef({ left, end }), rung = useRef(false); f.current = { left, end };
+  useEffect(() => { const tick = () => { const n = f.current.left(); set(n); if (n <= 0 && !rung.current) { rung.current = true; f.current.end(); } }; tick(); const t = setInterval(tick, 500); return () => clearInterval(t); }, []);
+  const n = Math.max(0, s), m = Math.floor(n / 60);
+  return <span className={`timer ${n <= 300 ? "late" : ""}`} role="timer" aria-label={`باقي ${m} دقيقة`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="9" pathLength={100} strokeDasharray={`${(n / of) * 100} 100`} /></svg><b dir="ltr">{clock(n)}</b></span>;
 }

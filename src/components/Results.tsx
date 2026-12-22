@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { lastLoose, results, student, useLoad } from "@/lib/api";
-import type { Result } from "@/lib/types";
+import { sound } from "@/lib/sound";
+import { SECTIONS, type Result } from "@/lib/types";
 import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 
 const score = (r: Result) => { const graded = r.mode === "exam" ? r.total : r.correct + r.wrong; return graded ? Math.round((r.correct / graded) * 100) : 0; };
@@ -11,7 +12,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
   const { data: r, failed, retry } = useLoad(async () => results.get(id) ?? (await student<Result>("get_result", { p_attempt: id })), [id], results.get(id) ?? null);
   const [up, setUp] = useState(0);
   const [only, setOnly] = useState<"wrong" | "all">("wrong");
-  useEffect(() => { if (r && r.correct >= r.wrong + r.blank) confetti(); if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
+  useEffect(() => { if (r && r.correct >= r.wrong + r.blank) { confetti(); sound.done(); } if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
   // the score climbs to its value once
   const goal = r ? score(r) : 0;
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
   // after a whole model, the one that follows it in the same section
   const after = r.model && !r.passage ? order.filter((x) => x[0] === r.model![0]).sort() : [], next = r.model ? after[after.indexOf(r.model) + 1] : undefined;
   const items = only === "all" ? r.items : r.items.filter((x) => x.ok && x.c !== true);
-  const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : lastLoose();
+  const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : r.mock ? "/mock" : lastLoose();
   return (
     <div className="page">
       <Top back={r.model ? `/m/${r.model}` : "/"} />
@@ -34,7 +35,8 @@ export default function Results({ id, order = [] }: { id: string; order?: string
         <div className="c-green"><b>{r.correct}</b><span>صحيحة</span></div><div className="c-red"><b>{r.wrong}</b><span>خاطئة</span></div>
         {r.blank > 0 ? <div><b>{r.blank}</b><span>بلا إجابة</span></div> : null}<div><b dir="ltr">{clock(r.time)}</b><span>الوقت</span></div>
       </div>
-      <div className="row" style={{ justifyContent: "center" }}>{next ? <Link className="btn" href={`/m/${next}`}>النموذج التالي ({Number(next.slice(1))})</Link> : <Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link>}<Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : lastLoose() === "/quick" ? "عشرة أخرى" : lastLoose() === "/repeated" ? "المجموعة التالية" : "أعد المحاولة"}</Link>{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
+      {r.mock ? <div className="by">{SECTIONS.map((s, k) => { const own = r.items.filter((q) => q.id[0] === s.id[0]), ok = own.filter((q) => q.c).length; return own.length ? <div key={s.id} className={`c-${s.color}`}><b dir="ltr">{s.en}</b><span className="track"><i style={{ width: `${(ok / own.length) * 100}%`, "--i": k } as React.CSSProperties} /></span><span dir="ltr">{ok} / {own.length}</span></div> : null; })}</div> : null}
+      <div className="row" style={{ justifyContent: "center" }}>{next ? <Link className="btn" href={`/m/${next}`}>النموذج التالي ({Number(next.slice(1))})</Link> : <Link className="btn" href={r.model ? `/m/${r.model}` : "/"}>تم</Link>}<Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : r.mock ? "اختبار جديد" : lastLoose() === "/quick" ? "عشرة أخرى" : lastLoose() === "/repeated" ? "المجموعة التالية" : "أعد المحاولة"}</Link>{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
       <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>
       {items.map((q) => {
         const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;

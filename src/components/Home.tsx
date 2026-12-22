@@ -6,6 +6,7 @@ import { count, Icon, Stairs, Top } from "./bits";
 import ExamDay from "./ExamDay";
 import Install from "./Install";
 import Progress from "./Progress";
+import SoundSwitch from "./SoundSwitch";
 import Transfer from "./Transfer";
 
 export default function Home({ catalog }: { catalog: Catalog }) {
@@ -41,13 +42,14 @@ export default function Home({ catalog }: { catalog: Catalog }) {
           );
         })}
       </nav>
+      <Link className="mock-card" href="/mock"><span><b>اختبار محاكي</b>قراءة وقواعد بمؤقّت</span><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="32" r="22" /><path d="M30 4v6M47 12l3-3" /><path className="hand" d="M30 32V18" /></svg></Link>
       <div className="links">
         {d?.last ? <Link className="linkbar c-green" href="/quick"><span>تدريب سريع</span><span>10 أسئلة قواعد</span></Link> : null}
         {d ? <Link className="linkbar c-orange" href="/repeated"><span>الأكثر تكرارًا</span><span>بين النماذج</span></Link> : null}
         {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{count(d.mistakes)}</span></Link> : null}
         {d?.saved?.length ? <Link className="linkbar c-violet" href="/saved"><span>الأسئلة المحفوظة</span><span>{count(d.saved.length)}</span></Link> : null}
       </div>
-      <footer className="foot"><Transfer /><Install /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
+      <footer className="foot"><Transfer /><Install /><SoundSwitch /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
     </div>
   );
 }

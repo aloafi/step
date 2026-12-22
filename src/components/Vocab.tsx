@@ -3,9 +3,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { knownWords, loadWords as load, rateWord as rate, useLoad } from "@/lib/api";
 import { SET, type Word } from "@/lib/types";
+import { sound } from "@/lib/sound";
 import { stop } from "@/lib/voice";
 import { confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
+import Match from "./Match";
 import { Say } from "./Say";
+import Track from "./Track";
 
 const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
 
@@ -28,6 +31,7 @@ export function VocabHome() {
       <div className="head"><h1 dir="ltr">Synonyms</h1><p>{words(data.length)}</p></div>
       <div className="row" style={{ marginBottom: 26 }}>
         <Link className="btn c-violet" href="/vocab/today?mode=cards">كلمات اليوم</Link>
+        <Link className="btn ghost" href="/vocab/match">لعبة المطابقة</Link>
         <Link className="btn ghost" href="/vocab/random?mode=quiz">تدريب عشوائي</Link>
         {h ? <Link className="btn ghost" href="/vocab/hard?mode=cards">الكلمات الصعبة ({h})</Link> : null}
       </div>
@@ -51,6 +55,7 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
   }, [data, id]);
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
+  if (id === "match") return <Match all={data} back="/s/vocabulary" />;
   if (!list.length) return <div className="empty"><strong>{id === "today" ? "راجعت كل كلماتك، ارجع غدًا" : "لا توجد كلمات هنا"}</strong><Link className="btn c-violet" href="/s/vocabulary">رجوع</Link></div>;
   const back = /^\d+$/.test(id) && mode ? `/vocab/${id}` : "/s/vocabulary";
   if (mode === "cards") return <Cards key={id} list={list} back={back} />;
@@ -65,18 +70,18 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
   );
 }
 
-function Frame({ i, n, back, children, foot }: { i: number; n: number; back: string; children: React.ReactNode; foot: React.ReactNode }) {
+function Frame({ i, n, back, children, foot, run = 0, out = 0 }: { run?: number; out?: number; i: number; n: number; back: string; children: React.ReactNode; foot: React.ReactNode }) {
   useEffect(() => stop, [i]);
   return (
     <div className="player c-violet">
-      <header className="ptop"><Link className="icon-btn" href={back} aria-label="خروج"><Icon name="close" /></Link><div className="track"><i style={{ width: `${(i / n) * 100}%` }} /></div><span className="count">{Math.min(i + 1, n)} / {n}</span></header>
+      <header className="ptop"><Link className="icon-btn" href={back} aria-label="خروج"><Icon name="close" /></Link><Track done={i} of={n} run={run} out={out} /><span className="count">{Math.min(i + 1, n)} / {n}</span></header>
       <main className="pbody">{children}</main>
       {foot}
     </div>
   );
 }
 function Done({ ok, n, back }: { ok: number; n: number; back: string }) {
-  useEffect(() => { if (ok / n >= 0.5) confetti(); }, [ok, n]);
+  useEffect(() => { if (ok / n >= 0.5) { confetti(); sound.done(); } }, [ok, n]);
   return <div className="page"><div className="score c-violet"><Stairs value={ok / n} /><b>{ok} / {n}</b></div><div className="row" style={{ justifyContent: "center" }}><Link className="btn c-violet" href={back}>تم</Link><button className="btn ghost" onClick={() => location.reload()}>أعد المحاولة</button></div></div>;
 }
 
@@ -117,7 +122,7 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
 
 const key = (s: string) => s.toLowerCase().split(/\s*,\s*/).map((x) => x.trim());
 function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) {
-  const [i, setI] = useState(0), [pick, setPick] = useState(""), [shown, show] = useState(false), [ok, setOk] = useState(0);
+  const [i, setI] = useState(0), [pick, setPick] = useState(""), [shown, show] = useState(false), [ok, setOk] = useState(0), [run, setRun] = useState(0), [out, setOut] = useState(0);
   const w = list[i];
   // wrong choices are other entries of the same source list, never words tied to this one
   const opts = useMemo(() => {
@@ -128,7 +133,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
     for (const x of shuffle(all)) { if (out.length === 3) break; if (!key(x.s).some((t) => ties.has(t)) && !out.includes(x.s)) out.push(x.s); }
     return shuffle([w.s, ...out]);
   }, [w, all]);
-  const check = () => { if (!pick) return; show(true); const good = pick === w.s; rate(w, good); if (good) setOk(ok + 1); };
+  const check = () => { if (!pick) return; show(true); const good = pick === w.s; rate(w, good); if (good) { setOk(ok + 1); setRun(run + 1); sound.good(run + 1); } else { if (run >= 3) setOut(out + 1); setRun(0); sound.bad(); } };
   const next = () => { show(false); setPick(""); setI(i + 1); };
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -140,7 +145,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
   if (!w) return <Done ok={ok} n={list.length} back={back} />;
   const good = pick === w.s;
   return (
-    <Frame i={i} n={list.length} back={back} foot={
+    <Frame run={run} out={out} i={i} n={list.length} back={back} foot={
       <footer className={`sheet ${shown ? (good ? "good" : "bad") : ""}`} aria-live="polite"><div>
         {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? w.ar : `${w.s}${w.ar ? ` (${w.ar})` : ""}`}</p></div> : null}
         {shown ? <button className={`btn ${good ? "c-green" : "c-red"}`} onClick={next}>متابعة</button> : <button className="btn" disabled={!pick} onClick={check}>تحقّق</button>}
