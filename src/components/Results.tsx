@@ -31,6 +31,7 @@ export default function Results({ id }: { id: string }) {
             <p className="q" dir="auto"><Rich text={q.text} /></p>
             {mine && q.c === false ? <p className="line r"><Icon name="cross" size={18} /><span dir="auto">{mine.t}</span></p> : null}
             {right ? <p className="line g"><Icon name="check" size={18} /><span dir="auto">{right}</span></p> : <p dir="rtl">لا توجد إجابة مؤكدة في المصدر</p>}
+            {q.src ? <p className="note" dir="rtl">{q.src}</p> : null}
           </article>
         );
       })}

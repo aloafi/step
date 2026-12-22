@@ -141,6 +141,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               ))}
             </div>
           ) : rev ? <div className="answer" dir="auto">{rev.at}</div> : null}
+          {q.type === "open" && rev?.src ? <p className="note" dir="rtl">{rev.src}</p> : null}
           {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
         </section>
       </main>

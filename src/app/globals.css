@@ -200,3 +200,4 @@ img { max-width: 100%; height: auto; display: block; }
   .models { grid-template-columns: repeat(2, 1fr); gap: 10px; } .model { padding: 14px; } .model .t { font-size: 17px; } .resume { padding: 16px; border-radius: 20px; } .sheet .btn { flex: 1 1 100%; } .sheet .btn.half { flex: 1 1 40%; min-width: 0; } .reading { font-size: 17px; border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.note { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: #fff4d6; color: #6b4a00; font-size: 14px; line-height: 1.7; }
