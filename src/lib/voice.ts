@@ -38,7 +38,12 @@ export const useVoice = () => useSyncExternalStore(subscribe, () => state, () =>
 
 const synth = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
 
+/** where a long reading was stopped, so it can go on from there */
+const spots = new Map<string, string>();
+export const spot = (group: string) => spots.get(group);
+
 export function stop() {
+  if (state.group && state.key) spots.set(state.group, state.key);
   turn++; release?.(); release = null; player?.pause(); synth()?.cancel(); speaking = null; tell("", 0);
   if (state.group) set({ group: null, key: null, waiting: false });
 }
@@ -103,9 +108,9 @@ function utter(lang: "en" | "ar", t: string, key: string, base: number) {
 }
 
 /** Must be called from a tap the first time: that is what lets phones play sound. */
-export async function play(group: string, pieces: Piece[]) {
+export async function play(group: string, pieces: Piece[], from = 0) {
   if (again && Date.now() > again) { cloud = true; misses = 0; again = 0; }
-  stop(); const me = ++turn, s = synth(), list = pieces.map((p) => ({ ...p, say: spoken(p.text) })).filter((p) => p.say);
+  stop(); const me = ++turn, s = synth(), list = pieces.slice(from).map((p) => ({ ...p, say: spoken(p.text) })).filter((p) => p.say);
   if (!list.length) return;
   if (cloud && list.some((p) => p.clip)) { player ??= new Audio(); player.onended = player.onerror = null; player.src = SILENCE; player.play().catch(() => {}); }
   set({ group, key: list[0].key, waiting: true });
@@ -128,7 +133,7 @@ export async function play(group: string, pieces: Piece[]) {
       for (const r of runs(p.say)) { const n = sayWords(r.t).length; if (!(r.lang === "ar" && s.getVoices().length && !pick("ar"))) await utter(r.lang, r.t, p.key, base); base += n; if (me !== turn) return; }
     }
   } catch {}
-  if (me === turn) tell("", 0);
+  if (me === turn) { tell("", 0); if (state.key === list[list.length - 1].key) spots.delete(group); }
   if (me === turn) set({ group: null, key: null, waiting: false });
 }
 export const toggle = (group: string, pieces: Piece[]) => (state.group === group ? stop() : void play(group, pieces));
