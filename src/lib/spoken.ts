@@ -4,7 +4,7 @@ import type { Question } from "./types";
 export function spoken(t: string): string {
   return t.replace(/\[\/?u\]/g, "").replace(/\s*=\s*(?:\u2026|\.{2,}|-{3,}|_{2,})+\s*$/u, " means?").replace(/\s=\s/g, " means ")
     .replace(/[\s.\u2026_\-\u2013\u2014]*(?:\u2026|\.{3,}|_{3,}|-{4,})[\s.\u2026_\-\u2013\u2014]*(?=\s*[?\u061f:.,"\u201d)]*\s*$)/u, " ")
-    .replace(/\s*(?:\u2026|\.{3,}|_{3,}|-{4,})[.\u2026_\-\s]*/gu, " blank ").replace(/\s\/\s/g, ", ").replace(/\?{2,}/g, "?").replace(/[()\u201c\u201d"]/g, " ").replace(/[ \t]+/g, " ").replace(/\s+([?\u061f:.,])/g, "$1").trim();
+    .replace(/\s*(?:\u2026|\.{3,}|_{3,}|-{4,})[.\u2026_\-\s]*/gu, " blank ").replace(/\s\/\s/g, ", ").replace(/\?{2,}/g, "?").replace(/[()[\]\u201c\u201d"]/g, " ").replace(/[ \t]+/g, " ").replace(/\s+([?\u061f:.,])/g, "$1").trim();
 }
 /** part "q" is the question, "A".."E" an option */
 export const partText = (q: Question, part: string) => (part === "q" ? q.text : q.opts.find((o) => o.l === part)?.t) ?? "";

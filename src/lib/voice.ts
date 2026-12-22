@@ -53,7 +53,7 @@ export function setRate() {
 export function setAuto(on: boolean) { keep("step-auto", on ? "1" : "0"); set({ auto: on ? "1" : "0" }); }
 
 function clip(p: Piece): Promise<Clip> {
-  const url = `/api/say/${p.clip}?v=${stamp(p.text)}&w=1`; let c = clips.get(url);
+  const url = `/api/say/${p.clip}?v=${stamp(p.text)}&w=2`; let c = clips.get(url);
   if (!c) {
     const cut = new AbortController(), t = setTimeout(() => cut.abort(), 8000);
     c = fetch(url, { signal: cut.signal }).then((r) => { if (!r.ok) throw new Error(String(r.status)); const at = (r.headers.get("x-words") ?? "").split(",").filter(Boolean).map((n) => Number(n) / 100); return r.blob().then((b) => ({ src: URL.createObjectURL(b), at })); }).finally(() => clearTimeout(t));
