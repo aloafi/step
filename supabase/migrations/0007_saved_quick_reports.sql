@@ -24,8 +24,8 @@ declare s uuid := private.student(p_secret); begin
 
 create or replace function public.get_saved(p_secret text) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare s uuid := private.student(p_secret); r jsonb; begin
-  with l as (select q as q, v.created_at at from public.saved_questions v join public.questions q on q.id = v.question_id where v.student_id = s and private.vis(q) order by v.created_at desc limit 100)
-  select jsonb_build_object('questions', coalesce((select jsonb_agg(private.q_json(l.q) order by l.at desc) from l), '[]'),
+  with l as (select q as q, v.created_at as ts from public.saved_questions v join public.questions q on q.id = v.question_id where v.student_id = s and private.vis(q) order by v.created_at desc limit 100)
+  select jsonb_build_object('questions', coalesce((select jsonb_agg(private.q_json(l.q) order by l.ts desc) from l), '[]'),
     'passages', coalesce((select jsonb_agg(private.p_json(p)) from public.passages p where p.id in (select (l.q).passage_id from l)), '[]')) into r;
   return r; end $$;
 
