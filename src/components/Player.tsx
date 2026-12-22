@@ -8,15 +8,16 @@ import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { clock, confetti, count, times, Failed, Icon, Loading, Rich } from "./bits";
 import PassageText from "./PassageText";
+import Choice from "./Choice";
 import { Keep } from "./Keep";
 import Report from "./Report";
 import { Say } from "./Say";
 import Track from "./Track";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
-type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; at?: string | null; tone?: string };
+type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string };
 
-export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, tone = "green" }: Props) {
+export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, onDone, heal = false, tone = "green" }: Props) {
   const router = useRouter();
   const exam = mode === "exam";
   const [fresh] = useState(asked); // the address loses it once the new attempt starts
@@ -72,6 +73,14 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const from = useRef(0), back = i < from.current; useEffect(() => { from.current = i; }, [i]);
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
 
+  // options ruled out, and questions marked to come back to; both live as long as the attempt is open
+  const [ruled, setRuled] = useState<Record<string, string>>({}), [flags, setFlags] = useState<Set<string>>(new Set()), [nudge, setNudge] = useState(false);
+  const rule = (id: string, l: string, on: boolean) => { setRuled((r) => ({ ...r, [id]: on ? (r[id] ?? "") + l : (r[id] ?? "").replace(l, "") })); if (on) { setNudge(false); try { localStorage.setItem("step-rule", "1"); } catch {} } };
+  // shown on a phone for the first few visits, until it is used once
+  useEffect(() => { try { const n = Number(localStorage.getItem("step-rule-seen") ?? 0); if (n < 3 && !localStorage.getItem("step-rule") && matchMedia("(pointer: coarse)").matches) { setNudge(true); localStorage.setItem("step-rule-seen", String(n + 1)); } } catch {} }, []);
+  useEffect(() => { if (!exam || !att?.id) return; try { const f = JSON.parse(localStorage.getItem("step-flags") ?? "null"); if (f?.id === att.id) setFlags(new Set(f.q)); } catch {} }, [exam, att?.id]);
+  const mark = (id: string) => setFlags((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); try { localStorage.setItem("step-flags", JSON.stringify({ id: att?.id, q: [...n] })); } catch {} return n; });
+
   const voice = useVoice(), auto = voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
   const pieces = useMemo<Piece[]>(() => (q ? [{ key: `${q.id}.q`, text: q.text, clip: `${q.id}.q` }, ...q.opts.map((o) => ({ key: `${q.id}.${o.l}`, text: o.t, clip: `${q.id}.${o.l}` }))] : []), [q]);
   useEffect(() => stop, []);
@@ -100,7 +109,9 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       const { id } = await server.current!; await settled();
       const back = qs.findIndex((x) => lost.current.has(x.id));
       if (back >= 0) { lost.current.clear(); flash.current = LOST; setErr(LOST); setSheet(""); setBusy(false); setI(back); return; }
-      results.set(id, await student<Result>("finish_attempt", { p_attempt: id, p_time: time() })); attempts.set(slot, { id: "", time: 0, answers: {} });
+      const done = await student<Result>("finish_attempt", { p_attempt: id, p_time: time() });
+      results.set(id, done); attempts.set(slot, { id: "", time: 0, answers: {} });
+      if (onDone) return onDone(done);
       router.replace(`/result/${id}`);
     }
     catch { setBusy(false); setErr("لم يُحفظ الاختبار"); }
@@ -112,7 +123,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const expire = useCallback(() => { setLate(true); setSheet("end"); void finish(); }, [finish]);
 
   // the result page is fetched ahead near the end
-  const near = !!att?.id && qs.length - answered <= 2;
+  const near = !onDone && !!att?.id && qs.length - answered <= 2;
   useEffect(() => { if (near && att?.id) router.prefetch(`/result/${att.id}`); }, [near, att?.id, router]);
 
   const note = (id: string, s: Saved | null) => setAtt((a) => { if (!a) return a; const answers = { ...a.answers }; if (s) answers[id] = s; else delete answers[id]; return { ...a, answers }; });
@@ -124,7 +135,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   };
   const choose = async (l: string) => {
     if (!att || !q || rev || busy) return;
-    acted.current = true;
+    acted.current = true; if (ruled[q.id]?.includes(l)) rule(q.id, l, false);
     if (!exam) {
       setPick(l); const id = q.id;
       if (!peeks.current.has(id)) { const p = server.current!.then((a) => student<Reveal>("peek", { p_attempt: a.id, p_question: id })); peeks.current.set(id, p); p.catch(() => peeks.current.delete(id)); }
@@ -164,7 +175,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       if (!q || sheet || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input,textarea,select,.modal")) return;
       const k = e.code.startsWith("Digit") ? Number(e.code[5]) - 1 : /^Key[A-E]$/.test(e.code) ? "ABCDE".indexOf(e.code[3]) : -1;
       if (q.type === "mcq" && k >= 0 && q.opts[k]) { e.preventDefault(); void choose(q.opts[k].l); }
-      else if (e.key === "Enter" && !(e.target as HTMLElement).closest("a,.say,.opts ~ *,.sheet button")) {
+      else if (e.key === "Enter" && !(e.target as HTMLElement).closest("a,.say,.rule-out,.opts ~ *,.sheet button")) {
         e.preventDefault();
         if (exam) { if (i < qs.length - 1) setI(i + 1); else setSheet("end"); }
         else if (rev) { if (q.type === "mcq") next(); } else void check();
@@ -203,14 +214,16 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
+          {heal ? <span className={`chip heal ${rev?.c ? "ok" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : "cross"} size={16} />{rev?.c ? "تجاوزته" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
           <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words /></h2>
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">
-              {q.opts.map((o) => (
-                <button key={o.l} type="button" role="radio" aria-checked={pick === o.l} disabled={!!rev} onClick={() => void choose(o.l)}
-                  className={`opt ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{rev?.a === o.l ? <Icon name="check" size={18} /> : rev && rev.ok && pick === o.l ? <Icon name="cross" size={18} /> : o.l}</kbd><span dir="auto" data-say={`${q.id}.${o.l}`}><Rich text={o.t} words /></span></button>
+              {q.opts.map((o, k) => (
+                <Choice key={o.l} label={o.l} locked={!!rev} out={!rev && !!ruled[q.id]?.includes(o.l)} onOut={(v) => rule(q.id, o.l, v)}><button type="button" role="radio" aria-checked={pick === o.l} disabled={!!rev} onClick={() => void choose(o.l)}
+                  className={`opt ${nudge && k === q.opts.length - 1 && !rev ? "nudge" : ""} ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{rev?.a === o.l ? <Icon name="check" size={18} /> : rev && rev.ok && pick === o.l ? <Icon name="cross" size={18} /> : o.l}</kbd><span dir="auto" data-say={`${q.id}.${o.l}`}><Rich text={o.t} words /></span></button></Choice>
               ))}
+              {nudge && !rev ? <p className="hint" dir="rtl">اسحب أي خيار لاستبعاده</p> : null}
             </div>
           ) : rev ? <div className="answer" dir="auto"><span data-say={`${q.id}.at`}><Rich text={rev.at ?? ""} words /></span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
           {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
@@ -235,6 +248,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {exam ? (
             <>
               <button className="btn ghost half" disabled={i === 0} onClick={() => setI(i - 1)}>السابق</button>
+              <button type="button" className="flag" aria-pressed={flags.has(q.id)} aria-label={flags.has(q.id) ? "أزل العلامة" : "علّم السؤال للرجوع إليه"} onClick={() => mark(q.id)}><Icon name="flag" /></button>
               {i < qs.length - 1 ? <button className="btn half" onClick={() => setI(i + 1)}>التالي</button> : <button className="btn half" onClick={() => setSheet("end")}>إنهاء</button>}
             </>
           ) : q.type === "open" && rev ? (
@@ -249,7 +263,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
         <div className="modal" onClick={(e) => e.target === e.currentTarget && !late && setSheet("")}>
           <div role="dialog" aria-modal="true" aria-label={sheet === "nums" ? "كل الأسئلة" : "إنهاء الاختبار"}>
             <h2>{late ? "انتهى الوقت" : answered === qs.length ? "أجبت عن كل الأسئلة" : `${count(qs.length - answered)} بلا إجابة`}</h2>
-            {late ? null : <div className="nums">{qs.map((x, k) => <button key={x.id} className={`${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>}
+            {late ? null : <div className="nums">{qs.map((x, k) => <button key={x.id} className={`${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""} ${flags.has(x.id) ? "flagged" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}${flags.has(x.id) ? "، عليه علامة" : ""}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>}
             {err ? <div className="warn" role="alert">{err}</div> : null}
             <div className="row">{late ? null : <button className="btn ghost" style={{ flex: 1 }} onClick={() => setSheet("")}>العودة</button>}<button className="btn" style={{ flex: 1 }} disabled={busy} aria-busy={busy} onClick={() => void finish()}>{late ? "اعرض النتيجة" : "إنهاء الاختبار"}</button></div>
             <p className="note" dir="ltr">{clock(time())}</p>

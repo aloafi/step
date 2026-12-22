@@ -9,11 +9,11 @@ export type Model = { id: string; section: SectionId; n: number; title: string; 
 export type Reveal = { ok: boolean; a: string | null; at: string | null; tr: string[] | null; src: string | null; ai: string | null; c?: boolean | null };
 export type Saved = { o: string | null; c?: boolean | null };
 export type Dashboard = {
-  solved: number; correct: number; streak: number; today: boolean; week?: number[]; words?: number; saved?: string[]; completed: number; mistakes: number;
+  solved: number; correct: number; streak: number; today: boolean; week?: number[]; daily?: string | null; words?: number; saved?: string[]; completed: number; mistakes: number;
   models: Record<string, { done: number; attempts: number }>; passages: Record<string, number>;
   last: { model: string; title: string; section: SectionId; mode: Mode; passage: string | null; answered: number; total: number } | null;
 };
-export type Result = { mode: Mode; model: string | null; mock?: boolean; passage: string | null; total: number; correct: number; wrong: number; blank: number; time: number; items: (Question & Reveal & Saved)[] };
+export type Result = { mode: Mode; model: string | null; mock?: boolean; day?: string | null; passage: string | null; total: number; correct: number; wrong: number; blank: number; time: number; items: (Question & Reveal & Saved)[] };
 export type Word = { id: string; w: string; s: string; ar: string | null; lvl: number; x: number; seen: boolean; d?: number | null };
 
 export const SECTIONS: { id: SectionId; en: string; color: string }[] = [

@@ -18,5 +18,5 @@ export default function Loose({ kind }: { kind: keyof typeof KINDS }) {
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
   if (!data.questions.length) return <div className="empty"><strong>{k.none}</strong>{kind === "saved" ? <p>اضغط علامة الحفظ بجانب أي سؤال ليظهر هنا</p> : null}<Link className="btn" href="/">الرئيسية</Link></div>;
-  return <Player modelId={null} mode="learning" passages={data.passages} questions={data.questions} exit="/" tone={k.tone} />;
+  return <Player modelId={null} mode="learning" passages={data.passages} questions={data.questions} exit="/" tone={k.tone} heal={kind === "mistakes"} />;
 }

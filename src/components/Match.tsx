@@ -36,11 +36,12 @@ function Round({ all, back, again }: { all: Word[]; back: string; again: () => v
   const [[left, right], setBoard] = useState<[Tile[], Tile[]]>(() => { const ws = draw(ROWS, []); const t = (w: Word) => ({ w, hit: false }); return [ws.map(t), shuffle(ws).map(t)]; });
   const [a, setA] = useState<string | null>(null), [b, setB] = useState<string | null>(null), [bad, setBad] = useState<[string, string, number] | null>(null);
   const [n, setN] = useState(0), [run, setRun] = useState(0), [ends, setEnds] = useState(0), [now, setNow] = useState(0), [best, setBest] = useState(0), [fresh, setFresh] = useState(false);
+  const pace = useRef<number[]>([]), ghost = useRef<number[]>([]);
   const missed = useRef(new Map<string, Word>()), timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const secs = ends ? Math.max(0, Math.ceil((ends - now) / 1000)) : SECONDS, over = ends > 0 && now >= ends;
-  useEffect(() => { stop(); const list = timers.current; try { setBest(Number(localStorage.getItem("step-match")) || 0); } catch {} return () => list.forEach(clearTimeout); }, []);
+  useEffect(() => { stop(); const list = timers.current; try { setBest(Number(localStorage.getItem("step-match")) || 0); const g = JSON.parse(localStorage.getItem("step-ghost") ?? "[]"); if (Array.isArray(g)) ghost.current = g.map(Number); } catch {} return () => list.forEach(clearTimeout); }, []);
   useEffect(() => { if (!ends || over) return; const t = setInterval(() => setNow(performance.now()), 200); return () => clearInterval(t); }, [ends, over]);
-  useEffect(() => { if (!over || n <= best) { if (over && n) sound.done(); return; } setFresh(true); setBest(n); try { localStorage.setItem("step-match", String(n)); } catch {} confetti(); sound.done(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [over]);
+  useEffect(() => { if (!over || n <= best) { if (over && n) sound.done(); return; } setFresh(true); setBest(n); try { localStorage.setItem("step-match", String(n)); localStorage.setItem("step-ghost", JSON.stringify(pace.current)); } catch {} confetti(); sound.done(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [over]);
 
   const tap = (side: 0 | 1, w: Word) => {
     if (over) return;
@@ -50,7 +51,7 @@ function Round({ all, back, again }: { all: Word[]; back: string; again: () => v
     setA(null); setB(null);
     const word = left.find((t) => t?.w.id === x)!.w;
     if (x !== y) { setRun(0); sound.bad(); try { navigator.vibrate?.([18, 50, 18]); } catch {} setBad([x, y, performance.now()]); if (!missed.current.has(x)) { missed.current.set(x, word); rate(word, false); } return; }
-    setBad(null); setN(n + 1); setRun(run + 1); sound.good(run + 1); try { navigator.vibrate?.(12); } catch {}
+    setBad(null); pace.current.push(Math.round((performance.now() - (ends ? ends - SECONDS * 1000 : performance.now())) / 100) / 10); setN(n + 1); setRun(run + 1); sound.good(run + 1); try { navigator.vibrate?.(12); } catch {}
     if (!missed.current.has(x)) rate(word, true);
     setBoard(([l, r]) => { const h = (t: Tile) => (t?.w.id === x ? { ...t, hit: true } : t); return [l.map(h), r.map(h)]; });
     // two pairs leave before two new ones come, so a new tile never points at its partner
@@ -69,6 +70,8 @@ function Round({ all, back, again }: { all: Word[]; back: string; again: () => v
       {missed.current.size ? <ul className="words plain">{[...missed.current.values()].map((w) => <li key={w.id}><b>{w.w}</b><span>{w.s}</span></li>)}</ul> : null}
     </div>
   );
+  // your best round runs beside you, pair for pair
+  const spent = ends ? (now - (ends - SECONDS * 1000)) / 1000 : 0, rival = ghost.current.filter((t) => t <= spent).length, far = Math.max(ghost.current.length, n, 1);
   const col = (tiles: Tile[], side: 0 | 1) => <div className="col">{tiles.map((t, i) => t ? (
     <button key={t.w.id} type="button" disabled={t.hit} aria-pressed={(side ? b : a) === t.w.id} className={`pair ${(side ? t.w.s : t.w.w).length > 26 ? "long" : ""} ${t.hit ? "hit" : bad?.[side] === t.w.id ? "miss" : ""}`} onClick={() => tap(side, t.w)}><span>{side ? t.w.s : t.w.w}</span></button>
   ) : <span key={`x${i}`} className="pair gone" />)}</div>;
@@ -79,6 +82,7 @@ function Round({ all, back, again }: { all: Word[]; back: string; again: () => v
         <span className="count" role="timer" aria-label={`باقي ${secs} ثانية`}>{secs}</span></header>
       <main className="pbody board-page">
         <div className="tally" aria-live="polite">{run >= 3 ? <Flame lit /> : null}<b key={n} className={n ? "bump" : ""}>{n}</b></div>
+        {ghost.current.length ? <div className="race" dir="ltr" aria-hidden="true"><span className={n > rival ? "me lead" : "me"} style={{ left: `${(n / far) * 100}%` }} /><svg viewBox="0 0 24 26" style={{ left: `${(rival / far) * 100}%` }}><path d="M3 24V11a9 9 0 0 1 18 0v13l-3-3-3 3-3-3-3 3-3-3z" /><circle cx="9" cy="11" r="1.8" /><circle cx="15" cy="11" r="1.8" /></svg></div> : null}
         <div className="board" dir="ltr">{col(left, 0)}{col(right, 1)}</div>
         {!ends ? <p className="hint">اختر الكلمة ومرادفها، الوقت يبدأ مع أول لمسة</p> : null}
       </main>

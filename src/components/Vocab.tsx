@@ -9,6 +9,7 @@ import { confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 import Match from "./Match";
 import { Say } from "./Say";
 import Track from "./Track";
+import Wave from "./Wave";
 
 const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
 
@@ -29,7 +30,7 @@ export function VocabHome() {
     <div className="page c-violet">
       <Top back="/" />
       <div className="head"><h1 dir="ltr">Synonyms</h1><p>{words(data.length)}</p></div>
-      <div className="row" style={{ marginBottom: 26 }}>
+      <div className="row acts">
         <Link className="btn c-violet" href="/vocab/today?mode=cards">كلمات اليوم</Link>
         <Link className="btn ghost" href="/vocab/match">لعبة المطابقة</Link>
         <Link className="btn ghost" href="/vocab/random?mode=quiz">تدريب عشوائي</Link>
@@ -37,7 +38,7 @@ export function VocabHome() {
       </div>
       <div className="models">
         {sets.map((s, i) => { const r = s.filter((w) => w.lvl > 0).length / s.length; return (
-          <Link key={i} href={`/vocab/${i + 1}`} aria-label={`${name(i + 1)}، ${words(s.length)}`} className={`model ${r === 1 ? "done" : ""}`}><span className="t"><b>{String(i + 1).padStart(2, "0")}</b><Stairs value={r} /></span><span className="n">{words(s.length)}</span></Link>
+          <Link key={i} href={`/vocab/${i + 1}`} aria-label={`${name(i + 1)}، ${words(s.length)}`} className={`model ${r === 1 ? "done" : ""}`}><Wave value={r} /><span className="t"><b>{String(i + 1).padStart(2, "0")}</b><Stairs value={r} /></span><span className="n">{words(s.length)}</span></Link>
         ); })}
       </div>
     </div>

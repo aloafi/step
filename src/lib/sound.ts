@@ -17,6 +17,8 @@ const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], step = (k: number) => 523
 export const sound = {
   /** each right answer in a row sounds one step higher */
   good: (run = 1) => play(() => { note(step(run - 1), 0, 0.16); note(step(run + 1), 0.09, 0.28); }),
+  /** one note of the climb on the result page */
+  step: (k: number) => play(() => note(step(k), 0, 0.3)),
   bad: () => play(() => note(208, 0, 0.26, 0.12, "triangle", 139)),
   done: () => play(() => [0, 2, 3, 5].forEach((k, i) => note(step(k), i * 0.1, 0.4))),
 };

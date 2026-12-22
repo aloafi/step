@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SECTIONS, type Catalog, type Dashboard } from "@/lib/types";
 import { count } from "./bits";
 import Flame from "./Flame";
@@ -19,6 +19,16 @@ function Arcs({ right, any, dark = false }: { right: number; any: boolean; dark?
   return <>{arc("red", part, ROUND - part)}{arc("green", 0, part)}</>;
 }
 
+/** a number that runs to its value when it changes */
+function useRun(to: number) {
+  const [n, set] = useState(to), from = useRef(0);
+  useEffect(() => {
+    const a = from.current; from.current = to; if (a === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return set(to);
+    const t0 = performance.now(); let id = requestAnimationFrame(function f(t) { const k = Math.min(1, (t - t0) / 800); set(Math.round(a + (to - a) * (1 - (1 - k) ** 3))); if (k < 1) id = requestAnimationFrame(f); }); return () => cancelAnimationFrame(id);
+  }, [to]);
+  return n;
+}
+
 /** The student's own week, accuracy and distance covered, in one panel. */
 export default function Progress({ d, catalog }: { d: Dashboard | null | undefined; catalog: Catalog }) {
   const week = d?.week ?? [0, 0, 0, 0, 0, 0, 0], most = Math.max(...week, 1);
@@ -29,6 +39,7 @@ export default function Progress({ d, catalog }: { d: Dashboard | null | undefin
   const total = catalog.models.reduce((a, m) => a + m.q, 0);
   const parts = SECTIONS.map((s) => ({ ...s, done: catalog.models.filter((m) => m.section === s.id).reduce((a, m) => a + (d?.models[m.id]?.done ?? 0), 0) })).filter((s) => s.done);
   const done = parts.reduce((a, s) => a + s.done, 0);
+  const shownPercent = useRun(solved ? percent : 0), shownDone = useRun(done);
   // the student's own goal until it is reached, then a near step again
   const [own, setOwn] = useState(0);
   useEffect(() => { try { setOwn(Number(localStorage.getItem("step-goal")) || 0); } catch {} }, []);
@@ -59,10 +70,10 @@ export default function Progress({ d, catalog }: { d: Dashboard | null | undefin
             <g transform="translate(0 3) rotate(-90 52 52)"><Arcs right={right} any={!!solved} dark /></g>
             <g transform="rotate(-90 52 52)"><Arcs right={right} any={!!solved} /></g>
           </svg>
-          <div>{solved ? <b dir="ltr" className={percent === 100 ? "full" : undefined}>{percent}%</b> : null}الدقة</div>
+          <div>{solved ? <b dir="ltr" className={percent === 100 ? "full" : undefined}>{shownPercent}%</b> : null}الدقة</div>
         </div>
         <div className="climbed">
-          <div className="ends"><b>{done ? count(done) : "ابدأ الآن"}</b>{done < total ? <Goal value={goal} min={done + 1} max={total} onChange={aim} /> : <span>أنهيت كل الأسئلة</span>}</div>
+          <div className="ends"><b>{done ? count(shownDone || 1) : "ابدأ الآن"}</b>{done < total ? <Goal value={goal} min={done + 1} max={total} onChange={aim} /> : <span>أنهيت كل الأسئلة</span>}</div>
           <div className="meter" aria-hidden="true">{parts.map((s) => <i key={s.id} className={`c-${s.color}`} style={{ width: `${(s.done / goal) * 100}%` }} />)}</div>
           <p><b>{d?.completed ?? 0}</b> من {catalog.models.length} نموذج مكتمل</p>
         </div>
