@@ -9,9 +9,13 @@ Practice site for the STEP English test: reading, grammar, listening and synonym
 - `supabase/migrations/` schema, row-level security and the functions the site calls.
 - `src/` Next.js app.
 
+- `seed/corrections.tar.asc` hand corrections made page by page (encrypted, same key).
+- `ingestion/verify_bank.py` finds every finished question on its page again and re-reads the underline from rendered pixels.
+
 ## Rules the code enforces
 
-- A question without one clear underline is stored as `NEEDS_REVIEW` with no answer (a database constraint).
+- The answer is the one the source marks. A question the source leaves unmarked is stored as `NEEDS_REVIEW` with no answer (a database constraint).
+- An answer the source prints without an underline, or asks readers to double-check, carries a note that students see.
 - Exam answers never reach the browser before the exam is submitted.
 - Re-importing never overwrites a question an admin has approved or rejected.
 - AI explanations have their own column and are labelled on screen.

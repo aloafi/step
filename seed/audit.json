@@ -31,15 +31,13 @@
   "listening": 26
  },
  "questions": {
-  "grammar/mcq/AUTO_CONFIRMED": 1687,
-  "grammar/mcq/NEEDS_REVIEW": 13,
-  "listening/mcq/AUTO_CONFIRMED": 285,
-  "listening/mcq/NEEDS_REVIEW": 40,
-  "listening/open/AUTO_CONFIRMED": 178,
-  "reading/mcq/AUTO_CONFIRMED": 1239,
-  "reading/mcq/NEEDS_REVIEW": 15,
-  "reading/open/AUTO_CONFIRMED": 842,
-  "reading/open/NEEDS_REVIEW": 11
+  "grammar/mcq/AUTO_CONFIRMED": 1700,
+  "listening/mcq/AUTO_CONFIRMED": 296,
+  "listening/mcq/NEEDS_REVIEW": 31,
+  "listening/open/AUTO_CONFIRMED": 182,
+  "reading/mcq/AUTO_CONFIRMED": 1321,
+  "reading/mcq/NEEDS_REVIEW": 4,
+  "reading/open/AUTO_CONFIRMED": 872
  },
  "per_model": [
   {
@@ -78,16 +76,16 @@
    "model": "Grammar 05",
    "pages": 26,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
    "model": "Grammar 06",
    "pages": 32,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -126,8 +124,8 @@
    "model": "Grammar 11",
    "pages": 57,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -142,8 +140,8 @@
    "model": "Grammar 13",
    "pages": 69,
    "questions": 30,
-   "confirmed": 28,
-   "needs_review": 2,
+   "confirmed": 30,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -158,8 +156,8 @@
    "model": "Grammar 15",
    "pages": 80,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -206,8 +204,8 @@
    "model": "Grammar 21",
    "pages": 116,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -246,24 +244,24 @@
    "model": "Grammar 26",
    "pages": 147,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
    "model": "Grammar 27",
    "pages": 153,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
    "model": "Grammar 28",
    "pages": 159,
    "questions": 40,
-   "confirmed": 38,
-   "needs_review": 2,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -310,8 +308,8 @@
    "model": "Grammar 34",
    "pages": 196,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -382,8 +380,8 @@
    "model": "Grammar 43",
    "pages": 258,
    "questions": 40,
-   "confirmed": 39,
-   "needs_review": 1,
+   "confirmed": 40,
+   "needs_review": 0,
    "passages": 0
   },
   {
@@ -397,122 +395,122 @@
   {
    "model": "Reading 01",
    "pages": 4,
-   "questions": 55,
-   "confirmed": 55,
-   "needs_review": 0,
-   "passages": 9
-  },
-  {
-   "model": "Reading 02",
-   "pages": 15,
-   "questions": 47,
-   "confirmed": 47,
-   "needs_review": 0,
-   "passages": 8
-  },
-  {
-   "model": "Reading 03",
-   "pages": 24,
-   "questions": 64,
-   "confirmed": 63,
-   "needs_review": 1,
-   "passages": 9
-  },
-  {
-   "model": "Reading 04",
-   "pages": 36,
-   "questions": 54,
-   "confirmed": 53,
-   "needs_review": 1,
-   "passages": 10
-  },
-  {
-   "model": "Reading 05",
-   "pages": 48,
-   "questions": 80,
-   "confirmed": 79,
-   "needs_review": 1,
-   "passages": 13
-  },
-  {
-   "model": "Reading 06",
-   "pages": 64,
-   "questions": 39,
-   "confirmed": 37,
-   "needs_review": 2,
-   "passages": 8
-  },
-  {
-   "model": "Reading 07",
-   "pages": 75,
-   "questions": 57,
-   "confirmed": 55,
-   "needs_review": 2,
-   "passages": 9
-  },
-  {
-   "model": "Reading 08",
-   "pages": 88,
-   "questions": 61,
-   "confirmed": 57,
-   "needs_review": 4,
-   "passages": 11
-  },
-  {
-   "model": "Reading 09",
-   "pages": 104,
-   "questions": 51,
-   "confirmed": 48,
-   "needs_review": 3,
-   "passages": 12
-  },
-  {
-   "model": "Reading 10",
-   "pages": 114,
    "questions": 62,
    "confirmed": 61,
    "needs_review": 1,
    "passages": 9
   },
   {
-   "model": "Reading 11",
-   "pages": 128,
-   "questions": 42,
-   "confirmed": 42,
+   "model": "Reading 02",
+   "pages": 15,
+   "questions": 48,
+   "confirmed": 48,
+   "needs_review": 0,
+   "passages": 8
+  },
+  {
+   "model": "Reading 03",
+   "pages": 24,
+   "questions": 72,
+   "confirmed": 72,
+   "needs_review": 0,
+   "passages": 9
+  },
+  {
+   "model": "Reading 04",
+   "pages": 36,
+   "questions": 62,
+   "confirmed": 61,
+   "needs_review": 1,
+   "passages": 12
+  },
+  {
+   "model": "Reading 05",
+   "pages": 48,
+   "questions": 80,
+   "confirmed": 80,
    "needs_review": 0,
    "passages": 13
   },
   {
+   "model": "Reading 06",
+   "pages": 64,
+   "questions": 50,
+   "confirmed": 50,
+   "needs_review": 0,
+   "passages": 11
+  },
+  {
+   "model": "Reading 07",
+   "pages": 75,
+   "questions": 62,
+   "confirmed": 62,
+   "needs_review": 0,
+   "passages": 10
+  },
+  {
+   "model": "Reading 08",
+   "pages": 88,
+   "questions": 65,
+   "confirmed": 65,
+   "needs_review": 0,
+   "passages": 12
+  },
+  {
+   "model": "Reading 09",
+   "pages": 104,
+   "questions": 52,
+   "confirmed": 52,
+   "needs_review": 0,
+   "passages": 13
+  },
+  {
+   "model": "Reading 10",
+   "pages": 114,
+   "questions": 67,
+   "confirmed": 67,
+   "needs_review": 0,
+   "passages": 11
+  },
+  {
+   "model": "Reading 11",
+   "pages": 128,
+   "questions": 46,
+   "confirmed": 46,
+   "needs_review": 0,
+   "passages": 14
+  },
+  {
    "model": "Reading 12",
    "pages": 138,
-   "questions": 33,
-   "confirmed": 32,
+   "questions": 39,
+   "confirmed": 38,
    "needs_review": 1,
-   "passages": 14
+   "passages": 15
   },
   {
    "model": "Reading 13",
    "pages": 148,
-   "questions": 46,
-   "confirmed": 44,
-   "needs_review": 2,
+   "questions": 50,
+   "confirmed": 50,
+   "needs_review": 0,
    "passages": 13
   },
   {
    "model": "Reading 14",
    "pages": 157,
-   "questions": 3,
-   "confirmed": 3,
+   "questions": 7,
+   "confirmed": 7,
    "needs_review": 0,
-   "passages": 3
+   "passages": 5
   },
   {
    "model": "Reading 15",
    "pages": 161,
-   "questions": 34,
-   "confirmed": 32,
-   "needs_review": 2,
-   "passages": 14
+   "questions": 40,
+   "confirmed": 40,
+   "needs_review": 0,
+   "passages": 17
   },
   {
    "model": "Reading 16",
@@ -533,18 +531,18 @@
   {
    "model": "Reading 18",
    "pages": 196,
-   "questions": 70,
-   "confirmed": 70,
+   "questions": 71,
+   "confirmed": 71,
    "needs_review": 0,
-   "passages": 22
+   "passages": 23
   },
   {
    "model": "Reading 19",
    "pages": 216,
-   "questions": 46,
-   "confirmed": 46,
+   "questions": 48,
+   "confirmed": 48,
    "needs_review": 0,
-   "passages": 14
+   "passages": 13
   },
   {
    "model": "Reading 20",
@@ -661,10 +659,10 @@
   {
    "model": "Reading 34",
    "pages": 419,
-   "questions": 34,
-   "confirmed": 33,
-   "needs_review": 1,
-   "passages": 11
+   "questions": 37,
+   "confirmed": 37,
+   "needs_review": 0,
+   "passages": 12
   },
   {
    "model": "Reading 35",
@@ -693,9 +691,9 @@
   {
    "model": "Reading 38",
    "pages": 480,
-   "questions": 41,
+   "questions": 40,
    "confirmed": 40,
-   "needs_review": 1,
+   "needs_review": 0,
    "passages": 11
   },
   {
@@ -726,8 +724,8 @@
    "model": "Reading 42",
    "pages": 540,
    "questions": 39,
-   "confirmed": 38,
-   "needs_review": 1,
+   "confirmed": 39,
+   "needs_review": 0,
    "passages": 13
   },
   {
@@ -741,9 +739,9 @@
   {
    "model": "Reading 44",
    "pages": 570,
-   "questions": 41,
+   "questions": 40,
    "confirmed": 40,
-   "needs_review": 1,
+   "needs_review": 0,
    "passages": 13
   },
   {
@@ -781,10 +779,10 @@
   {
    "model": "Reading 49",
    "pages": 647,
-   "questions": 54,
-   "confirmed": 53,
-   "needs_review": 1,
-   "passages": 20
+   "questions": 66,
+   "confirmed": 66,
+   "needs_review": 0,
+   "passages": 21
   },
   {
    "model": "Listening 01",
@@ -798,8 +796,8 @@
    "model": "Listening 02",
    "pages": 6,
    "questions": 20,
-   "confirmed": 17,
-   "needs_review": 3,
+   "confirmed": 18,
+   "needs_review": 2,
    "passages": 8
   },
   {
@@ -814,8 +812,8 @@
    "model": "Listening 04",
    "pages": 12,
    "questions": 19,
-   "confirmed": 18,
-   "needs_review": 1,
+   "confirmed": 19,
+   "needs_review": 0,
    "passages": 9
   },
   {
@@ -830,8 +828,8 @@
    "model": "Listening 06",
    "pages": 18,
    "questions": 20,
-   "confirmed": 14,
-   "needs_review": 6,
+   "confirmed": 15,
+   "needs_review": 5,
    "passages": 0
   },
   {
@@ -886,23 +884,23 @@
    "model": "Listening 13",
    "pages": 40,
    "questions": 20,
-   "confirmed": 5,
-   "needs_review": 15,
+   "confirmed": 11,
+   "needs_review": 9,
    "passages": 9
   },
   {
    "model": "Listening 14",
    "pages": 44,
-   "questions": 16,
-   "confirmed": 14,
+   "questions": 17,
+   "confirmed": 15,
    "needs_review": 2,
    "passages": 8
   },
   {
    "model": "Listening 15",
    "pages": 47,
-   "questions": 25,
-   "confirmed": 25,
+   "questions": 26,
+   "confirmed": 26,
    "needs_review": 0,
    "passages": 10
   },
@@ -933,8 +931,8 @@
   {
    "model": "Listening 19",
    "pages": 63,
-   "questions": 5,
-   "confirmed": 4,
+   "questions": 6,
+   "confirmed": 5,
    "needs_review": 1,
    "passages": 2
   },
@@ -949,8 +947,8 @@
   {
    "model": "Listening 21",
    "pages": 69,
-   "questions": 4,
-   "confirmed": 4,
+   "questions": 7,
+   "confirmed": 7,
    "needs_review": 0,
    "passages": 0
   },
@@ -997,252 +995,28 @@
  ],
  "needs_review": [
   {
-   "id": "g05-q024",
-   "page": 29,
-   "reasons": [
-    "multiple_underlines"
-   ]
-  },
-  {
-   "id": "g06-q026",
-   "page": 36,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g11-q013",
-   "page": 59,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g13-q013",
-   "page": 71,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g13-q019",
-   "page": 71,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g15-q035",
-   "page": 84,
-   "reasons": [
-    "duplicate_options"
-   ]
-  },
-  {
-   "id": "g21-q017",
-   "page": 118,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g26-q009",
-   "page": 148,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g27-q012",
-   "page": 155,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g28-q015",
-   "page": 161,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g28-q038",
-   "page": 165,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "g34-q032",
-   "page": 201,
+   "id": "r01-n001",
+   "page": 7,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "Where does oud come from?"
   },
   {
-   "id": "g43-q001",
-   "page": 258,
-   "reasons": [
-    "option_labels"
-   ]
-  },
-  {
-   "id": "r03-q036",
-   "page": 31,
-   "reasons": [
-    "too_many_options"
-   ]
-  },
-  {
-   "id": "r04-q001",
-   "page": 37,
-   "reasons": [
-    "no_underline",
-    "partial_underline"
-   ]
-  },
-  {
-   "id": "r05-q046",
-   "page": 56,
-   "reasons": [
-    "multiple_underlines",
-    "two_options"
-   ]
-  },
-  {
-   "id": "r06-q003",
-   "page": 66,
+   "id": "r04-n006",
+   "page": 42,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "The meaning of the word \"Colony\"?"
   },
   {
-   "id": "r06-q033",
-   "page": 72,
+   "id": "r12-n005",
+   "page": 144,
    "reasons": [
     "no_underline"
-   ]
-  },
-  {
-   "id": "r07-q027",
-   "page": 80,
-   "reasons": [
-    "multiple_underlines",
-    "two_options"
-   ]
-  },
-  {
-   "id": "r07-q029",
-   "page": 82,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r08-q035",
-   "page": 96,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r08-q054",
-   "page": 100,
-   "reasons": [
-    "multiple_underlines",
-    "two_options"
-   ]
-  },
-  {
-   "id": "r08-q055",
-   "page": 101,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r08-q061",
-   "page": 103,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r09-q019",
-   "page": 108,
-   "reasons": [
-    "no_underline",
-    "partial_underline",
-    "two_options"
-   ]
-  },
-  {
-   "id": "r09-q040",
-   "page": 112,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r09-q049",
-   "page": 113,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r10-q020",
-   "page": 120,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r12-q011",
-   "page": 141,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r13-q012",
-   "page": 150,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r13-q035",
-   "page": 155,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r15-q008",
-   "page": 164,
-   "reasons": [
-    "too_many_options"
-   ]
-  },
-  {
-   "id": "r15-q012",
-   "page": 166,
-   "reasons": [
-    "no_underline",
-    "partial_underline",
-    "two_options"
-   ]
+   ],
+   "text": "Who are those who colonized Africa in ancient times?"
   },
   {
    "id": "r16-q035",
@@ -1251,275 +1025,200 @@
     "no_underline",
     "duplicate_options",
     "empty_option"
-   ]
-  },
-  {
-   "id": "r34-q011",
-   "page": 423,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r38-q001",
-   "page": 482,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "r42-q014",
-   "page": 545,
-   "reasons": [
-    "empty_option"
-   ]
-  },
-  {
-   "id": "r44-q006",
-   "page": 572,
-   "reasons": [
-    "no_underline",
-    "option_labels"
-   ]
-  },
-  {
-   "id": "r49-q052",
-   "page": 670,
-   "reasons": [
-    "no_underline"
-   ]
+   ],
+   "text": "Which of the following best summarizes the usefulness of wind power for people from Passages A and B?"
   },
   {
    "id": "l01-q011",
    "page": 4,
    "reasons": [
     "no_underline"
-   ]
-  },
-  {
-   "id": "l02-q003",
-   "page": 6,
-   "reasons": [
-    "duplicate_options",
-    "empty_option"
-   ]
+   ],
+   "text": "Why does the professor mention difficulties with foreign partners?"
   },
   {
    "id": "l02-q008",
    "page": 7,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "How should the students answer the questions?"
   },
   {
    "id": "l02-q009",
    "page": 7,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "Which page should the students read for questions?"
   },
   {
    "id": "l03-q012",
    "page": 10,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What will the lecture be about?"
   },
   {
    "id": "l03-q018",
    "page": 11,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What is the main idea of the lecture?"
   },
   {
    "id": "l03-q019",
    "page": 11,
    "reasons": [
     "no_underline"
-   ]
-  },
-  {
-   "id": "l04-q010",
-   "page": 13,
-   "reasons": [
-    "option_labels"
-   ]
-  },
-  {
-   "id": "l06-q002",
-   "page": 18,
-   "reasons": [
-    "option_labels"
-   ]
+   ],
+   "text": "What information about the coffee and donut is most important?"
   },
   {
    "id": "l06-q011",
    "page": 19,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What information did the student want to know about adding words to the English Language?"
   },
   {
    "id": "l06-q014",
    "page": 20,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What will the lecture be about?"
   },
   {
    "id": "l06-q016",
    "page": 20,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What information about the project does the student think is the most important?"
   },
   {
    "id": "l06-q019",
    "page": 20,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What is the topic of the lecture?"
   },
   {
    "id": "l06-q020",
    "page": 21,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What is the topic of the lecture?"
   },
   {
    "id": "l07-q003",
    "page": 21,
    "reasons": [
     "no_underline"
-   ]
-  },
-  {
-   "id": "l13-q003",
-   "page": 40,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "l13-q004",
-   "page": 40,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "l13-q005",
-   "page": 40,
-   "reasons": [
-    "no_underline"
-   ]
+   ],
+   "text": "How many minutes does the teacher give them?"
   },
   {
    "id": "l13-q006",
    "page": 41,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What important point does the lecturer mention about tea?"
   },
   {
    "id": "l13-q007",
    "page": 41,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "When was tea first used as a drink?"
   },
   {
    "id": "l13-q008",
    "page": 41,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What developed in China after tea became a drink?"
   },
   {
    "id": "l13-q009",
    "page": 41,
    "reasons": [
     "no_underline"
-   ]
-  },
-  {
-   "id": "l13-q013",
-   "page": 42,
-   "reasons": [
-    "no_underline"
-   ]
+   ],
+   "text": "What is the most popular drink in the world today?"
   },
   {
    "id": "l13-q014",
    "page": 42,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What does the teacher think about telling jokes in presentations?"
   },
   {
    "id": "l13-q015",
    "page": 42,
    "reasons": [
     "no_underline"
-   ]
-  },
-  {
-   "id": "l13-q016",
-   "page": 43,
-   "reasons": [
-    "no_underline"
-   ]
-  },
-  {
-   "id": "l13-q017",
-   "page": 43,
-   "reasons": [
-    "no_underline"
-   ]
+   ],
+   "text": "What will the lecture be about?"
   },
   {
    "id": "l13-q018",
    "page": 43,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "How does the lecturer support the claim that people are bad at judging themselves?"
   },
   {
    "id": "l13-q019",
    "page": 43,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "Why does the lecturer mention that engineers put themselves in the top 5%?"
   },
   {
    "id": "l13-q020",
    "page": 43,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What will the lecture be about?"
   },
   {
    "id": "l14-q012",
    "page": 46,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What does the lecturer think about students standing up -school ?"
   },
   {
    "id": "l14-q013",
    "page": 46,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What does the lecturer say about sitting down for short periods ?"
   },
   {
    "id": "l19-q003",
    "page": 63,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "How many groups of teams?"
   },
   {
    "id": "l20-q003",
@@ -1527,7 +1226,8 @@
    "reasons": [
     "no_underline",
     "two_options"
-   ]
+   ],
+   "text": "The main idea of thermometer?"
   },
   {
    "id": "l20-q009",
@@ -1535,7 +1235,8 @@
    "reasons": [
     "no_underline",
     "two_options"
-   ]
+   ],
+   "text": "Main idea about thallus?"
   },
   {
    "id": "l20-q010",
@@ -1543,21 +1244,24 @@
    "reasons": [
     "no_underline",
     "two_options"
-   ]
+   ],
+   "text": "What the lecturer believes about thallus?"
   },
   {
    "id": "l23-q018",
    "page": 75,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What is the main idea of the lecture?"
   },
   {
    "id": "l26-q051",
    "page": 92,
    "reasons": [
     "no_underline"
-   ]
+   ],
+   "text": "What did the students not understand?"
   },
   {
    "id": "l26-q065",
@@ -1565,7 +1269,8 @@
    "reasons": [
     "missing_stem",
     "no_underline"
-   ]
+   ],
+   "text": ""
   },
   {
    "id": "l26-q066",
@@ -1573,11 +1278,12 @@
    "reasons": [
     "missing_stem",
     "no_underline"
-   ]
+   ],
+   "text": ""
   }
  ],
  "duplicate_groups": 225,
- "duplicate_questions": 393,
+ "duplicate_questions": 398,
  "vocabulary": {
   "items": 314,
   "unique": 288,
@@ -1587,1684 +1293,278 @@
  },
  "figures": 46,
  "figures_unassigned": [],
- "unassigned_lines": [
-  {
-   "file": "g",
-   "page": 153
-  },
-  {
-   "file": "r",
-   "page": 4
-  },
-  {
-   "file": "r",
-   "page": 5
-  },
-  {
-   "file": "r",
-   "page": 8
-  },
-  {
-   "file": "r",
-   "page": 8
-  },
-  {
-   "file": "r",
-   "page": 8
-  },
-  {
-   "file": "r",
-   "page": 10
-  },
-  {
-   "file": "r",
-   "page": 10
-  },
-  {
-   "file": "r",
-   "page": 11
-  },
-  {
-   "file": "r",
-   "page": 11
-  },
-  {
-   "file": "r",
-   "page": 11
-  },
-  {
-   "file": "r",
-   "page": 12
-  },
-  {
-   "file": "r",
-   "page": 12
-  },
-  {
-   "file": "r",
-   "page": 14
-  },
-  {
-   "file": "r",
-   "page": 14
-  },
-  {
-   "file": "r",
-   "page": 14
-  },
-  {
-   "file": "r",
-   "page": 15
-  },
-  {
-   "file": "r",
-   "page": 16
-  },
-  {
-   "file": "r",
-   "page": 17
-  },
-  {
-   "file": "r",
-   "page": 17
-  },
-  {
-   "file": "r",
-   "page": 17
-  },
-  {
-   "file": "r",
-   "page": 21
-  },
-  {
-   "file": "r",
-   "page": 21
-  },
-  {
-   "file": "r",
-   "page": 22
-  },
-  {
-   "file": "r",
-   "page": 22
-  },
-  {
-   "file": "r",
-   "page": 24
-  },
-  {
-   "file": "r",
-   "page": 24
-  },
-  {
-   "file": "r",
-   "page": 25
-  },
-  {
-   "file": "r",
-   "page": 25
-  },
-  {
-   "file": "r",
-   "page": 25
-  },
-  {
-   "file": "r",
-   "page": 25
-  },
-  {
-   "file": "r",
-   "page": 25
-  },
-  {
-   "file": "r",
-   "page": 27
-  },
-  {
-   "file": "r",
-   "page": 28
-  },
-  {
-   "file": "r",
-   "page": 30
-  },
-  {
-   "file": "r",
-   "page": 30
-  },
-  {
-   "file": "r",
-   "page": 30
-  },
-  {
-   "file": "r",
-   "page": 30
-  },
-  {
-   "file": "r",
-   "page": 34
-  },
-  {
-   "file": "r",
-   "page": 34
-  },
-  {
-   "file": "r",
-   "page": 35
-  },
-  {
-   "file": "r",
-   "page": 35
-  },
-  {
-   "file": "r",
-   "page": 36
-  },
-  {
-   "file": "r",
-   "page": 43
-  },
-  {
-   "file": "r",
-   "page": 43
-  },
-  {
-   "file": "r",
-   "page": 45
-  },
-  {
-   "file": "r",
-   "page": 45
-  },
-  {
-   "file": "r",
-   "page": 46
-  },
-  {
-   "file": "r",
-   "page": 46
-  },
-  {
-   "file": "r",
-   "page": 47
-  },
-  {
-   "file": "r",
-   "page": 49
-  },
-  {
-   "file": "r",
-   "page": 49
-  },
-  {
-   "file": "r",
-   "page": 49
-  },
-  {
-   "file": "r",
-   "page": 49
-  },
-  {
-   "file": "r",
-   "page": 52
-  },
-  {
-   "file": "r",
-   "page": 53
-  },
-  {
-   "file": "r",
-   "page": 57
-  },
-  {
-   "file": "r",
-   "page": 59
-  },
-  {
-   "file": "r",
-   "page": 60
-  },
-  {
-   "file": "r",
-   "page": 65
-  },
-  {
-   "file": "r",
-   "page": 65
-  },
-  {
-   "file": "r",
-   "page": 65
-  },
-  {
-   "file": "r",
-   "page": 65
-  },
-  {
-   "file": "r",
-   "page": 65
-  },
-  {
-   "file": "r",
-   "page": 67
-  },
-  {
-   "file": "r",
-   "page": 67
-  },
-  {
-   "file": "r",
-   "page": 67
-  },
-  {
-   "file": "r",
-   "page": 69
-  },
-  {
-   "file": "r",
-   "page": 69
-  },
-  {
-   "file": "r",
-   "page": 70
-  },
-  {
-   "file": "r",
-   "page": 70
-  },
-  {
-   "file": "r",
-   "page": 71
-  },
-  {
-   "file": "r",
-   "page": 71
-  },
-  {
-   "file": "r",
-   "page": 72
-  },
-  {
-   "file": "r",
-   "page": 72
-  },
-  {
-   "file": "r",
-   "page": 73
-  },
-  {
-   "file": "r",
-   "page": 74
-  },
-  {
-   "file": "r",
-   "page": 75
-  },
-  {
-   "file": "r",
-   "page": 76
-  },
-  {
-   "file": "r",
-   "page": 76
-  },
-  {
-   "file": "r",
-   "page": 76
-  },
-  {
-   "file": "r",
-   "page": 76
-  },
-  {
-   "file": "r",
-   "page": 76
-  },
-  {
-   "file": "r",
-   "page": 76
-  },
-  {
-   "file": "r",
-   "page": 76
-  },
-  {
-   "file": "r",
-   "page": 78
-  },
-  {
-   "file": "r",
-   "page": 78
-  },
-  {
-   "file": "r",
-   "page": 80
-  },
-  {
-   "file": "r",
-   "page": 80
-  },
-  {
-   "file": "r",
-   "page": 80
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 81
-  },
-  {
-   "file": "r",
-   "page": 83
-  },
-  {
-   "file": "r",
-   "page": 83
-  },
-  {
-   "file": "r",
-   "page": 85
-  },
-  {
-   "file": "r",
-   "page": 85
-  },
-  {
-   "file": "r",
-   "page": 89
-  },
-  {
-   "file": "r",
-   "page": 89
-  },
-  {
-   "file": "r",
-   "page": 89
-  },
-  {
-   "file": "r",
-   "page": 89
-  },
-  {
-   "file": "r",
-   "page": 89
-  },
-  {
-   "file": "r",
-   "page": 92
-  },
-  {
-   "file": "r",
-   "page": 92
-  },
-  {
-   "file": "r",
-   "page": 92
-  },
-  {
-   "file": "r",
-   "page": 93
-  },
-  {
-   "file": "r",
-   "page": 93
-  },
-  {
-   "file": "r",
-   "page": 94
-  },
-  {
-   "file": "r",
-   "page": 94
-  },
-  {
-   "file": "r",
-   "page": 96
-  },
-  {
-   "file": "r",
-   "page": 98
-  },
-  {
-   "file": "r",
-   "page": 98
-  },
-  {
-   "file": "r",
-   "page": 98
-  },
-  {
-   "file": "r",
-   "page": 98
-  },
-  {
-   "file": "r",
-   "page": 99
-  },
-  {
-   "file": "r",
-   "page": 100
-  },
-  {
-   "file": "r",
-   "page": 101
-  },
-  {
-   "file": "r",
-   "page": 101
-  },
-  {
-   "file": "r",
-   "page": 103
-  },
-  {
-   "file": "r",
-   "page": 104
-  },
-  {
-   "file": "r",
-   "page": 105
-  },
-  {
-   "file": "r",
-   "page": 105
-  },
-  {
-   "file": "r",
-   "page": 106
-  },
-  {
-   "file": "r",
-   "page": 106
-  },
-  {
-   "file": "r",
-   "page": 106
-  },
-  {
-   "file": "r",
-   "page": 106
-  },
-  {
-   "file": "r",
-   "page": 106
-  },
-  {
-   "file": "r",
-   "page": 107
-  },
-  {
-   "file": "r",
-   "page": 111
-  },
-  {
-   "file": "r",
-   "page": 112
-  },
-  {
-   "file": "r",
-   "page": 113
-  },
-  {
-   "file": "r",
-   "page": 115
-  },
-  {
-   "file": "r",
-   "page": 115
-  },
-  {
-   "file": "r",
-   "page": 115
-  },
-  {
-   "file": "r",
-   "page": 116
-  },
-  {
-   "file": "r",
-   "page": 116
-  },
-  {
-   "file": "r",
-   "page": 116
-  },
-  {
-   "file": "r",
-   "page": 116
-  },
-  {
-   "file": "r",
-   "page": 116
-  },
-  {
-   "file": "r",
-   "page": 118
-  },
-  {
-   "file": "r",
-   "page": 118
-  },
-  {
-   "file": "r",
-   "page": 118
-  },
-  {
-   "file": "r",
-   "page": 118
-  },
-  {
-   "file": "r",
-   "page": 119
-  },
-  {
-   "file": "r",
-   "page": 122
-  },
-  {
-   "file": "r",
-   "page": 124
-  },
-  {
-   "file": "r",
-   "page": 125
-  },
-  {
-   "file": "r",
-   "page": 126
-  },
-  {
-   "file": "r",
-   "page": 126
-  },
-  {
-   "file": "r",
-   "page": 126
-  },
-  {
-   "file": "r",
-   "page": 126
-  },
-  {
-   "file": "r",
-   "page": 130
-  },
-  {
-   "file": "r",
-   "page": 131
-  },
-  {
-   "file": "r",
-   "page": 132
-  },
-  {
-   "file": "r",
-   "page": 133
-  },
-  {
-   "file": "r",
-   "page": 133
-  },
-  {
-   "file": "r",
-   "page": 133
-  },
-  {
-   "file": "r",
-   "page": 134
-  },
-  {
-   "file": "r",
-   "page": 135
-  },
-  {
-   "file": "r",
-   "page": 136
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 138
-  },
-  {
-   "file": "r",
-   "page": 139
-  },
-  {
-   "file": "r",
-   "page": 139
-  },
-  {
-   "file": "r",
-   "page": 139
-  },
-  {
-   "file": "r",
-   "page": 139
-  },
-  {
-   "file": "r",
-   "page": 141
-  },
-  {
-   "file": "r",
-   "page": 141
-  },
-  {
-   "file": "r",
-   "page": 141
-  },
-  {
-   "file": "r",
-   "page": 141
-  },
-  {
-   "file": "r",
-   "page": 142
-  },
-  {
-   "file": "r",
-   "page": 142
-  },
-  {
-   "file": "r",
-   "page": 143
-  },
-  {
-   "file": "r",
-   "page": 144
-  },
-  {
-   "file": "r",
-   "page": 145
-  },
-  {
-   "file": "r",
-   "page": 146
-  },
-  {
-   "file": "r",
-   "page": 146
-  },
-  {
-   "file": "r",
-   "page": 146
-  },
-  {
-   "file": "r",
-   "page": 147
-  },
-  {
-   "file": "r",
-   "page": 148
-  },
-  {
-   "file": "r",
-   "page": 152
-  },
-  {
-   "file": "r",
-   "page": 152
-  },
-  {
-   "file": "r",
-   "page": 154
-  },
-  {
-   "file": "r",
-   "page": 154
-  },
-  {
-   "file": "r",
-   "page": 157
-  },
-  {
-   "file": "r",
-   "page": 157
-  },
-  {
-   "file": "r",
-   "page": 158
-  },
-  {
-   "file": "r",
-   "page": 159
-  },
-  {
-   "file": "r",
-   "page": 160
-  },
-  {
-   "file": "r",
-   "page": 160
-  },
-  {
-   "file": "r",
-   "page": 162
-  },
-  {
-   "file": "r",
-   "page": 163
-  },
-  {
-   "file": "r",
-   "page": 163
-  },
-  {
-   "file": "r",
-   "page": 165
-  },
-  {
-   "file": "r",
-   "page": 165
-  },
-  {
-   "file": "r",
-   "page": 166
-  },
-  {
-   "file": "r",
-   "page": 169
-  },
-  {
-   "file": "r",
-   "page": 196
-  },
-  {
-   "file": "r",
-   "page": 204
-  },
-  {
-   "file": "r",
-   "page": 204
-  },
-  {
-   "file": "r",
-   "page": 204
-  },
-  {
-   "file": "r",
-   "page": 204
-  },
-  {
-   "file": "r",
-   "page": 211
-  },
-  {
-   "file": "r",
-   "page": 224
-  },
-  {
-   "file": "r",
-   "page": 228
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 234
-  },
-  {
-   "file": "r",
-   "page": 251
-  },
-  {
-   "file": "r",
-   "page": 276
-  },
-  {
-   "file": "r",
-   "page": 328
-  },
-  {
-   "file": "r",
-   "page": 335
-  },
-  {
-   "file": "r",
-   "page": 353
-  },
-  {
-   "file": "r",
-   "page": 408
-  },
-  {
-   "file": "r",
-   "page": 408
-  },
-  {
-   "file": "r",
-   "page": 408
-  },
-  {
-   "file": "r",
-   "page": 409
-  },
-  {
-   "file": "r",
-   "page": 422
-  },
-  {
-   "file": "r",
-   "page": 423
-  },
-  {
-   "file": "r",
-   "page": 427
-  },
-  {
-   "file": "r",
-   "page": 427
-  },
-  {
-   "file": "r",
-   "page": 427
-  },
-  {
-   "file": "r",
-   "page": 427
-  },
-  {
-   "file": "r",
-   "page": 480
-  },
-  {
-   "file": "r",
-   "page": 495
-  },
-  {
-   "file": "r",
-   "page": 495
-  },
-  {
-   "file": "r",
-   "page": 505
-  },
-  {
-   "file": "r",
-   "page": 668
-  },
-  {
-   "file": "r",
-   "page": 669
-  },
-  {
-   "file": "r",
-   "page": 669
-  },
-  {
-   "file": "r",
-   "page": 669
-  },
-  {
-   "file": "r",
-   "page": 669
-  },
-  {
-   "file": "r",
-   "page": 669
-  },
-  {
-   "file": "r",
-   "page": 670
-  },
-  {
-   "file": "r",
-   "page": 670
-  },
-  {
-   "file": "r",
-   "page": 670
-  },
-  {
-   "file": "r",
-   "page": 670
-  },
-  {
-   "file": "r",
-   "page": 670
-  },
-  {
-   "file": "r",
-   "page": 671
-  },
-  {
-   "file": "r",
-   "page": 671
-  },
-  {
-   "file": "r",
-   "page": 671
-  },
-  {
-   "file": "l",
-   "page": 12
-  },
-  {
-   "file": "l",
-   "page": 27
-  },
-  {
-   "file": "l",
-   "page": 40
-  },
-  {
-   "file": "l",
-   "page": 45
-  },
-  {
-   "file": "l",
-   "page": 46
-  },
-  {
-   "file": "l",
-   "page": 46
-  },
-  {
-   "file": "l",
-   "page": 46
-  },
-  {
-   "file": "l",
-   "page": 47
-  },
-  {
-   "file": "l",
-   "page": 47
-  },
-  {
-   "file": "l",
-   "page": 47
-  },
-  {
-   "file": "l",
-   "page": 47
-  },
-  {
-   "file": "l",
-   "page": 48
-  },
-  {
-   "file": "l",
-   "page": 48
-  },
-  {
-   "file": "l",
-   "page": 48
-  },
-  {
-   "file": "l",
-   "page": 48
-  },
-  {
-   "file": "l",
-   "page": 48
-  },
-  {
-   "file": "l",
-   "page": 48
-  },
-  {
-   "file": "l",
-   "page": 49
-  },
-  {
-   "file": "l",
-   "page": 49
-  },
-  {
-   "file": "l",
-   "page": 49
-  },
-  {
-   "file": "l",
-   "page": 50
-  },
-  {
-   "file": "l",
-   "page": 50
-  },
-  {
-   "file": "l",
-   "page": 50
-  },
-  {
-   "file": "l",
-   "page": 50
-  },
-  {
-   "file": "l",
-   "page": 51
-  },
-  {
-   "file": "l",
-   "page": 51
-  },
-  {
-   "file": "l",
-   "page": 51
-  },
-  {
-   "file": "l",
-   "page": 53
-  },
-  {
-   "file": "l",
-   "page": 53
-  },
-  {
-   "file": "l",
-   "page": 53
-  },
-  {
-   "file": "l",
-   "page": 54
-  },
-  {
-   "file": "l",
-   "page": 54
-  },
-  {
-   "file": "l",
-   "page": 55
-  },
-  {
-   "file": "l",
-   "page": 56
-  },
-  {
-   "file": "l",
-   "page": 56
-  },
-  {
-   "file": "l",
-   "page": 56
-  },
-  {
-   "file": "l",
-   "page": 56
-  },
-  {
-   "file": "l",
-   "page": 56
-  },
-  {
-   "file": "l",
-   "page": 56
-  },
-  {
-   "file": "l",
-   "page": 57
-  },
-  {
-   "file": "l",
-   "page": 57
-  },
-  {
-   "file": "l",
-   "page": 57
-  },
-  {
-   "file": "l",
-   "page": 57
-  },
-  {
-   "file": "l",
-   "page": 57
-  },
-  {
-   "file": "l",
-   "page": 57
-  },
-  {
-   "file": "l",
-   "page": 57
-  },
-  {
-   "file": "l",
-   "page": 58
-  },
-  {
-   "file": "l",
-   "page": 58
-  },
-  {
-   "file": "l",
-   "page": 58
-  },
-  {
-   "file": "l",
-   "page": 58
-  },
-  {
-   "file": "l",
-   "page": 59
-  },
-  {
-   "file": "l",
-   "page": 59
-  },
-  {
-   "file": "l",
-   "page": 59
-  },
-  {
-   "file": "l",
-   "page": 59
-  },
-  {
-   "file": "l",
-   "page": 59
-  },
-  {
-   "file": "l",
-   "page": 59
-  },
-  {
-   "file": "l",
-   "page": 60
-  },
-  {
-   "file": "l",
-   "page": 60
-  },
-  {
-   "file": "l",
-   "page": 60
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 61
-  },
-  {
-   "file": "l",
-   "page": 62
-  },
-  {
-   "file": "l",
-   "page": 62
-  },
-  {
-   "file": "l",
-   "page": 62
-  },
-  {
-   "file": "l",
-   "page": 62
-  },
-  {
-   "file": "l",
-   "page": 62
-  },
-  {
-   "file": "l",
-   "page": 63
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 64
-  },
-  {
-   "file": "l",
-   "page": 65
-  },
-  {
-   "file": "l",
-   "page": 65
-  },
-  {
-   "file": "l",
-   "page": 65
-  },
-  {
-   "file": "l",
-   "page": 66
-  },
-  {
-   "file": "l",
-   "page": 68
-  },
-  {
-   "file": "l",
-   "page": 68
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 69
-  },
-  {
-   "file": "l",
-   "page": 70
-  },
-  {
-   "file": "l",
-   "page": 70
-  },
-  {
-   "file": "l",
-   "page": 70
-  },
-  {
-   "file": "l",
-   "page": 70
-  },
-  {
-   "file": "l",
-   "page": 70
-  },
-  {
-   "file": "l",
-   "page": 70
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 71
-  },
-  {
-   "file": "l",
-   "page": 72
-  },
-  {
-   "file": "l",
-   "page": 72
-  },
-  {
-   "file": "l",
-   "page": 72
-  },
-  {
-   "file": "l",
-   "page": 72
-  },
-  {
-   "file": "l",
-   "page": 78
-  },
-  {
-   "file": "r",
-   "page": 13
-  },
-  {
-   "file": "r",
-   "page": 34
-  },
-  {
-   "file": "r",
-   "page": 46
-  },
-  {
-   "file": "r",
-   "page": 47
-  },
-  {
-   "file": "r",
-   "page": 65
-  },
-  {
-   "file": "r",
-   "page": 73
-  },
-  {
-   "file": "r",
-   "page": 74
-  },
-  {
-   "file": "r",
-   "page": 74
-  },
-  {
-   "file": "r",
-   "page": 74
-  },
-  {
-   "file": "r",
-   "page": 78
-  },
-  {
-   "file": "r",
-   "page": 85
-  },
-  {
-   "file": "r",
-   "page": 87
-  },
-  {
-   "file": "r",
-   "page": 87
-  },
-  {
-   "file": "r",
-   "page": 87
-  },
-  {
-   "file": "r",
-   "page": 87
-  },
-  {
-   "file": "r",
-   "page": 87
-  },
-  {
-   "file": "r",
-   "page": 87
-  },
-  {
-   "file": "r",
-   "page": 87
-  },
-  {
-   "file": "r",
-   "page": 98
-  },
-  {
-   "file": "r",
-   "page": 113
-  },
-  {
-   "file": "r",
-   "page": 115
-  },
-  {
-   "file": "r",
-   "page": 116
-  },
-  {
-   "file": "r",
-   "page": 136
-  },
-  {
-   "file": "r",
-   "page": 136
-  },
-  {
-   "file": "r",
-   "page": 139
-  },
-  {
-   "file": "r",
-   "page": 143
-  },
-  {
-   "file": "r",
-   "page": 152
-  },
-  {
-   "file": "r",
-   "page": 152
-  },
-  {
-   "file": "r",
-   "page": 156
-  },
-  {
-   "file": "r",
-   "page": 158
-  },
-  {
-   "file": "r",
-   "page": 158
-  },
-  {
-   "file": "r",
-   "page": 166
-  },
-  {
-   "file": "r",
-   "page": 197
-  },
-  {
-   "file": "r",
-   "page": 205
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 229
-  },
-  {
-   "file": "r",
-   "page": 278
-  },
-  {
-   "file": "r",
-   "page": 278
-  },
-  {
-   "file": "r",
-   "page": 288
-  },
-  {
-   "file": "r",
-   "page": 288
-  },
-  {
-   "file": "r",
-   "page": 353
-  },
-  {
-   "file": "r",
-   "page": 354
-  },
-  {
-   "file": "r",
-   "page": 568
-  },
-  {
-   "file": "r",
-   "page": 627
-  }
- ],
  "compiler_notes": 211,
  "visual_check": "72 random confirmed answers compared with their rendered source pages: 72 match",
  "translation_cross_check": {
   "agree": 702,
   "disagree": 0
+ },
+ "source_notes": 92,
+ "final_check": {
+  "date": "2026-12-22",
+  "questions_checked": 4406,
+  "checks": [
+   "question and option words found on the source page",
+   "answer underline read from rendered pixels",
+   "words compared with OCR"
+  ],
+  "clean": 4293,
+  "looked_at_by_eye": [
+   "g02-q032",
+   "g02-q036",
+   "g05-q006",
+   "g05-q036",
+   "g06-q026",
+   "g10-q001",
+   "g10-q018",
+   "g10-q030",
+   "g12-q032",
+   "g18-q035",
+   "g24-q024",
+   "g24-q030",
+   "g27-q023",
+   "g28-q006",
+   "g28-q022",
+   "g28-q028",
+   "g28-q038",
+   "r01-n003",
+   "r01-n004",
+   "r01-q038",
+   "r01-n005",
+   "r01-q039",
+   "r01-n006",
+   "r01-n007",
+   "r01-n008",
+   "r01-n009",
+   "r02-q016",
+   "r03-n001",
+   "r03-n008",
+   "r03-n011",
+   "r03-n012",
+   "r03-n014",
+   "r04-n001",
+   "r04-n002",
+   "r04-n008",
+   "r04-n011",
+   "r05-n001",
+   "r05-n002",
+   "r06-n001",
+   "r06-q003",
+   "r06-q019",
+   "r06-n005",
+   "r06-q033",
+   "r07-n004",
+   "r07-n005",
+   "r07-n006",
+   "r07-n010",
+   "r07-n012",
+   "r08-n003",
+   "r08-q035",
+   "r08-n007",
+   "r08-n010",
+   "r09-q003",
+   "r09-q021",
+   "r09-n002",
+   "r09-n003",
+   "r09-q040",
+   "r09-q051",
+   "r10-q020",
+   "r11-n005",
+   "r12-n003",
+   "r12-q011",
+   "r12-n007",
+   "r13-q012",
+   "r13-n003",
+   "r13-n004",
+   "r13-q035",
+   "r13-n005",
+   "r14-n002",
+   "r15-n005",
+   "r15-n007",
+   "r16-q035",
+   "r28-q007",
+   "r28-q026",
+   "r34-n001",
+   "r49-q052",
+   "r49-n003",
+   "r49-n004",
+   "r49-n005",
+   "r49-n006",
+   "r49-n007",
+   "r49-n008",
+   "r49-n012",
+   "r49-n013",
+   "r49-n015",
+   "l04-q005",
+   "l13-q003",
+   "l13-q004",
+   "l13-q005",
+   "l13-q013",
+   "l13-q016",
+   "l13-q017",
+   "l14-q010",
+   "l15-q005",
+   "l15-q006",
+   "l15-q013",
+   "l15-q014",
+   "l15-q022",
+   "l15-q025",
+   "l16-q004",
+   "l17-q007",
+   "l17-q011",
+   "l17-q017",
+   "l18-q001",
+   "l18-q002",
+   "l18-q003",
+   "l18-q006",
+   "l18-q008",
+   "l19-n001",
+   "l21-n002",
+   "l21-n003",
+   "l21-q003",
+   "l21-q004"
+  ],
+  "random_eye_checks": [
+   "g14-q001",
+   "g11-q026",
+   "g41-q014",
+   "l06-q001",
+   "l26-q020",
+   "r25-q032",
+   "l04-q016",
+   "g28-q030",
+   "r17-q010",
+   "r39-q022",
+   "g40-q039",
+   "r41-q037",
+   "g01-q024",
+   "r40-q002",
+   "l07-q014",
+   "g06-q021",
+   "g44-q030",
+   "r30-q015",
+   "g36-q010",
+   "r38-q036",
+   "g26-q028",
+   "r31-q015",
+   "r40-q040",
+   "g10-q015",
+   "g36-q024",
+   "r37-q006",
+   "r18-q063",
+   "l08-q002",
+   "l11-q018",
+   "r23-q025",
+   "l23-q001",
+   "l26-q047",
+   "g02-q033",
+   "l11-q007",
+   "g10-q037",
+   "r18-q020",
+   "g06-q031",
+   "r46-q019",
+   "g44-q026",
+   "r46-q015",
+   "g31-q014",
+   "g04-q032",
+   "r24-q028",
+   "r41-q020",
+   "g38-q019",
+   "r39-q015",
+   "g05-q032",
+   "g02-q021",
+   "l26-q030",
+   "g12-q039",
+   "g01-q009",
+   "r44-q035",
+   "r48-q036",
+   "r35-q019",
+   "r39-q033",
+   "r16-q029",
+   "g13-q030",
+   "g26-q026",
+   "r20-q003",
+   "g42-q002",
+   "g34-q002",
+   "l21-q004",
+   "g33-q023",
+   "l14-q010",
+   "r19-q042",
+   "r42-q021",
+   "g35-q029",
+   "r24-q015",
+   "r37-q015",
+   "r49-q020",
+   "l25-q003",
+   "l06-q017",
+   "g03-q015",
+   "g27-q021",
+   "r41-q019",
+   "l07-q019",
+   "g34-q034",
+   "r34-n004",
+   "g19-q026",
+   "g28-q035",
+   "r23-q030",
+   "l03-q009",
+   "g15-q037",
+   "g09-q015",
+   "g26-q034",
+   "g28-q001",
+   "r23-q023",
+   "g06-q001",
+   "g09-q024",
+   "r35-q038",
+   "l08-q015",
+   "l14-q003",
+   "r20-q025",
+   "r22-q020",
+   "r19-q023",
+   "r24-q025",
+   "r16-q004",
+   "g31-q010",
+   "r34-n002",
+   "r42-q002",
+   "g42-q013",
+   "r18-q030",
+   "r21-q012",
+   "g06-q008",
+   "r49-n007",
+   "g40-q031",
+   "g24-q009",
+   "g05-q037",
+   "g07-q008",
+   "r49-q027",
+   "r44-q017",
+   "r18-q069",
+   "g43-q031",
+   "l10-q011",
+   "r16-q030",
+   "r18-q012",
+   "l15-q012",
+   "l10-q009",
+   "g30-q009",
+   "r37-q014",
+   "l26-q002",
+   "r21-q024",
+   "r20-q057",
+   "g35-q019",
+   "g18-q020",
+   "l26-q043",
+   "g21-q036",
+   "g36-q014",
+   "l25-q015",
+   "g40-q010",
+   "r38-q032",
+   "r35-q007",
+   "r19-q043",
+   "r48-q038",
+   "r28-q023",
+   "r16-q018",
+   "g10-q011",
+   "r44-q004",
+   "l25-q013",
+   "r17-q030"
+  ]
  }
 }
