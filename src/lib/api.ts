@@ -109,6 +109,6 @@ export const knownWords = () => words;
 export const loadWords = async () => (words ??= await student<Word[]>("get_vocab"));
 /** same rule as the database */
 export function rateWord(w: Word, ok: boolean) {
-  words = words?.map((x) => (x.id === w.id ? { ...x, seen: true, lvl: ok ? (x.seen ? Math.min(5, x.lvl + 1) : 1) : 0, x: x.x + (ok ? 0 : 1) } : x)) ?? null;
+  words = words?.map((x) => (x.id === w.id ? { ...x, seen: true, d: 0, lvl: ok ? (x.seen ? Math.min(5, x.lvl + 1) : 1) : 0, x: x.x + (ok ? 0 : 1) } : x)) ?? null;
   void save(student("rate_vocab", { p_id: w.id, p_ok: ok })).catch(() => {});
 }

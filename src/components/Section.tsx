@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useDashboard } from "@/lib/api";
 import { SECTIONS, type ModelCard, type SectionId } from "@/lib/types";
-import { count, Stairs, Top } from "./bits";
+import { count, Icon, Stairs, Top } from "./bits";
 
 export default function Section({ id, models }: { id: SectionId; models: ModelCard[] }) {
   const s = SECTIONS.find((x) => x.id === id)!;
@@ -10,7 +10,7 @@ export default function Section({ id, models }: { id: SectionId; models: ModelCa
   return (
     <div className={`page c-${s.color}`}>
       <Top back="/" />
-      <div className="head"><h1 dir="ltr">{s.en}</h1><p>{models.length} نموذج</p></div>
+      <div className="head"><h1 dir="ltr">{s.en}</h1><p>{models.length} نموذج</p><Link className="icon-btn end" href="/search" aria-label="البحث"><Icon name="find" /></Link></div>
       <div className="models">
         {models.map((m) => {
           const p = d?.models[m.id], r = p ? Math.min(1, p.done / m.q) : 0;

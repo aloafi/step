@@ -5,16 +5,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
-import { clock, confetti, count, Failed, Icon, Loading, Rich } from "./bits";
+import { clock, confetti, count, times, Failed, Icon, Loading, Rich } from "./bits";
 import PassageText from "./PassageText";
 import { Keep } from "./Keep";
 import Report from "./Report";
 import { Say } from "./Say";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
-type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; tone?: string };
+type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; at?: string | null; tone?: string };
 
-export default function Player({ modelId, mode, passageId = null, passages, questions, exit, fresh: asked = false, tone = "green" }: Props) {
+export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, tone = "green" }: Props) {
   const router = useRouter();
   const exam = mode === "exam";
   const [fresh] = useState(asked); // the address loses it once the new attempt starts
@@ -30,7 +30,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const [sheet, setSheet] = useState<"" | "nums" | "end">("");
   const [tr, setTr] = useState(false);
   const [epoch, setEpoch] = useState(0); // grows when the whole attempt on screen is replaced
-  const run = useRef(0), started = useRef(Date.now()), seen = useRef(""), acted = useRef(false), flash = useRef("");
+  const run = useRef(0), started = useRef(Date.now()), seen = useRef(""), acted = useRef(false), goal = useRef(aim), flash = useRef("");
   const server = useRef<Promise<Attempt> | null>(null), queue = useRef<Promise<unknown>>(Promise.resolve()), lost = useRef(new Set<string>()), peeks = useRef(new Map<string, Promise<Reveal>>());
   const slot = `${modelId}|${mode}|${passageId}`;
   const now = useRef<string | undefined>(undefined);
@@ -38,6 +38,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
 
   const show = useCallback((a: Attempt) => {
     setAtt(a); setEpoch((e) => e + 1); started.current = Date.now();
+    const to = goal.current ? qs.findIndex((q) => q.id === goal.current) : -1; if (to >= 0) return setI(to); // came from a search
     const at = qs.findIndex((q) => !a.answers[q.id]);
     setI(at < 0 ? qs.length - 1 : at);
   }, [qs]);
@@ -193,6 +194,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           <div key={q.id} className={back ? "turn back" : "turn"}>
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
+          {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
           <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words /></h2>
           {q.type === "mcq" ? (

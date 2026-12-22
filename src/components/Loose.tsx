@@ -8,9 +8,10 @@ import Player from "./Player";
 const KINDS = {
   mistakes: { fn: "get_mistakes", none: "لا توجد أخطاء للمراجعة", tone: "red" },
   saved: { fn: "get_saved", none: "لم تحفظ أي سؤال بعد", tone: "violet" },
+  repeated: { fn: "get_repeated", none: "لا توجد أسئلة الآن", tone: "orange" },
   quick: { fn: "get_quick", none: "لا توجد أسئلة الآن", tone: "green" },
 } as const;
-/** Practice sets gathered from many models: past mistakes, saved questions, or ten quick ones. */
+/** Practice sets gathered from many models: past mistakes, saved questions, the most repeated ones, or ten quick ones. */
 export default function Loose({ kind }: { kind: keyof typeof KINDS }) {
   const k = KINDS[kind];
   const { data, failed, retry } = useLoad(() => settled().then(() => { setLoose(`/${kind}`); return student<{ questions: Question[]; passages: Passage[] }>(k.fn); }));

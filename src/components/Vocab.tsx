@@ -10,6 +10,9 @@ import { Say } from "./Say";
 const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
 
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+/** Fifteen words: first the ones due again (the better known, the longer the wait), then new ones. */
+const WAIT = [0, 1, 3, 7, 14, 30];
+const daily = (all: Word[]) => { const due = all.filter((w) => w.seen && (w.d ?? 0) >= Math.max(1, WAIT[w.lvl] ?? 30)).sort((a, b) => a.lvl - b.lvl || (b.d ?? 0) - (a.d ?? 0)); return [...due, ...all.filter((w) => !w.seen)].slice(0, 15); };
 const hard = (w: Word) => w.x > 0 && w.lvl < 2;
 const name = (n: number) => `Synonyms ${String(n).padStart(2, "0")}`;
 const words = (n: number) => (n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتان" : n <= 10 ? `${n} كلمات` : `${n} كلمة`);
@@ -24,7 +27,8 @@ export function VocabHome() {
       <Top back="/" />
       <div className="head"><h1 dir="ltr">Synonyms</h1><p>{words(data.length)}</p></div>
       <div className="row" style={{ marginBottom: 26 }}>
-        <Link className="btn c-violet" href="/vocab/random?mode=quiz">تدريب عشوائي</Link>
+        <Link className="btn c-violet" href="/vocab/today?mode=cards">كلمات اليوم</Link>
+        <Link className="btn ghost" href="/vocab/random?mode=quiz">تدريب عشوائي</Link>
         {h ? <Link className="btn ghost" href="/vocab/hard?mode=cards">الكلمات الصعبة ({h})</Link> : null}
       </div>
       <div className="models">
@@ -40,13 +44,14 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
   const { data, failed, retry } = useLoad(load, [], knownWords());
   const list = useMemo(() => {
     if (!data) return [];
+    if (id === "today") return daily(data);
     if (id === "random") return shuffle(data).slice(0, 20);
     if (id === "hard") return shuffle(data.filter(hard)).slice(0, 40);
     const n = Number(id); return data.slice((n - 1) * SET, n * SET);
   }, [data, id]);
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
-  if (!list.length) return <div className="empty"><strong>لا توجد كلمات هنا</strong><Link className="btn c-violet" href="/s/vocabulary">رجوع</Link></div>;
+  if (!list.length) return <div className="empty"><strong>{id === "today" ? "راجعت كل كلماتك، ارجع غدًا" : "لا توجد كلمات هنا"}</strong><Link className="btn c-violet" href="/s/vocabulary">رجوع</Link></div>;
   const back = /^\d+$/.test(id) && mode ? `/vocab/${id}` : "/s/vocabulary";
   if (mode === "cards") return <Cards key={id} list={list} back={back} />;
   if (mode === "quiz") return <Quiz key={id} list={list} all={data} back={back} />;

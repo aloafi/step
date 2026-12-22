@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useDashboard } from "@/lib/api";
 import { SECTIONS, SET, type Catalog } from "@/lib/types";
-import { Stairs, Top } from "./bits";
+import { count, Icon, Stairs, Top } from "./bits";
 import Install from "./Install";
 import Progress from "./Progress";
 import Transfer from "./Transfer";
@@ -11,7 +11,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
   const { data: d } = useDashboard();
   return (
     <div className="page">
-      <Top />
+      <Top><Link className="icon-btn" href="/search" aria-label="البحث"><Icon name="find" /></Link></Top>
       <h1 className="sr">STEP MASTER</h1>
       {d?.last ? (
         <div className="resume">
@@ -41,8 +41,9 @@ export default function Home({ catalog }: { catalog: Catalog }) {
       </nav>
       <div className="links">
         {d?.last ? <Link className="linkbar c-green" href="/quick"><span>تدريب سريع</span><span>10 أسئلة قواعد</span></Link> : null}
-        {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{d.mistakes}</span></Link> : null}
-        {d?.saved?.length ? <Link className="linkbar c-violet" href="/saved"><span>الأسئلة المحفوظة</span><span>{d.saved.length}</span></Link> : null}
+        {d ? <Link className="linkbar c-orange" href="/repeated"><span>الأكثر تكرارًا</span><span>بين النماذج</span></Link> : null}
+        {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{count(d.mistakes)}</span></Link> : null}
+        {d?.saved?.length ? <Link className="linkbar c-violet" href="/saved"><span>الأسئلة المحفوظة</span><span>{count(d.saved.length)}</span></Link> : null}
       </div>
       <footer className="foot"><Transfer /><Install /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
     </div>

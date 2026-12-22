@@ -4,7 +4,7 @@ export type ModelCard = { id: string; section: SectionId; n: number; title: stri
 export type Catalog = { models: ModelCard[]; vocab: number };
 export type Figure = { src: string; w: number; h: number; page: number };
 export type Passage = { id: string; n: number; label: string | null; en: string | null; ar: string | null; origin: string; text: string | null; audio: string | null; figs: Figure[] };
-export type Question = { id: string; m: string; p: string | null; type: "mcq" | "open"; text: string; lang: string; ok: boolean; opts: { l: string; t: string }[] };
+export type Question = { id: string; m: string; p: string | null; type: "mcq" | "open"; text: string; lang: string; ok: boolean; n?: number; opts: { l: string; t: string }[] };
 export type Model = { id: string; section: SectionId; n: number; title: string; passages: Passage[]; questions: Question[] };
 export type Reveal = { ok: boolean; a: string | null; at: string | null; tr: string[] | null; src: string | null; ai: string | null; c?: boolean | null };
 export type Saved = { o: string | null; c?: boolean | null };
@@ -14,7 +14,7 @@ export type Dashboard = {
   last: { model: string; title: string; section: SectionId; mode: Mode; passage: string | null; answered: number; total: number } | null;
 };
 export type Result = { mode: Mode; model: string | null; passage: string | null; total: number; correct: number; wrong: number; blank: number; time: number; items: (Question & Reveal & Saved)[] };
-export type Word = { id: string; w: string; s: string; ar: string | null; lvl: number; x: number; seen: boolean };
+export type Word = { id: string; w: string; s: string; ar: string | null; lvl: number; x: number; seen: boolean; d?: number | null };
 
 export const SECTIONS: { id: SectionId; en: string; color: string }[] = [
   { id: "reading", en: "Reading", color: "blue" },
