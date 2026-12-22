@@ -128,7 +128,7 @@ function cloth(text: string) {
   g.textAlign = "center"; g.textBaseline = "middle"; g.direction = /[\u0600-\u06ff]/.test(text) ? "rtl" : "ltr"; g.fillStyle = "#2f7a00"; g.fillText(text, 384, 186); g.fillStyle = "#fff"; g.fillText(text, 384, 178); return c;
 }
 
-export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?: boolean; onStep?: (n: number) => void; /** too weak for the scene even at its smallest */ onSlow?: () => void } = {}): Climb | null {
+export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?: boolean; onStep?: (n: number) => void; /** still pictures only: here the page draws its own fire, at this spot (0..1) and height (pixels) */ onSpot?: (x: number, y: number, tall: number) => void } = {}): Climb | null {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
   const build = (v: string, f: string) => {
     const p = gl.createProgram()!; for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const h = gl.createShader(k)!; gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); }
@@ -155,6 +155,8 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
   const top = (i: number) => i * RISE + Math.sin(T * 0.9 + i * 1.7) * 0.035 + kick[i], risen = (i: number) => { const k = Math.max(0, (T - 0.25 - i * 0.055) / 0.7); return k >= 1 ? 1 : k <= 0 ? 0.0001 : 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2; };
   const land = (i: number) => { warm[i] = 1; kickV[i] -= 2.1; squashV -= 7.5; burst = T; opt.onStep?.(i); };
 
+  // a device that cannot keep up gets one picture for every moment instead of a film
+  let calm = !!opt.still, redraw = 0;
   let scale = Math.min(devicePixelRatio || 1, 1.75), slow = 0, w = 0, h = 0;
   const fit = () => { const W = Math.max(2, Math.round(canvas.clientWidth * scale)), H = Math.max(2, Math.round(canvas.clientHeight * scale)); if (W !== w || H !== h) { w = canvas.width = W; h = canvas.height = H; } };
 
@@ -206,6 +208,10 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
     glow([f.p[0] - fw[0] * 0.2, f.p[1] + 0.55 * big, f.p[2] - fw[2] * 0.2], 3.1 * big * (1 + 0.03 * Math.sin(T * 9)), [1, 0.46, 0.12], 0.62 * (1 - dawn * 0.6));
     const summitA = angle(STEPS - 1); glow([Math.cos(summitA) * R, (STEPS - 1) * RISE + 0.8, Math.sin(summitA) * R], 3.4, [0.35, 0.9, 0.3], 0.5 * (1 - dawn) * ease((T - 1.4) / 1) * (0.85 + 0.15 * Math.sin(T * 1.6)));
     gl!.depthMask(true); gl!.disable(gl!.BLEND);
+    if (calm) {
+      const at = (y: number) => { const p = [f.p[0], y, f.p[2], 1], q = [0, 1, 3].map((r) => vp[r] * p[0] + vp[4 + r] * p[1] + vp[8 + r] * p[2] + vp[12 + r]); return [q[0] / q[2] / 2 + 0.5, 0.5 - q[1] / q[2] / 2]; }, low = at(f.p[1]), high = at(f.p[1] + 1.4 * big);
+      opt.onSpot?.(low[0], low[1], (low[1] - high[1]) * canvas.clientHeight); return;
+    }
     gl!.useProgram(P.fire.p); gl!.bindVertexArray(fire); gl!.uniformMatrix4fv(P.fire.u("vp"), false, vp); gl!.uniform3fv(P.fire.u("eye"), eye);
     // two side tongues behind, the body in front
     for (const [side, k, tallK, back] of [[-1, 0.62, 0.74, 0.16], [1, 0.56, 0.6, 0.2], [0, 1, 1, 0]]) {
@@ -220,31 +226,33 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
   let id = 0, was = 0, off = false, crawl = 0;
   const loop = (now: number) => {
     if (off) return; id = requestAnimationFrame(loop); const gone = was ? Math.max(1, now - was) : 16; was = now;
-    slow = slow * 0.92 + Math.min(gone, 200) * 0.08; if (T > 0.8 && slow > 24 && scale > 0.4) { scale = Math.max(0.4, scale * (slow > 60 ? 0.6 : 0.8)); slow = 16; } else if (slow > 110 && scale <= 0.4 && ++crawl > 14) { off = true; cancelAnimationFrame(id); opt.onSlow?.(); return; }
+    slow = slow * 0.92 + Math.min(gone, 200) * 0.08; if (T > 0.8 && slow > 24 && scale > 0.4) { scale = Math.max(0.4, scale * (slow > 60 ? 0.6 : 0.8)); slow = 16; } else if (slow > 110 && scale <= 0.4 && ++crawl > 8) { calm = true; cancelAnimationFrame(id); scale = Math.min(devicePixelRatio || 1, 1); settle(); if (arrived) { const f = arrived; arrived = null; f(); sx = sxTo; sy = syTo; } still(); return; }
     let left = Math.min(0.1, gone / 1000); while (left > 0) { const s = Math.min(left, 1 / 90); move(s); left -= s; } draw();
   };
-  const still = () => { for (let i = 0; i < 160; i++) move(1 / 40); hop.k = 1; draw(true); };
+  const still = () => { T = Math.max(T, 3); for (let i = 0; i < 160; i++) move(1 / 40); hop.k = 1; draw(true); };
+  const settle = () => { const n = queue.length ? queue[queue.length - 1].to : hop.to; queue.length = 0; hop.from = hop.to = hop.last = n; hop.k = 1; for (let i = 0; i <= n; i++) warm[i] = 1; };
+  const again = () => { clearTimeout(redraw); redraw = window.setTimeout(() => { if (!off) still(); }, 40); };
   warm[0] = 1; fit();
-  if (opt.still) { T = 3; still(); } else if (!opt.manual) id = requestAnimationFrame(loop);
-  const seen = () => { cancelAnimationFrame(id); was = 0; if (!document.hidden && !off && !opt.still && !opt.manual) id = requestAnimationFrame(loop); }; document.addEventListener("visibilitychange", seen);
-  const size1 = () => { if (opt.still) draw(true); }; addEventListener("resize", size1);
+  if (calm) still(); else if (!opt.manual) id = requestAnimationFrame(loop);
+  const seen = () => { cancelAnimationFrame(id); was = 0; if (!document.hidden && !off && !calm && !opt.manual) id = requestAnimationFrame(loop); }; document.addEventListener("visibilitychange", seen);
+  const size1 = () => { if (calm) again(); }; addEventListener("resize", size1);
   const lost = (e: Event) => { e.preventDefault(); off = true; cancelAnimationFrame(id); }; canvas.addEventListener("webglcontextlost", lost);
 
   return {
-    go(n) { n = Math.max(0, Math.min(STEPS - 1, n)); if (opt.still) { hop.from = hop.to = hop.last = n; for (let i = 0; i <= n; i++) warm[i] = 1; dawnTo = n * 0.05; still(); return; } const now = queue.length ? queue[queue.length - 1].to : hop.to; if (n === now) return; const by = n > now ? 1 : -1; for (let i = now + by; by > 0 ? i <= n : i >= n; i += by) queue.push({ to: i, long: Math.abs(n - now) > 1 ? 0.24 : 0.46 }); dawnTo = n * 0.05; for (let i = n + 1; i < STEPS; i++) warm[i] = 0; },
-    fire(s) { sizeTo = mix(0.55, 1.15, Math.max(0, Math.min(1, s))); if (opt.still) still(); },
-    view(name, x, y) { want = { ...VIEWS[name] }; sxTo = x; syTo = y; if (opt.still) { sx = x; sy = y; still(); } },
+    go(n) { n = Math.max(0, Math.min(STEPS - 1, n)); if (calm) { for (let i = n + 1; i < STEPS; i++) warm[i] = 0; queue.length = 0; hop.to = n; settle(); dawnTo = n * 0.05; opt.onStep?.(n); again(); return; } const now = queue.length ? queue[queue.length - 1].to : hop.to; if (n === now) return; const by = n > now ? 1 : -1; for (let i = now + by; by > 0 ? i <= n : i >= n; i += by) queue.push({ to: i, long: Math.abs(n - now) > 1 ? 0.24 : 0.46 }); dawnTo = n * 0.05; for (let i = n + 1; i < STEPS; i++) warm[i] = 0; },
+    fire(s) { sizeTo = mix(0.55, 1.15, Math.max(0, Math.min(1, s))); if (calm) again(); },
+    view(name, x, y) { want = { ...VIEWS[name] }; sxTo = x; syTo = y; if (calm) { sx = x; sy = y; again(); } },
     poke() { squashV += 3.2; burst = T; }, shake() { jolt = 1; sizeTo = Math.max(0.42, sizeTo * 0.8); }, hold(on) { held = on; },
     look(x, y) { lookX = x; lookY = y; },
     summit(text) {
       tex ??= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cloth(text)); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       held = false; dawnTo = 1; sizeTo = 1.05;
-      if (opt.still) { dawn = 1; unfurl = unfurlTo = 1; hop.from = hop.to = hop.last = STEPS - 1; warm.fill(1, 0, STEPS); view = { ...VIEWS.top }; want = { ...VIEWS.top }; sx = sxTo = 0; sy = syTo = 0.13; still(); return Promise.resolve(); }
+      if (calm) { dawn = 1; unfurl = unfurlTo = 1; queue.length = 0; hop.to = STEPS - 1; settle(); want = { ...VIEWS.top }; sx = sxTo = 0; sy = syTo = 0.13; still(); return Promise.resolve(); }
       const start = queue.length ? queue[queue.length - 1].to : hop.to, n = STEPS - 1 - start; for (let i = start + 1; i < STEPS; i++) { const k = (i - start) / n; queue.push({ to: i, long: 0.078 + 0.16 * Math.max(0, 1 - k * 5) + (i === STEPS - 1 ? 0.34 : 0.10 * Math.max(0, k * 5 - 4)) }); }
       want = { ...VIEWS.run }; sxTo = 0; syTo = 0.12;
       return new Promise((ok) => { arrived = () => { want = { ...VIEWS.top }; syTo = 0.13; unfurlTo = 1; ok(); }; if (!n) arrived(); });
     },
     tick(ms) { let left = ms / 1000; while (left > 0) { const s = Math.min(left, 1 / 60); move(s); left -= s; if (left > 0) { const f = fireAt(), a = angle(f.s); orbit = mix(orbit, a + view.a + lx * 0.16, hop.k < 1 || queue.length ? 0.075 : 0.05); height = mix(height, f.p[1], 0.085); } } draw(); },
-    stop() { off = true; cancelAnimationFrame(id); document.removeEventListener("visibilitychange", seen); removeEventListener("resize", size1); canvas.removeEventListener("webglcontextlost", lost); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
+    stop() { off = true; clearTimeout(redraw); cancelAnimationFrame(id); document.removeEventListener("visibilitychange", seen); removeEventListener("resize", size1); canvas.removeEventListener("webglcontextlost", lost); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 }

@@ -16,7 +16,7 @@ const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch {
 export default function Welcome({ onDone }: { onDone: () => void }) {
   const gate = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), scene = useRef<Climb | null>(null);
   const [stage, setStage] = useState<Stage>("home"), [i, setI] = useState(0), [name, setName] = useState(""), [email, setEmail] = useState(""), [pass, setPass] = useState(""), [site, setSite] = useState(""), [show, setShow] = useState(false);
-  const [err, setErr] = useState<Refused["why"] | "">(""), [busy, setBusy] = useState(false), [flat, setFlat] = useState(false), [ready, setReady] = useState(false), [cheer, setCheer] = useState("");
+  const [err, setErr] = useState<Refused["why"] | "">(""), [busy, setBusy] = useState(false), [flat, setFlat] = useState(false), [ready, setReady] = useState(false), [spot, setSpot] = useState<{ x: number; y: number; tall: number } | null>(null), [cheer, setCheer] = useState("");
   const boxes = useRef<(HTMLInputElement | null)[]>([]), at = useRef<Stage>("home"), over = useRef(false), lit = useRef(0); at.current = stage;
   const power = strength(pass), good = [name.trim().length >= 2, goodEmail(email), power >= 0.2];
 
@@ -33,7 +33,7 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
   // ---- the scene
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const s = climb(cv.current!, { still, onSlow: () => { scene.current = null; setFlat(true); if (at.current === "done") close(900); }, onStep: (n) => { if (at.current === "done") { sound.step(Math.floor(lit.current++ / 2) % 11); buzz(5); } else if (n) { sound.step(n * 2); buzz(10); } } });
+    const s = climb(cv.current!, { still, onSpot: (x, y, tall) => setSpot({ x, y, tall }), onStep: (n) => { if (at.current === "done") { sound.step(Math.floor(lit.current++ / 2) % 11); buzz(5); } else if (n) { sound.step(n * 2); buzz(10); } } });
     scene.current = s; if (!s) setFlat(true); else { s.fire(0.42); requestAnimationFrame(() => setReady(true)); }
     delete document.documentElement.dataset.first; const page = document.querySelector<HTMLElement>(".page"); if (page) page.inert = true; const was = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
     return () => { s?.stop(); if (page) page.inert = false; document.documentElement.style.overflow = was; };
@@ -81,6 +81,7 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
       onPointerMove={(e) => { if (e.pointerType === "mouse") scene.current?.look((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); }} onClick={() => { if (stage === "done" && lit.current > 14) close(); }}
       onKeyDown={(e) => { if (e.key === "Escape" && typing) back(); }}>
       <canvas ref={cv} aria-hidden="true" />
+      {spot ? <div className="spot-fire" aria-hidden="true" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, "--w": `${Math.round(spot.tall * 0.86)}px` } as React.CSSProperties}><Flame lit /></div> : null}
       {flat ? <div className="flat-art" aria-hidden="true"><Flame lit /><Stairs value={stage === "home" ? 0.2 : stage === "done" ? 1 : (i + 2) / 5} /></div> : null}
       <div className="gate-ui">
         <header>{typing ? <button type="button" className="round" onClick={back} aria-label="رجوع"><Icon name="back" /></button> : <span className="brand"><Stairs /><span>STEP MASTER</span></span>}</header>

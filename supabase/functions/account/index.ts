@@ -15,7 +15,7 @@ const drop = (id: string) => fetch(`${URL_}/auth/v1/admin/users/${id}`, { method
 async function join(req: Request, b: Record<string, unknown>) {
   const name = String(b.name ?? "").trim(), email = String(b.email ?? "").trim().toLowerCase(), password = String(b.password ?? ""), key = String(b.key ?? "");
   if (b.site) return say(200, { ok: true }); // a hidden box no person sees; whatever fills it is told all went well
-  if (name.length < 2 || name.length > 30 || email.length > 120 || !/^[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/.test(email) || password.length < 8 || new TextEncoder().encode(password).length > 72 || !/^[0-9a-f]{64}$/.test(key)) return say(400, { why: "bad" });
+  if (name.length < 2 || name.length > 30 || email.length > 120 || !/^(?!.*\.\.)[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/.test(email) || password.length < 8 || new TextEncoder().encode(password).length > 72 || !/^[0-9a-f]{64}$/.test(key)) return say(400, { why: "bad" });
   const ip = req.headers.get("cf-connecting-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   const go = await rpc("account_ready", { p_email: email, p_who: (await hex(`${ip}|${KEY}`)).slice(0, 32), p_secret: key });
   if (go !== "ok") return say(go === "slow" ? 429 : 409, { why: go });

@@ -62,7 +62,7 @@ export async function erase(password: string) {
 }
 
 // ---- what is typed
-export const goodEmail = (e: string) => /^[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/i.test(e.trim());
+export const goodEmail = (e: string) => /^(?!.*\.\.)[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/i.test(e.trim());
 const HOMES = ["gmail.com", "hotmail.com", "icloud.com", "outlook.com", "yahoo.com"];
 const near = (a: string, b: string) => { let row = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; };
 /** endings to finish an address with one tap, or the right one for a slip such as gmial.com */
