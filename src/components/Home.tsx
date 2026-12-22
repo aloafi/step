@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useDashboard } from "@/lib/api";
 import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { Stairs, Top } from "./bits";
+import Install from "./Install";
 import Progress from "./Progress";
 
 export default function Home({ catalog }: { catalog: Catalog }) {
@@ -33,7 +34,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
         })}
       </nav>
       {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{d.mistakes}</span></Link> : null}
-      <footer className="foot"><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
+      <footer className="foot"><Install /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
     </div>
   );
 }

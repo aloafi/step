@@ -6,7 +6,7 @@ import "./globals.css";
 const display = Baloo_Bhaijaan_2({ subsets: ["arabic", "latin"], weight: ["700", "800"], variable: "--font-display" });
 const body = Readex_Pro({ subsets: ["arabic", "latin"], variable: "--font-body" });
 
-export const metadata: Metadata = { title: { default: "STEP MASTER", template: "%s | STEP MASTER" }, description: "تدرّب على نماذج اختبار STEP: القراءة والقواعد والاستماع والمرادفات." };
+export const metadata: Metadata = { metadataBase: new URL("https://step-master.vercel.app"), appleWebApp: { capable: true, title: "STEP", statusBarStyle: "default" }, openGraph: { siteName: "STEP MASTER", locale: "ar_SA", type: "website" }, title: { default: "STEP MASTER", template: "%s | STEP MASTER" }, description: "تدرّب على نماذج اختبار STEP: القراءة والقواعد والاستماع والمرادفات." };
 export const viewport: Viewport = { themeColor: "#f7f7f7", width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
