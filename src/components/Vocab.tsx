@@ -109,6 +109,7 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
   return (
     <Frame i={i} n={list.length} back={back} foot={
       <footer className="sheet"><div>{on ? <><button className="btn c-green half" onClick={() => leave(true)}>أعرفها</button><button className="btn ghost half" onClick={() => leave(false)}>صعبة</button></> : <button className="btn" onClick={() => setOn(true)}>اقلب البطاقة</button>}</div></footer>}>
+      <div className={`pack left-${Math.min(2, list.length - i - 1)}`}>
       <div key={w.id} ref={card} className="swipe"
         onPointerDown={(e) => { if (e.button) return; grab.current = { x: e.clientX, id: e.pointerId }; moved.current = false; }}
         onPointerMove={(e) => { const g = grab.current; if (!g || leaving.current) return; const dx = e.clientX - g.x; if (!moved.current && Math.abs(dx) > 8) { moved.current = true; card.current?.setPointerCapture(g.id); } if (moved.current) lean(dx); }}
@@ -117,6 +118,7 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
         <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em>{w.ar}</em> : null}</span></span>
       </button>
       <span className="tag yes" aria-hidden="true">أعرفها</span><span className="tag no" aria-hidden="true">صعبة</span>
+      </div>
       </div>
       <p className="hint">اسحب البطاقة: يمين أعرفها، يسار صعبة</p>
       <div className="say-row mid"><Say id={`c:${w.id}`} pieces={on ? line(w) : line(w).slice(0, 1)} label="استمع" bar /></div>

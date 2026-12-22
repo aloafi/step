@@ -216,7 +216,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
-          {heal ? <span className={`chip heal ${rev?.c ? "ok" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : "cross"} size={16} />{rev?.c ? "تجاوزته" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
+          {heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
           <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words /></h2>
           {q.type === "mcq" ? (
