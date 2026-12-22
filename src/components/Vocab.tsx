@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { bloom } from "@/lib/bloom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { knownWords, loadWords as load, rateWord as rate, useLoad } from "@/lib/api";
 import { SET, type Word } from "@/lib/types";
@@ -31,13 +32,13 @@ export function VocabHome() {
     <div className="page c-violet">
       <Top back="/" />
       <div className="head"><h1 dir="ltr">Synonyms</h1><p>{words(data.length)}</p></div>
-      <div className="row acts">
-        <Link className="btn c-violet" href="/vocab/today?mode=cards">كلمات اليوم</Link>
-        <Link className="btn ghost" href="/vocab/spell">اسمع واكتب</Link>
-        <Link className="btn ghost" href="/vocab/match">لعبة المطابقة</Link>
-        <Link className="btn ghost" href="/vocab/random?mode=quiz">تدريب عشوائي</Link>
-        {h ? <Link className="btn ghost" href="/vocab/hard?mode=cards">الكلمات الصعبة ({h})</Link> : null}
-      </div>
+      <nav className={`drills ${h ? "five" : ""}`} aria-label="التدريب">
+        <Link className="drill main" href="/vocab/today?mode=cards" onClick={bloom}><i className="t-cards" aria-hidden="true"><u /><u /></i><b>كلمات اليوم</b></Link>
+        <Link className="drill" href="/vocab/spell" onClick={bloom}><i className="t-ear" aria-hidden="true"><u /><u /><u /><u /></i><b>اسمع واكتب</b></Link>
+        <Link className="drill" href="/vocab/match" onClick={bloom}><i className="t-pair" aria-hidden="true"><u /><u /><u /><u /></i><b>المطابقة</b></Link>
+        <Link className="drill" href="/vocab/random?mode=quiz" onClick={bloom}><i className="t-die" aria-hidden="true"><u /><u /><u /></i><b>عشوائي</b></Link>
+        {h ? <Link className="drill" href="/vocab/hard?mode=cards" onClick={bloom} aria-label={`الكلمات الصعبة، ${h}`}><i className="t-hard" aria-hidden="true"><Icon name="flame" size={30} /></i><b>الصعبة {h}</b></Link> : null}
+      </nav>
       <div className="models">
         {sets.map((s, i) => { const r = s.filter((w) => w.lvl > 0).length / s.length; return (
           <Link key={i} href={`/vocab/${i + 1}`} aria-label={`${name(i + 1)}، ${words(s.length)}`} className={`model ${r === 1 ? "done" : ""}`}><Wave value={r} /><span className="t"><b>{String(i + 1).padStart(2, "0")}</b><Stairs value={r} /></span><span className="n">{words(s.length)}</span></Link>
