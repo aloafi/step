@@ -1,6 +1,8 @@
 "use client";
 import { useSearchParams } from "next/navigation";
+import { SKILLS } from "@/lib/skills";
 import { SECTIONS, type Model } from "@/lib/types";
+import Loose from "./Loose";
 import Player from "./Player";
 import { VocabSet } from "./Vocab";
 
@@ -12,4 +14,9 @@ export function Play({ model }: { model: Model }) {
 export function Words({ id }: { id: string }) {
   const mode = useSearchParams().get("mode") ?? "";
   return <VocabSet key={`${id}-${mode}`} id={id} mode={mode} />;
+}
+/** ten questions of one skill */
+export function Train() {
+  const s = useSearchParams().get("s") ?? "";
+  return SKILLS[s] ? <Loose key={s} kind="skill" skill={s} /> : <Loose kind="quick" />;
 }

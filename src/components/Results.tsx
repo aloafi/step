@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { lastLoose, results, student, useLoad } from "@/lib/api";
 import { sound } from "@/lib/sound";
+import { SKILLS } from "@/lib/skills";
 import { SECTIONS, type Result } from "@/lib/types";
 import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
 
@@ -25,6 +26,9 @@ export default function Results({ id, order = [] }: { id: string; order?: string
   const pct = goal, blank = r.blank > r.total / 2;
   // after a whole model, the one that follows it in the same section
   const after = r.model && !r.passage ? order.filter((x) => x[0] === r.model![0]).sort() : [], next = r.model ? after[after.indexOf(r.model) + 1] : undefined;
+  // the skill that cost the most points here
+  const lost = new Map<string, number>(); for (const q of r.items) if (q.s && SKILLS[q.s] && q.c === false) lost.set(q.s, (lost.get(q.s) ?? 0) + 1);
+  const focus = [...lost].sort((a, b) => b[1] - a[1])[0];
   const items = only === "all" ? r.items : r.items.filter((x) => x.ok && x.c !== true);
   const again = r.model ? `/m/${r.model}/play?mode=${r.mode}${r.passage ? `&p=${r.passage}` : ""}&fresh=1` : r.day ? "/daily" : r.mock ? "/mock" : lastLoose();
   return (
@@ -37,6 +41,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
       </div>
       {r.mock ? <div className="by">{SECTIONS.map((s, k) => { const own = r.items.filter((q) => q.id[0] === s.id[0]), ok = own.filter((q) => q.c).length; return own.length ? <div key={s.id} className={`c-${s.color}`}><b dir="ltr">{s.en}</b><span className="track"><i style={{ width: `${(ok / own.length) * 100}%`, "--i": k } as React.CSSProperties} /></span><span dir="ltr">{ok} / {own.length}</span></div> : null; })}</div> : null}
       <div className="row" style={{ justifyContent: "center" }}>{next ? <Link className="btn" href={`/m/${next}`}>النموذج التالي ({Number(next.slice(1))})</Link> : <Link className="btn" href={r.model ? `/m/${r.model}` : r.day ? "/daily" : "/"}>تم</Link>}{r.day ? null : <Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : r.mock ? "اختبار جديد" : lastLoose() === "/quick" ? "عشرة أخرى" : lastLoose() === "/repeated" ? "المجموعة التالية" : "أعد المحاولة"}</Link>}{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
+      {focus && focus[1] >= 2 ? <Link className="focus" href={`/train?s=${focus[0]}`}><Icon name="target" size={26} /><span>أكثر أخطائك هنا في<b dir="auto">{SKILLS[focus[0]].name}</b></span><em>تدرّب</em></Link> : null}
       <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>
       {items.map((q) => {
         const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;

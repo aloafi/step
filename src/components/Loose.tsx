@@ -9,14 +9,15 @@ const KINDS = {
   mistakes: { fn: "get_mistakes", none: "لا توجد أخطاء للمراجعة", tone: "red" },
   saved: { fn: "get_saved", none: "لم تحفظ أي سؤال بعد", tone: "violet" },
   repeated: { fn: "get_repeated", none: "لا توجد أسئلة الآن", tone: "orange" },
+  skill: { fn: "get_skill", none: "لا توجد أسئلة لهذه المهارة", tone: "blue" },
   quick: { fn: "get_quick", none: "لا توجد أسئلة الآن", tone: "green" },
 } as const;
 /** Practice sets gathered from many models: past mistakes, saved questions, the most repeated ones, or ten quick ones. */
-export default function Loose({ kind }: { kind: keyof typeof KINDS }) {
+export default function Loose({ kind, skill }: { kind: keyof typeof KINDS; skill?: string }) {
   const k = KINDS[kind];
-  const { data, failed, retry } = useLoad(() => settled().then(() => { setLoose(`/${kind}`); return student<{ questions: Question[]; passages: Passage[] }>(k.fn); }));
+  const { data, failed, retry } = useLoad(() => settled().then(() => { setLoose(skill ? `/train?s=${skill}` : `/${kind}`); return student<{ questions: Question[]; passages: Passage[] }>(k.fn, skill ? { p_skill: skill } : {}); }));
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
   if (!data.questions.length) return <div className="empty"><strong>{k.none}</strong>{kind === "saved" ? <p>اضغط علامة الحفظ بجانب أي سؤال ليظهر هنا</p> : null}<Link className="btn" href="/">الرئيسية</Link></div>;
-  return <Player modelId={null} mode="learning" passages={data.passages} questions={data.questions} exit="/" tone={k.tone} heal={kind === "mistakes"} />;
+  return <Player modelId={null} mode="learning" passages={data.passages} questions={data.questions} exit={skill ? "/skills" : "/"} tone={k.tone} heal={kind === "mistakes"} />;
 }

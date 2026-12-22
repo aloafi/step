@@ -62,6 +62,8 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/daily`: ten grammar questions, the same for everybody that day (Riyadh), one attempt each. The first visitor fixes the set (`private.daily_sets`); the ranking appears once five others have finished.
 - An option can be ruled out by dragging it sideways (`Choice`), and an exam question can be flagged for later.
 
+- `/skills`: a honeycomb of 21 grammar topics and 5 kinds of reading questions. `private.q_skills` says what each question practises (by content fingerprint); the level of a skill is the last ten answers in it. `/train?s=<skill>` gives ten questions of one skill, past mistakes first; quick practice leans towards weak skills. The rule cards (`src/lib/skills.ts`) are written with AI and labelled so.
+
 ## Recordings are paid for once
 `/api/say/<clip>` first looks in the permanent store: the file `voice/<fingerprint>.mp3` in Supabase Storage and its row in `private.voice_clips`. The fingerprint comes from the text and its mood, so a sentence repeated across models is one recording, and an edited sentence gets a new one. Only a sentence never recorded before goes to ElevenLabs; `voice_claim` lets one request record it while the others wait for that recording.
 Writing goes through the `voice` edge function (`supabase/functions/voice`), which accepts only the production deployment, proven by the identity Vercel signs for it (OIDC); there is no shared secret. If the store cannot be asked, the page uses the device voice and nothing is paid. To record everything again on purpose, raise `TAKE` in `src/lib/store.ts`.
