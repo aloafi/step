@@ -64,6 +64,8 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 
 - `/skills`: a honeycomb of 21 grammar topics and 5 kinds of reading questions. `private.q_skills` says what each question practises (by content fingerprint); the level of a skill is the last ten answers in it. `/train?s=<skill>` gives ten questions of one skill, past mistakes first; quick practice leans towards weak skills. The rule cards (`src/lib/skills.ts`) are written with AI and labelled so.
 
+- `public/sw.js` keeps code, pictures, recordings and the last copy of visited pages on the device. Raise `V` in it to drop everything kept. Endless animations use only `transform` and `opacity`, and the head script leaves out React's `animationiteration` listener, so they never wake the processor.
+
 ## Recordings are paid for once
 `/api/say/<clip>` first looks in the permanent store: the file `voice/<fingerprint>.mp3` in Supabase Storage and its row in `private.voice_clips`. The fingerprint comes from the text and its mood, so a sentence repeated across models is one recording, and an edited sentence gets a new one. Only a sentence never recorded before goes to ElevenLabs; `voice_claim` lets one request record it while the others wait for that recording.
 Writing goes through the `voice` edge function (`supabase/functions/voice`), which accepts only the production deployment, proven by the identity Vercel signs for it (OIDC); there is no shared secret. If the store cannot be asked, the page uses the device voice and nothing is paid. To record everything again on purpose, raise `TAKE` in `src/lib/store.ts`.

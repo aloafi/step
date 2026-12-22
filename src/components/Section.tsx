@@ -13,7 +13,7 @@ export default function Section({ id, models }: { id: SectionId; models: ModelCa
     <div className={`page c-${s.color}`}>
       <Top back="/" />
       <div className="head"><h1 dir="ltr">{s.en}</h1><p>{models.length} نموذج</p><Link className="icon-btn end" href="/search" aria-label="البحث"><Icon name="find" /></Link></div>
-      {id === "grammar" ? <Link className="comb-card" href="/skills" onClick={bloom}><b>خريطة مهاراتك</b><svg viewBox="0 0 118 62" aria-hidden="true">{[[18, 18], [50, 18], [82, 18], [34, 45], [66, 45], [98, 45]].map(([x, y], i) => <path key={i} style={{ "--k": i } as React.CSSProperties} d={`M${x} ${y - 16}l14 8v16l-14 8-14-8v-16z`} />)}</svg></Link> : null}
+      {id === "grammar" ? <Link className="comb-card" href="/skills" onClick={bloom}><b>خريطة مهاراتك</b><span aria-hidden="true">{[[0, 0], [32, 0], [64, 0], [16, 26], [48, 26], [80, 26]].map(([x, y], i) => <i key={i} style={{ "--k": i, "--x": x, "--y": y } as React.CSSProperties} />)}</span></Link> : null}
       <div className="models">
         {models.map((m) => {
           const p = d?.models[m.id], r = p ? Math.min(1, p.done / m.q) : 0;

@@ -4,7 +4,7 @@ export default function Track({ done, of, run = 0, out = 0 }: { done: number; of
   const hot = run >= 3;
   return (
     <div className={`track ${hot ? "hot" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={of} aria-valuenow={done} aria-label="التقدم">
-      <i style={{ width: `${(done / of) * 100}%` }}>{hot ? <span key={run} className="tip" style={{ "--f": Math.min(1.5, 0.82 + run * 0.06) } as React.CSSProperties}><Flame lit /></span> : out ? <span key={`o${out}`} className="tip puff"><Flame lit={false} /></span> : null}</i>
+      <i style={{ width: `${(done / of) * 100}%` }}>{hot ? <u /> : null}{hot ? <span key={run} className="tip" style={{ "--f": Math.min(1.5, 0.82 + run * 0.06) } as React.CSSProperties}><Flame lit /></span> : out ? <span key={`o${out}`} className="tip puff"><Flame lit={false} /></span> : null}</i>
     </div>
   );
 }
