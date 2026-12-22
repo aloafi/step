@@ -69,6 +69,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/vocab/spell`: hear a word and build it from its letters. `/medals`: nine medals with three metals each, counted by `get_medals`; what was already seen is remembered on the device.
 
 - A mistake answered right once leaves the list, comes back once after three days (`again`), and closes with a second right answer (`private.open_mistakes`).
+- Silent paced reading (`lead` in `voice.ts`, the arrow button above a passage): a light walks over the words at 100 to 240 words a minute. It plays nothing and costs nothing.
 - Today's road on the home page (`Road`): the daily challenge, ten practice answers, ten words, three old mistakes put right, then the flag of the exam day. Its numbers are `path` in `get_dashboard`.
 
 ## Recordings are paid for once

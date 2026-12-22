@@ -5,11 +5,11 @@ import { sayWords, spoken, stamp } from "./spoken";
 /** One voice for the whole site. A piece with a clip uses the recorded voice; everything else, and any clip that fails, uses the voice built into the device. */
 export type Piece = { key: string; text: string; clip?: string };
 type Clip = { src: string; at: number[] };
-type State = { group: string | null; key: string | null; waiting: boolean; rate: number; auto: string | null };
+type State = { group: string | null; key: string | null; waiting: boolean; rate: number; auto: string | null; wpm: number; silent: boolean };
 
 const SILENCE = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA";
-const RATES = [1, 0.75, 1.25];
-const idle: State = { group: null, key: null, waiting: false, rate: 1, auto: null };
+const RATES = [1, 0.75, 1.25], PACES = [100, 130, 160, 200, 240];
+const idle: State = { group: null, key: null, waiting: false, rate: 1, auto: null, wpm: 130, silent: false };
 let state = idle, ready = false, turn = 0, cloud = true, misses = 0, again = 0, player: HTMLAudioElement | null = null, release: (() => void) | null = null;
 const heard = new Set<() => void>(), clips = new Map<string, Promise<Clip>>();
 let speaking: SpeechSynthesisUtterance | null = null; // Chrome forgets an utterance nobody holds
@@ -31,7 +31,7 @@ const starts = (words: string[]) => { let t = 0; return words.map((w) => { const
 const set = (s: Partial<State>) => { state = { ...state, ...s }; heard.forEach((f) => f()); };
 const keep = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
 const subscribe = (f: () => void) => {
-  if (!ready) { ready = true; try { const r = Number(localStorage.getItem("step-rate")); state = { ...state, rate: RATES.includes(r) ? r : 1, auto: localStorage.getItem("step-auto") }; } catch {} cloud = document.documentElement.dataset.voice === "1"; queueMicrotask(() => heard.forEach((x) => x())); }
+  if (!ready) { ready = true; try { const r = Number(localStorage.getItem("step-rate")), w = Number(localStorage.getItem("step-wpm")); state = { ...state, wpm: PACES.includes(w) ? w : 130, rate: RATES.includes(r) ? r : 1, auto: localStorage.getItem("step-auto") }; } catch {} cloud = document.documentElement.dataset.voice === "1"; queueMicrotask(() => heard.forEach((x) => x())); }
   heard.add(f); return () => { heard.delete(f); };
 };
 export const useVoice = () => useSyncExternalStore(subscribe, () => state, () => idle);
@@ -43,13 +43,16 @@ const spots = new Map<string, string>();
 export const spot = (group: string) => spots.get(group);
 
 export function stop() {
-  if (state.group && state.key) spots.set(state.group, state.key);
+  if (state.group && state.key && !state.silent) spots.set(state.group, state.key);
   turn++; release?.(); release = null; player?.pause(); synth()?.cancel(); speaking = null; tell("", 0);
-  if (state.group) set({ group: null, key: null, waiting: false });
+  if (state.group) set({ group: null, key: null, waiting: false, silent: false });
 }
 export function setRate() {
   const rate = RATES[(RATES.indexOf(state.rate) + 1) % RATES.length]; keep("step-rate", String(rate)); if (player) player.playbackRate = rate; set({ rate });
 }
+/** one step faster or slower; the light goes on from the word it is at */
+export function setPace(by: 1 | -1) { const wpm = PACES[Math.max(0, Math.min(PACES.length - 1, PACES.indexOf(state.wpm) + by))]; keep("step-wpm", String(wpm)); set({ wpm }); }
+export const paceEnds = (wpm: number) => [wpm === PACES[0], wpm === PACES[PACES.length - 1]];
 export function setAuto(on: boolean) { keep("step-auto", on ? "1" : "0"); set({ auto: on ? "1" : "0" }); }
 
 function clip(p: Piece): Promise<Clip> {
@@ -135,5 +138,24 @@ export async function play(group: string, pieces: Piece[], from = 0) {
   } catch {}
   if (me === turn) { tell("", 0); if (state.key === list[list.length - 1].key) spots.delete(group); }
   if (me === turn) set({ group: null, key: null, waiting: false });
+}
+/** Silent reading at a chosen speed: the light walks over the words, nothing is played. Resolves to true if it reached the end. */
+export async function lead(group: string, pieces: Piece[], from = 0): Promise<boolean> {
+  stop(); const me = ++turn, list = pieces.slice(from).map((p) => ({ key: p.key, words: sayWords(spoken(p.text)) })).filter((p) => p.words.length); if (!list.length) return false;
+  const all = list.flatMap((p) => p.words), even = all.reduce((n, w) => n + cost(w), 0) / all.length; // seconds an average word takes in `cost`
+  set({ group, key: list[0].key, waiting: false, silent: true });
+  for (const p of list) {
+    if (me !== turn) return false; set({ key: p.key });
+    const at = starts(p.words), end = at[at.length - 1] + cost(p.words[p.words.length - 1]);
+    await new Promise<void>((ok) => {
+      release = ok; let t = 0, was = performance.now(), id = 0;
+      const step = (now: number) => {
+        t += (Math.min(250, Math.max(0, now - was)) / 1000) * (state.wpm / 60) * even; was = now; if (me !== turn) return ok(); if (t >= end) return ok();
+        let i = 0; while (i + 1 < at.length && at[i + 1] <= t) i++; tell(p.key, i); id = requestAnimationFrame(step);
+      };
+      id = requestAnimationFrame(step); void id;
+    });
+  }
+  if (me !== turn) return false; tell("", 0); set({ group: null, key: null, silent: false }); return true;
 }
 export const toggle = (group: string, pieces: Piece[]) => (state.group === group ? stop() : void play(group, pieces));
