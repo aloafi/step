@@ -2,9 +2,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { adopt, secret } from "@/lib/api";
+import { useMe } from "@/lib/me";
 
 /** Progress belongs to the browser. A private link carries it to another one; the key stays after the #, which browsers never send to a server. */
 export default function Transfer() {
+  const me = useMe(); // an account already follows its owner to every device
   const [open, setOpen] = useState<"" | "give" | "take">(""), [key, setKey] = useState(""), [done, setDone] = useState(false);
   useEffect(() => {
     const m = /^#k=([0-9a-f]{64})$/.exec(location.hash); if (!m) return;
@@ -16,7 +18,7 @@ export default function Transfer() {
   };
   return (
     <>
-      <button type="button" className="textlink" onClick={() => { setDone(false); setOpen("give"); }}>انقل تقدمك إلى جهاز آخر</button>
+      {me ? null : <button type="button" className="textlink" onClick={() => { setDone(false); setOpen("give"); }}>انقل تقدمك إلى جهاز آخر</button>}
       {open ? createPortal(
         <div className="modal" onClick={(e) => { if (e.target === e.currentTarget) setOpen(""); }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(""); }}>
           {open === "give" ? (

@@ -4,6 +4,7 @@ import { useDashboard } from "@/lib/api";
 import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { bloom } from "@/lib/bloom";
 import { count, Icon, Stairs, Top } from "./bits";
+import Account from "./Account";
 import Install from "./Install";
 import Progress from "./Progress";
 import Road from "./Road";
@@ -15,7 +16,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
   const { data: d } = useDashboard();
   return (
     <div className="page">
-      <Top><Link className="icon-btn" href="/search" aria-label="البحث"><Icon name="find" /></Link></Top>
+      <Top end={<Account />}><Link className="icon-btn" href="/search" aria-label="البحث"><Icon name="find" /></Link></Top>
       <h1 className="sr">STEP MASTER</h1>
       <Road d={d} />
       {d?.last ? (

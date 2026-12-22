@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SUPABASE_KEY, SUPABASE_URL } from "./config";
+import { getMe, setMe } from "./me";
 import type { Dashboard, Result, Saved, Word } from "./types";
 
 /** A plain form post with the public key in the address: the browser sends it without asking the server for permission first, one trip instead of two. */
@@ -28,13 +29,14 @@ export async function rpc<T>(fn: string, body: object = {}, token?: string): Pro
   throw last;
 }
 
+const random = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
 let memory = "";
 /** anonymous student key: created once per browser, never shown, stored hashed on the server */
 export function secret(): string {
   if (memory) return memory;
   try { memory = localStorage.getItem("step-key") ?? ""; } catch {}
   if (memory.length < 32) {
-    memory = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+    memory = random();
     try { localStorage.setItem("step-key", memory); } catch {}
   }
   return memory;
@@ -43,7 +45,20 @@ export function secret(): string {
 export const student = <T,>(fn: string, body: object = {}) => rpc<T>(fn, { p_secret: secret(), ...body });
 
 /** takes over the progress of another browser */
-export function adopt(key: string) { memory = key; try { localStorage.setItem("step-key", key); localStorage.removeItem("step-dash"); } catch {} }
+export function adopt(key: string = random()) { memory = key; try { localStorage.setItem("step-key", key); } catch {} forget(); }
+/** Another student, or the same one with more behind them: everything this tab knew is asked for again. */
+let age = 0; const agers = new Set<() => void>();
+export function forget() { board = null; words = null; kept = null; attempts.clear(); results.clear(); try { localStorage.removeItem("step-dash"); } catch {} age++; agers.forEach((f) => f()); }
+const useAge = () => useSyncExternalStore((f) => { agers.add(f); return () => void agers.delete(f); }, () => age, () => 0);
+
+/** The goal and the exam day: kept on the device, and with the account when there is one. */
+export type Pref = "goal" | "exam";
+export const getPref = (k: Pref) => { try { return localStorage.getItem(`step-${k}`) ?? ""; } catch { return ""; } };
+const local = (k: Pref, v: string) => { try { if (v) localStorage.setItem(`step-${k}`, v); else localStorage.removeItem(`step-${k}`); } catch {} };
+export function setPref(k: Pref, v: string) { local(k, v); if (getMe()) void save(student("set_pref", { p_key: k, p_value: v || null })).catch(() => {}); }
+const prefEars = new Set<() => void>();
+export function takePrefs(p: Partial<Record<Pref, string>>) { let moved = false; for (const k of ["goal", "exam"] as const) if ((p[k] ?? "") !== getPref(k)) { local(k, p[k] ?? ""); moved = true; } if (moved) prefEars.forEach((f) => f()); }
+export const usePref = (k: Pref) => useSyncExternalStore((f) => { prefEars.add(f); return () => void prefEars.delete(f); }, () => getPref(k), () => "");
 
 /** Writes that are still on their way. Anything that reads progress waits for them first. */
 const pending = new Set<Promise<unknown>>();
@@ -65,27 +80,32 @@ let board: Dashboard | null = null;
 export const known = () => board;
 /** The last known progress at once, then the fresh one. */
 export function useDashboard() {
-  const [data, set] = useState<Dashboard | null>(board);
+  const [data, set] = useState<Dashboard | null>(board), turn = useAge();
   useEffect(() => {
+    if (turn) set(board);
     let on = true, again: ReturnType<typeof setTimeout> | undefined;
     if (!board) try { const old = JSON.parse(localStorage.getItem("step-dash") ?? "null"); if (old?.day === day()) set(old.d); } catch {}
     const run = () => void settled().then(() => student<Dashboard>("get_dashboard")).then((d) => {
+      if (age !== turn) return; // asked for before the student changed
       learn(d); try { localStorage.setItem("step-dash", JSON.stringify({ day: day(), d })); } catch {}
       if (on) set(d);
     }).catch(() => { if (on) again = setTimeout(run, 5000); });
     run(); return () => { on = false; clearTimeout(again); };
-  }, []);
+  }, [turn]);
   return { data };
 }
 
-function learn(d: Dashboard) { board = d; kept = new Set(d.saved ?? []); tell(); }
+function learn(d: Dashboard) {
+  // the account may have been renamed, closed or signed out from another device
+  if (d.me) { setMe({ name: d.me.name, email: getMe()?.email ?? "" }); takePrefs(d.me.prefs); } else if (d.me === null && getMe()) setMe(null);
+  board = d; kept = new Set(d.saved ?? []); tell(); }
 
 // ---- saved questions: shown at once, stored behind
 let kept: Set<string> | null = null, asking = false;
 const ears = new Set<() => void>(), tell = () => ears.forEach((f) => f());
 const listen = (f: () => void) => {
   ears.add(f);
-  if (!kept && !asking) { asking = true; void student<Dashboard>("get_dashboard").then(learn).catch(() => {}).finally(() => { asking = false; }); }
+  if (!kept && !asking) { asking = true; const mine = age; void student<Dashboard>("get_dashboard").then((d) => { if (mine === age) learn(d); }).catch(() => {}).finally(() => { asking = false; }); }
   return () => { ears.delete(f); };
 };
 export const useKept = (id: string) => useSyncExternalStore(listen, () => !!kept?.has(id), () => false);

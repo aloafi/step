@@ -69,8 +69,26 @@ function Login({ done }: { done: () => void }) {
   );
 }
 
+type Person = { name: string; email: string; created_at: string; last_seen: string; answers: number };
+const when = (s: string) => new Date(s).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "short", year: "numeric" });
+function Users() {
+  const [q, setQ] = useState(""), [from, setFrom] = useState(0), [d, setD] = useState<{ total: number; today: number; found: number; rows: Person[] } | null>(null), [bad, setBad] = useState(false);
+  const load = useCallback(() => { setBad(false); call<NonNullable<typeof d>>("admin_users", { p_search: q || null, p_offset: from }).then(setD).catch(() => setBad(true)); }, [q, from]);
+  useEffect(() => { const t = setTimeout(load, q ? 300 : 0); return () => clearTimeout(t); }, [load, q]);
+  if (bad) return <Failed retry={load} />; if (!d) return <Loading />;
+  return (
+    <div className="people">
+      <div className="stats wrap"><div className="stat"><div><b>{d.total}</b><span>حساب</span></div></div><div className="stat"><div><b>{d.today}</b><span>اليوم</span></div></div></div>
+      <input className="field" type="search" aria-label="ابحث عن مستخدم" placeholder="ابحث بالاسم أو البريد" value={q} onChange={(e) => { setQ(e.target.value); setFrom(0); }} />
+      <div className="scroll"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الإجابات</th><th>انضم</th><th>آخر دخول</th></tr></thead>
+        <tbody>{d.rows.map((p) => <tr key={p.email}><td dir="auto">{p.name}</td><td dir="ltr">{p.email}</td><td>{p.answers}</td><td>{when(p.created_at)}</td><td>{when(p.last_seen)}</td></tr>)}</tbody></table></div>
+      {d.found > 30 ? <div className="row"><button className="btn ghost" disabled={!from} onClick={() => setFrom(from - 30)}>السابق</button><button className="btn ghost" disabled={from + 30 >= d.found} onClick={() => setFrom(from + 30)}>التالي</button></div> : null}
+    </div>
+  );
+}
+
 function Console({ leave }: { leave: () => void }) {
-  const [tab, setTab] = useState<"review" | "reports" | "files" | "audio">("review"), [stats, setStats] = useState<Stats | null>(null), [bad, setBad] = useState(false);
+  const [tab, setTab] = useState<"review" | "users" | "reports" | "files" | "audio">("review"), [stats, setStats] = useState<Stats | null>(null), [bad, setBad] = useState(false);
   const load = useCallback(() => { setBad(false); call<Stats>("admin_stats").then(setStats).catch(() => setBad(true)); }, []);
   useEffect(load, [load]);
   if (bad) return <Failed retry={load} />;
@@ -82,8 +100,8 @@ function Console({ leave }: { leave: () => void }) {
         {Object.entries(STATUS).map(([k, t]) => <div className="stat" key={k}><div><b>{stats.status[k] ?? 0}</b><span>{t}</span></div></div>)}
         <div className="stat"><div><b>{stats.duplicates}</b><span>مكررة</span></div></div><div className="stat"><div><b>{stats.students}</b><span>طلاب</span></div></div>
       </div>
-      <div className="seg">{([["review", "الأسئلة"], ["reports", "البلاغات"], ["files", "الملفات"], ["audio", "الصوتيات"]] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
-      {tab === "review" ? <Review pageKey={stats.page_key} changed={load} /> : tab === "reports" ? <Reports /> : tab === "files" ? <Files jobs={stats.jobs ?? []} changed={load} /> : <Audio />}
+      <div className="seg">{([["review", "الأسئلة"], ["users", "المستخدمون"], ["reports", "البلاغات"], ["files", "الملفات"], ["audio", "الصوتيات"]] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
+      {tab === "review" ? <Review pageKey={stats.page_key} changed={load} /> : tab === "users" ? <Users /> : tab === "reports" ? <Reports /> : tab === "files" ? <Files jobs={stats.jobs ?? []} changed={load} /> : <Audio />}
     </div>
   );
 }

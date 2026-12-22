@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SECTIONS, type Catalog, type Dashboard } from "@/lib/types";
+import { getPref, setPref, usePref } from "@/lib/api";
 import { count } from "./bits";
 import Flame from "./Flame";
 import Goal from "./Goal";
@@ -43,9 +44,10 @@ export default function Progress({ d, catalog }: { d: Dashboard | null | undefin
   const shownPercent = useRun(solved ? percent : 0), shownDone = useRun(done);
   // the student's own goal until it is reached, then a near step again
   const [own, setOwn] = useState(0);
-  useEffect(() => { try { setOwn(Number(localStorage.getItem("step-goal")) || 0); } catch {} }, []);
+  const kept = usePref("goal");
+  useEffect(() => setOwn(Number(getPref("goal")) || 0), [kept]);
   const goal = own > done && own <= total ? own : GOALS.find((g) => g > done && g < total) ?? total;
-  const aim = (n: number) => { setOwn(n); try { localStorage.setItem("step-goal", String(n)); } catch {} };
+  const aim = (n: number) => { setOwn(n); setPref("goal", String(n)); };
   return (
     <section className={`me ${d ? "" : "wait"}`} aria-label="تقدمك" aria-busy={!d}>
       <div>
