@@ -3,11 +3,11 @@ import Link from "next/link";
 import { useDashboard } from "@/lib/api";
 import { bloom } from "@/lib/bloom";
 import { SECTIONS, type ModelCard, type SectionId } from "@/lib/types";
-import { count, Icon, Stairs, Top } from "./bits";
+import { came, count, Icon, Stairs, Top } from "./bits";
 import Flame from "./Flame";
 import Wave from "./Wave";
 
-export default function Section({ id, models }: { id: SectionId; models: ModelCard[] }) {
+export default function Section({ id, models, top }: { id: SectionId; models: ModelCard[]; /** the passages that came back in the most models */ top?: { t: string; n: number }[] }) {
   const s = SECTIONS.find((x) => x.id === id)!;
   const { data: d } = useDashboard();
   // where the student stands in this list: the model left open, or the first unfinished one after the last that was touched
@@ -20,6 +20,7 @@ export default function Section({ id, models }: { id: SectionId; models: ModelCa
       {id === "reading" ? <Link className="comb-card" href="/find" onClick={bloom}><b>أين الجواب؟</b><span className="lens" aria-hidden="true"><i /><i /><i /><u /></span></Link> : null}
       {id === "grammar" ? <Link className="comb-card" href="/skills" onClick={bloom}><b>خريطة مهاراتك</b><span aria-hidden="true">{[[0, 0], [32, 0], [64, 0], [16, 26], [48, 26], [80, 26]].map(([x, y], i) => <i key={i} style={{ "--k": i, "--x": x, "--y": y } as React.CSSProperties} />)}</span></Link> : null}
       {id === "listening" ? <Link className="comb-card" href="/vocab/spell" onClick={bloom}><b>اسمع واكتب</b><span className="waves" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--k": i } as React.CSSProperties} />)}</span></Link> : null}
+      {top?.length ? <nav className="hot" aria-label="القطع الأكثر تكرارًا">{top.map((x) => <Link key={x.t} href={`/search?q=${encodeURIComponent(x.t)}`} aria-label={`${x.t}، ${came(x.n)}`}><b>{x.t}</b><i>{x.n}×</i></Link>)}</nav> : null}
       <div className="models">
         {models.map((m) => {
           const p = d?.models[m.id], r = part(m);
