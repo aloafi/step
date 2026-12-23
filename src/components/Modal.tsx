@@ -12,17 +12,17 @@ type Props = {
 };
 /** Every dialog of the site. Escape, a tap outside or a pull on the grip closes it; the keyboard stays inside, the page behind stands still, and the focus goes back to where it was. */
 export default function Modal({ label, close, children, className = "", tone, onSubmit, back, locked = false }: Props) {
-  const box = useRef<HTMLElement | null>(null), leaving = useRef(false), pull = useRef<{ y: number; id: number } | null>(null), now = useRef({ close, locked }); now.current = { close, locked };
+  const box = useRef<HTMLElement | null>(null), leaving = useRef(0), pull = useRef<{ y: number; id: number } | null>(null), now = useRef({ close, locked }); now.current = { close, locked };
   const leave = useCallback(() => {
     if (now.current.locked || leaving.current) return;
     if (!box.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return now.current.close();
-    leaving.current = true; box.current.parentElement!.classList.add("off"); setTimeout(() => { leaving.current = false; now.current.close(); }, 160);
+    box.current.parentElement!.classList.add("off"); leaving.current = window.setTimeout(() => { leaving.current = 0; now.current.close(); }, 160);
   }, []);
   useEffect(() => {
     const el = box.current!, was = document.activeElement as HTMLElement | null, root = document.documentElement, still = matchMedia("(pointer: coarse)").matches;
     if (!el.contains(was)) el.focus({ preventScroll: true });
     if (still) root.style.overflow = "hidden";
-    return () => { if (still) root.style.overflow = ""; if (was?.isConnected && was !== document.body) was.focus({ preventScroll: true }); };
+    return () => { clearTimeout(leaving.current); if (still) root.style.overflow = ""; if (was?.isConnected && was !== document.body) was.focus({ preventScroll: true }); };
   }, []);
   const keys = (e: React.KeyboardEvent) => {
     e.stopPropagation();
