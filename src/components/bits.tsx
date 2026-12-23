@@ -76,7 +76,7 @@ export function Gist({ text }: { text?: string }) {
   return <span className="gist" dir="rtl"><button type="button" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>ترجمة</button>{open ? <span className="fold"><span><span className="ar">{text}{"\u00a0"}<Ai /></span></span></span> : null}</span>;
 }
 /** The one line that says why an answer is right. English words and patterns inside it keep their own direction. */
-export const Why = ({ text }: { text?: string | null }) => text ? <p className="why" dir="rtl">{text.split(/((?:'s )?[A-Za-z][A-Za-z0-9' +\/,.()-]*[A-Za-z0-9)]|[A-Za-z])/).map((x, k) => (k % 2 ? <b key={k} dir="ltr" lang="en" className={x.length < 25 ? "keep" : undefined}>{x}</b> : x))}{"\u00a0"}<Ai what="شرح" /></p> : null;
+export const Why = ({ text }: { text?: string | null }) => text ? <p className="why" dir="rtl">{text.split(/((?:'s )?[A-Za-z][A-Za-z0-9' +\/,.()-]*[A-Za-z0-9)]|[A-Za-z])/).map((x, k) => (k % 2 ? <b key={k} dir="ltr" lang="en" className={x.length < 25 ? "unbroken" : undefined}>{x}</b> : x))}{"\u00a0"}<Ai what="شرح" /></p> : null;
 /** the wrong word of a question struck out, and what belongs there */
 export const Fixed = ({ was, now, quiet }: { was?: string | null; now?: string; /** the line under it carries the mark for both */ quiet?: boolean }) => was && now ? <p className="fixed" dir="ltr"><span className="sr">التصحيح: </span><s>{was.replace(/[.,]$/, "").trim()}</s>{now === "-" ? <em dir="rtl">تُحذف</em> : <><i aria-hidden="true" /><b>{now}</b></>}{quiet ? null : <Ai what="تصحيح" />}</p> : null;
 /** the Arabic meaning of a word, marked when the source has none and it was written by AI */
