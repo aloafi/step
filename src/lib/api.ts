@@ -48,7 +48,7 @@ export const student = <T,>(fn: string, body: object = {}) => rpc<T>(fn, { p_sec
 export function adopt(key: string = random()) { memory = key; try { localStorage.setItem("step-key", key); } catch {} forget(); }
 /** Another student, or the same one with more behind them: everything this tab knew is asked for again. */
 let age = 0; const agers = new Set<() => void>();
-export function forget() { board = null; words = null; mine = null; kept = null; attempts.clear(); results.clear(); try { localStorage.removeItem("step-dash"); localStorage.removeItem("step-words"); } catch {} age++; agers.forEach((f) => f()); }
+export function forget() { board = null; words = null; mine = null; kept = null; attempts.clear(); results.clear(); try { localStorage.removeItem("step-dash"); localStorage.removeItem("step-words"); localStorage.removeItem("step-own"); } catch {} age++; agers.forEach((f) => f()); }
 const useAge = () => useSyncExternalStore((f) => { agers.add(f); return () => void agers.delete(f); }, () => age, () => 0);
 
 /** The goal and the exam day: kept on the device, and with the account when there is one. */
@@ -144,10 +144,16 @@ type Mine = { w: string; ex: string | null; lvl: number; x: number; d: number | 
 const OWN = "my:";
 let mine: Mine[] | null = null;
 export async function loadMine(): Promise<Word[]> {
-  const [list, { look }] = await Promise.all([mine ?? settled().then(() => student<Mine[]>("get_my_words")), import("./gloss")]); mine = list;
+  const [list, { look }] = await Promise.all([mine ?? settled().then(() => student<Mine[]>("get_my_words")), import("./gloss")]); mine = list; owns(list.length > 0);
   return list.flatMap((m) => { const ar = look(m.w)?.ar; return ar ? [{ id: OWN + m.w, w: m.w, s: ar, ar: null, ai: true, ex: m.ex, lvl: m.lvl, x: m.x, seen: m.d !== null, d: m.d }] : []; });
 }
+// whether this device knows of any, so that the words of the day ask for them only when there are some
+const owns = (yes: boolean) => { try { if (yes) localStorage.setItem("step-own", "1"); else localStorage.removeItem("step-own"); } catch {} };
+export const hasOwn = () => { try { return !!localStorage.getItem("step-own"); } catch { return false; } };
+/** the synonyms, and with them the words the student kept */
+export const loadDaily = async (): Promise<Word[]> => (await Promise.all([hasOwn() ? loadMine().catch(() => []) : [], loadWords()])).flat();
 export function keepWord(word: string, on: boolean, example = "") {
+  if (on) owns(true);
   if (mine) mine = on ? [{ w: word, ex: example || null, lvl: 0, x: 0, d: null }, ...mine.filter((m) => m.w !== word)] : mine.filter((m) => m.w !== word);
   return save(student("keep_word", { p_word: word, p_on: on, p_example: example.slice(0, 320) }));
 }
