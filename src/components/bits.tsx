@@ -71,9 +71,9 @@ export const times = (n: number) => `تكرر في ${n === 2 ? "نموذجين" 
 export const came = (n: number) => times(n).replace("تكرر", "تكررت");
 export const Ai = ({ what = "ترجمة" }: { what?: string }) => <abbr className="ai" title={`${what} بالذكاء الاصطناعي`} aria-label={`${what} بالذكاء الاصطناعي`}>AI</abbr>;
 /** The proof sentence in Arabic, under the sentence itself, for whoever asks */
-export function Gist({ text }: { text?: string }) {
+export function Gist({ text, own = false }: { text?: string; /** from the source, not from AI */ own?: boolean }) {
   const [open, setOpen] = useState(false); if (!text) return null;
-  return <span className="gist" dir="rtl"><button type="button" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>ترجمة</button>{open ? <span className="fold"><span><span className="ar">{text}{"\u00a0"}<Ai /></span></span></span> : null}</span>;
+  return <span className="gist" dir="rtl"><button type="button" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>ترجمة</button>{open ? <span className="fold"><span><span className="ar">{text}{own ? null : <>{"\u00a0"}<Ai /></>}</span></span></span> : null}</span>;
 }
 /** The one line that says why an answer is right. English words and patterns inside it keep their own direction. */
 export function Why({ text }: { text?: string | null }) {

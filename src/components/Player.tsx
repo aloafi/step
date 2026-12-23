@@ -7,7 +7,7 @@ import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
-import { clock, confetti, count, times, Failed, Fixed, Icon, Loading, Nothing, Rich, Why } from "./bits";
+import { Ai, clock, confetti, count, times, Failed, Fixed, Icon, Loading, Nothing, Rich, Why } from "./bits";
 import Modal from "./Modal";
 import PassageText from "./PassageText";
 import Choice from "./Choice";
@@ -277,7 +277,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           ) : rev ? <div className="answer" dir="auto"><span data-say={`${q.id}.at`}><Rich text={rev.at ?? ""} words /></span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
           {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
           {q.type === "open" ? <Why text={rev?.ai} /> : null}
-          {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
+          {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}{rev.trai ? <>{"\u00a0"}<Ai /></> : null}</p> : null}
           {rev && q.type === "open" ? <span className="more">{proof}<Report id={q.id} /></span> : null}
           </div>
         </section>
@@ -293,7 +293,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               <Fixed was={right} now={rev?.fix} quiet={state === "bad" && !!rev?.ai} />
               {state === "bad" ? <Why text={rev?.ai} /> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : null}
-              {rev?.tr && tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : null}
+              {rev?.tr && tr ? <div className="tr ar">{rev.tr.map((t, k) => <p key={k}>{t}{rev.trai && k === rev.tr!.length - 1 ? <>{"\u00a0"}<Ai /></> : null}</p>)}</div> : null}
               <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} fixed={rev?.fix} why={rev?.ai} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}{rev?.tr && !tr ? <button type="button" className="textlink" onClick={() => setTr(true)}>الترجمة</button> : null}<Report key={q.id} id={q.id} /></span>
             </div>
           ) : null}

@@ -49,7 +49,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
         const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at, apart = mine && right && q.c === false && q.a ? differ(mine.t, right) : null;
         return (
           <article className="item" key={q.id}>
-            <p className="q" dir="auto"><Rich text={q.text} signs={q.signs} /></p>
+            <p className="q" dir="auto"><Rich text={q.text} signs={q.signs} />{q.tr?.length ? <Gist text={q.tr.join("\n")} own={!q.trai} /> : null}</p>
             {mine && q.c === false ? <p className="line r"><Icon name="cross" size={18} /><span dir="auto"><Rich text={mine.t} signs={apart?.[0]} /></span></p> : null}
             {right ? <p className="line g"><Icon name="check" size={18} /><span dir="auto"><Rich text={right} signs={apart?.[1]} /></span></p> : <p dir="rtl">لا توجد إجابة مؤكدة في المصدر</p>}
             <Fixed was={right} now={q.fix} quiet={!!q.ai && (only === "wrong" || q.c === false)} />

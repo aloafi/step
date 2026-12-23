@@ -89,6 +89,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - A passage and its question stand side by side on a wide screen, one above the other on an upright tablet, and take turns behind two tabs on a phone (media queries in `globals.css`, `SMALL` in `Player.tsx`).
 - Every grammar question has one short Arabic line that says why its answer is right (`ai_explanation`, 0042, `Why` in `bits.tsx`): shown at once after a wrong answer and in the review of a result, behind the bulb after a right one. Written by AI and marked so; capital-letter lines are built from the options themselves. The lines name the answers, so `seed/why.json.asc` is encrypted like the bank and loaded with `private.load_why`.
 - The proof sentence has an Arabic translation behind a small button (`questions.gist`, 0043, `Gist` in `bits.tsx`), in the passage, in the sentence hunt and in the review of a result. Written by AI and marked so.
+- «الترجمة» shows the source's own Arabic of a question; where the source has none (most of the listening and models 42 to 49) `questions.tr_ai` (0047) fills in, written by AI and marked. Word-meaning questions have a one-line meaning in `ai_explanation` instead (seed/why_reading.json.asc, loaded with 0045).
 - `npm test` checks the rules that cut, count and compare texts.
 
 ## Accounts
