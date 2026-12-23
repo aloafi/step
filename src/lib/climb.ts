@@ -67,22 +67,40 @@ void main(){
   c+=pow(1.-max(dot(N,V),0.),3.)*mix(vec3(.30,.26,.80),vec3(1.,.86,.62),dawn)*.38;
   float d=length(eye-vP), fog=1.-exp(-max(d-7.,0.)*mix(.085,.055,dawn)); c=mix(c,mix(skyLow(dawn),skyMid(dawn),.55),clamp(fog,0.,.86)); o=vec4(c,1.);
 }`;
+// The fire is a real volume: each pixel walks through it and adds up what glows on the way. The method, a flame profile pulled upwards by turbulence, is
+// from THREE.Fire by mattatz (MIT, see public/licenses.txt), after Fuller et al., "Real-time procedural volumetric fire"; shape, colours and motion are the site's own.
 const FIRE_V = `${HEAD}
-layout(location=0) in vec2 g; uniform mat4 vp; uniform vec3 at,sq,lean; uniform float t; out vec3 vP,vN; out float vV;
-vec3 f(vec2 g){ float u=g.x*6.28318,v=g.y, r=.50*pow(max(sin(3.14159*pow(v,.56)),0.),.92)*(1.-.22*v), l=smoothstep(.12,.8,v);
-  r*=1.+l*(.17*sin(3.*u+t*4.2-v*7.)+.11*sin(2.*u-t*5.6+v*9.)); vec3 p=vec3(cos(u)*r,v*1.34,sin(u)*r);
-  p.x+=v*v*(.17*sin(t*5.1+v*2.6)+.07*sin(t*8.7+v*5.)); p.z+=v*v*.12*cos(t*4.3+v*2.2); p+=lean*(v*v*.9+.1*v); return p*sq; }
-void main(){ vec3 p=f(g), du=f(g+vec2(.012,0.))-p, dv=f(vec2(g.x,min(g.y+.02,.999)))-p; if(g.y>.97) dv=p-f(vec2(g.x,g.y-.02)); vN=normalize(cross(dv,du)+vec3(0.,g.y<.02?-.01:0.,0.)); vec3 w=p+at; vP=w; vV=g.y; gl_Position=vp*vec4(w,1.); }`;
+uniform mat4 vp; uniform vec3 at,sq; out vec3 q; void main(){ int b=1<<gl_VertexID; vec3 p=vec3((0x287a&b)!=0,(0x02af&b)!=0,(0x31e3&b)!=0); q=vec3(p.x*1.7-.85,p.y*1.72-.02,p.z*1.7-.85); gl_Position=vp*vec4(q*sq+at,1.); }`;
 const FIRE_F = `${HEAD}
-in vec3 vP,vN; in float vV; out vec4 o; uniform vec3 eye; uniform float blue;
-void main(){ float k=abs(dot(normalize(vN),normalize(eye-vP))), w=fwidth(k)*1.2+.012; vec3 c=vec3(.86,.35,.0);
-  c=mix(c,vec3(1.,.57,.02),smoothstep(.30-w,.30+w,k)); float y=k*1.05-vV*.95; c=mix(c,vec3(1.,.84,.28),smoothstep(.42-w,.42+w,y)); float z=k-vV*1.55; c=mix(c,vec3(1.,.97,.83),smoothstep(.60-w,.60+w,z)); vec3 b=vec3(.04,.36,.72); b=mix(b,vec3(.11,.69,.97),smoothstep(.30-w,.30+w,k)); b=mix(b,vec3(.60,.90,1.),smoothstep(.42-w,.42+w,y)); b=mix(b,vec3(.95,1.,1.),smoothstep(.60-w,.60+w,z)); o=vec4(mix(c,b,blue)+.05,1.); }`;
+precision highp sampler3D; in vec3 q; out vec4 o; uniform vec3 eye,at,sq,drag; uniform float t,blue,rich; uniform sampler3D noise;
+float n3(vec3 p){ return textureLod(noise,p/24.,0.).r; }
+float join(float a,float b,float k){ float h=clamp(.5+.5*(a-b)/k,0.,1.); return mix(b,a,h)+k*h*(1.-h); }
+// one tongue: a drop with a pointed, bending tip
+float tongue(vec3 p,vec2 off,float H,float R,float ph){ float v=p.y/H; if(v<=0.||v>=1.) return -.5; vec2 c=off*smoothstep(-.10,.42,v)*(1.-.22*v)+v*v*vec2(sin(t*3.1+ph+v*2.4),cos(t*2.5+ph*1.7+v*2.1))*.17; return R*pow(max(sin(3.14159*pow(v,.50)),0.),.88)-length(p.xz-c); }
+// a piece that breaks off the tip, rises and burns out
+float spark(vec3 p,float ph){ float k=fract(t*.62+ph), a=ph*21.+floor(t*.62+ph)*2.4; vec3 c=vec3(cos(a)*.12*(1.+k),1.02+k*.66,sin(a)*.12*(1.+k)); return .115*sin(3.14159*min(k*1.25,1.))*(1.-k*.4)-length((p-c)*vec3(1.,.62,1.)); }
+// how deep inside the flame a point is, in its own size
+float deep(vec3 p,out float y){
+  y=p.y; if(y<=0.) return -.5; float up=smoothstep(.0,1.35,y); p.xz+=drag.xz*up*up*1.35;
+  vec3 w=vec3(p.x*2.1,p.y*1.55-t*2.1,p.z*2.1); p.xz+=(vec2(n3(w),n3(w+vec3(9.,3.,5.)))-.5)*.46*up; if(rich>.5) p.xz+=(vec2(n3(w*2.3),n3(w*2.3+7.))-.5)*.13*up;
+  float d=tongue(p,vec2(0.),1.42+.11*sin(t*2.3),.43,0.);
+  d=join(d,tongue(p,vec2(.37,.10),1.06+.17*sin(t*3.7+1.),.27,1.7),.05); d=join(d,tongue(p,vec2(-.38,.04),.90+.19*sin(t*3.1+4.),.27,3.9),.05);
+  d=join(d,tongue(p,vec2(.06,.37),.98+.17*sin(t*4.1+2.),.26,5.3),.05); d=join(d,tongue(p,vec2(-.08,-.37),.84+.17*sin(t*3.4+.5),.26,2.6),.05);
+  return join(d,max(spark(p,.0),spark(p,.47)),.05); }
+void main(){
+  vec3 ro=(eye-at)/sq, rd=normalize(q-ro), lo=vec3(-.85,-.02,-.85), hi=vec3(.85,1.7,.85), a=(lo-ro)/rd, b=(hi-ro)/rd; float s0=max(max(min(a.x,b.x),min(a.y,b.y)),min(a.z,b.z)), s1=min(min(max(a.x,b.x),max(a.y,b.y)),max(a.z,b.z)); s0=max(s0,0.);
+  float N=rich>.5?34.:22., dt=(s1-s0)/N, k=s0+dt*(.25+.5*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)); vec4 c=vec4(0.);
+  for(float i=0.;i<N&&c.a<.985;i+=1.){ float y, d=deep(ro+rd*k,y); if(d>0.){
+      float h=clamp(d*3.7+.05-y*.30,0.,1.); vec3 e=mix(vec3(.96,.26,.02),vec3(1.,.50,.02),smoothstep(.0,.14,h)); e=mix(e,vec3(1.,.80,.18),smoothstep(.22,.42,h)); e=mix(e,vec3(1.,.98,.84),smoothstep(.62,.88,h));
+      if(blue>.5){ e=mix(vec3(.02,.22,.80),vec3(.05,.52,1.),smoothstep(.0,.14,h)); e=mix(e,vec3(.36,.82,1.),smoothstep(.22,.42,h)); e=mix(e,vec3(.93,1.,1.),smoothstep(.62,.88,h)); }
+      float al=1.-exp(-dt*(1.3+smoothstep(0.,.05,d)*2.0+smoothstep(.05,.13,d)*6.+smoothstep(.14,.30,d)*26.)); c+=vec4(e*(1.08+.42*h)*al,al)*(1.-c.a); } k+=dt; }
+  if(c.a<.004) discard; o=vec4(c.rgb,c.a*.94); }`;
 const DOT_V = `${HEAD}
 layout(location=0) in vec4 s; uniform mat4 vp; uniform vec3 at; uniform float t,burst,fire,px,dust; out vec4 vC;
 void main(){
   vec3 p; float a,z;
   if(dust>.5){ p=vec3((s.x-.5)*17.,fract(s.y+t*.012*(.5+s.w))*16.-5.+at.y,(s.z-.5)*17.); a=.30*(.5+.5*sin(t*(1.+s.w*2.)+s.x*30.)); z=.055; vC=vec4(.8,.85,1.,a); }
-  else if(s.w<.5){ float k=fract(t*(.45+s.x*.5)+s.y), u=s.z*6.283; p=at+vec3(cos(u+k*2.)*(.18+.30*k),.35+k*(1.5+s.x),sin(u+k*2.)*(.18+.30*k))*(.6+.6*fire); a=(1.-k)*smoothstep(0.,.1,k); z=.085*(1.-k*.6); vC=vec4(1.,.62+.3*(1.-k),.18,a); }
+  else if(s.w<.5){ float k=fract(t*(.45+s.x*.5)+s.y), u=s.z*6.283; p=at+vec3(cos(u+k*2.)*(.18+.36*k),.75+k*(1.5+s.x),sin(u+k*2.)*(.18+.30*k))*(.6+.6*fire); a=(1.-k)*smoothstep(0.,.1,k); z=.052*(1.-k*.5); vC=vec4(1.,.66+.3*(1.-k),.25,a); }
   else { float k=clamp((t-burst)/(.55+.35*s.x),0.,1.), u=s.y*6.283, e=1.-(1.-k)*(1.-k); p=at+vec3(cos(u)*(.4+1.1*s.z)*e,.12+(.4+1.3*s.x)*e-1.5*k*k,sin(u)*(.4+1.1*s.z)*e); a=(1.-k)*step(.001,k)*step(k,.999); z=.10*(1.-k*.5); vC=vec4(1.,.75,.25,a); }
   gl_Position=vp*vec4(p,1.); gl_PointSize=max(1.5,z*px/gl_Position.w);
 }`;
@@ -146,15 +164,17 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
   const mesh = (make: () => void, idx?: Uint16Array) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); make(); if (idx) buf(idx as BufferSource, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); return v; };
   const none = gl.createVertexArray(), box = softBox(), COUNT = STEPS + 9, live = new Float32Array(COUNT * 11); let liveBuf: WebGLBuffer | null = null;
   const slabs = mesh(() => { buf(box.P); attr(0, 3); buf(box.N); attr(1, 3); liveBuf = buf(live.byteLength, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); attr(2, 4, 44, 0, 1); attr(3, 4, 44, 16, 1); attr(4, 3, 44, 32, 1); }, box.I);
-  const body = sheet(30, 22), fire = mesh(() => { buf(body.P); attr(0, 2); }, body.I), wave = sheet(30, 12), flag = mesh(() => { buf(wave.P); attr(0, 2); }, wave.I);
+  const wave = sheet(30, 12), flag = mesh(() => { buf(wave.P); attr(0, 2); }, wave.I);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, DOTS = 90, dots = mesh(() => { buf(new Float32Array(Array.from({ length: DOTS * 4 }, rnd))); attr(0, 4); });
   let tex: WebGLTexture | null = null;
+  // a small block of smooth noise for the turbulence of the fire; it repeats without a seam
+  const fog = gl.createTexture(); { const M = 24, d = new Uint8Array(M ** 3); for (let i = 0; i < d.length; i++) d[i] = rnd() * 255; gl.bindTexture(gl.TEXTURE_3D, fog); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, M, M, M, 0, gl.RED, gl.UNSIGNED_BYTE, d); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT], [gl.TEXTURE_WRAP_R, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_3D, k, v); }
 
   // ---- what is where
   const angle = (i: number) => i * TURN, wide = (i: number) => (i >= STEPS - 1 ? 1.75 : 1), kick = new Float32Array(COUNT), kickV = new Float32Array(COUNT), heat = new Float32Array(COUNT), warm = new Float32Array(COUNT);
   let T = 0, dawn = 0, dawnTo = 0, size = 0.55, sizeTo = 0.55, sizeV = 0, squash = 1, squashV = 0, burst = -9, held = false, jolt = 0, unfurl = 0, unfurlTo = 0, born = 0;
   const hop = { from: 0, to: 0, k: 1, long: 0.42, last: 0 }, queue: { to: number; long: number }[] = []; let arrived: (() => void) | null = null;
-  const foe = { on: false, lane: 0, from: 0, to: 0, k: 1, long: 0.5, squash: 1, v: 0 };
+  const foe = { on: false, lane: 0, from: 0, to: 0, k: 1, long: 0.5, squash: 1, v: 0, drag: [0, 0, 0] as V3, at: null as V3 | null }, drag: V3 = [0, 0, 0]; let atWas: V3 | null = null;
   let view = { ...VIEWS.home }, want = { ...VIEWS.home }, orbit = angle(0) + 1.25, height = 0, sx = 0, sy = 0, sxTo = 0, syTo = 0, lookX = 0, lookY = 0, lx = 0, ly = 0;
   const top = (i: number) => i * RISE + Math.sin(T * 0.9 + i * 1.7) * 0.035 + kick[i], risen = (i: number) => { const k = Math.max(0, (T - 0.25 - i * 0.055) / 0.7); return k >= 1 ? 1 : k <= 0 ? 0.0001 : 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2; };
   const land = (i: number) => { warm[i] = 1; kickV[i] -= 2.1; squashV -= 7.5; burst = T; opt.onStep?.(i); };
@@ -171,6 +191,9 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
     dawn = soft(dawn, dawnTo, dawnTo > 0.6 ? 1.5 : 1.2); sizeV += ((sizeTo * (held ? 1.12 : 1) - size) * 90 - sizeV * 13) * dt; size += sizeV * dt; squashV += ((1 - squash) * 260 - squashV * 15) * dt; squash += squashV * dt; jolt = Math.max(0, jolt - dt * 2.2); unfurl = soft(unfurl, unfurlTo, 3.2);
     if (foe.on) { foe.lane = soft(foe.lane, 0.46, 4); foe.v += ((1 - foe.squash) * 260 - foe.v * 15) * dt; foe.squash += foe.v * dt; if (foe.k < 1) { foe.k = Math.min(1, foe.k + dt / foe.long); if (foe.k === 1) { warm[foe.to] = 1; kickV[foe.to] -= 1.6; foe.v -= 7; } } }
     for (let i = 0; i < COUNT; i++) { kickV[i] += (-kick[i] * 170 - kickV[i] * 11) * dt; kick[i] += kickV[i] * dt; heat[i] = soft(heat[i], warm[i], 7); }
+    // the tip lags behind the body when it moves
+    const pull = (d: V3, now: V3, was: V3 | null) => { for (const c of [0, 1, 2]) d[c] = soft(d[c], was ? Math.max(-0.9, Math.min(0.9, ((now[c] - was[c]) / dt) * 0.11)) : 0, 11); };
+    { const a = fireAt().p; pull(drag, a, atWas); atWas = a; if (foe.on) { const b = foeAt().p; pull(foe.drag, b, foe.at); foe.at = b; } }
     born = ease((T - 0.15) / 0.8);
     for (const k of ["a", "d", "up", "look"] as const) view[k] = soft(view[k], want[k], 2.6);
     sx = soft(sx, sxTo, 3.4); sy = soft(sy, syTo, 3.4); lx = soft(lx, lookX, 3); ly = soft(ly, lookY, 3);
@@ -222,13 +245,10 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
       if (g) { const q = (y: number) => { const v = [0, 1, 3].map((r) => vp[r] * g.p[0] + vp[4 + r] * y + vp[8 + r] * g.p[2] + vp[12 + r]); return [v[0] / v[2] / 2 + 0.5, 0.5 - v[1] / v[2] / 2]; }, lo = q(g.p[1]), hi = q(g.p[1] + 1.4 * big); opt.onSpot?.(lo[0], lo[1], (lo[1] - hi[1]) * canvas.clientHeight, 1); }
       return;
     }
-    gl!.useProgram(P.fire.p); gl!.bindVertexArray(fire); gl!.uniformMatrix4fv(P.fire.u("vp"), false, vp); gl!.uniform3fv(P.fire.u("eye"), eye);
-    // two side tongues behind, the body in front
-    for (const who of g ? [g, f] : [f]) for (const [side, k, tallK, back] of [[-1, 0.62, 0.74, 0.16], [1, 0.56, 0.6, 0.2], [0, 1, 1, 0]]) {
-      const at = who.p, blue = who === g ? 1 : 0, st = blue ? Math.max(0.55, Math.min(1.5, foe.squash)) : st0, wideS = big / Math.sqrt(st); gl!.uniform1f(P.fire.u("blue"), blue);
-      gl!.uniform3f(P.fire.u("at"), at[0] + (rt[0] * side * 0.27 + fw[0] * back) * wideS, at[1] + (side ? 0.1 * big : 0), at[2] + (rt[2] * side * 0.27 + fw[2] * back) * wideS); gl!.uniform3f(P.fire.u("lean"), rt[0] * side * 0.34, 0, rt[2] * side * 0.34);
-      gl!.uniform3f(P.fire.u("sq"), wideS * k, big * st * tallK, wideS * k); gl!.uniform1f(P.fire.u("t"), T * (held ? 1.7 : 1) + side * 1.9 + blue * 3.3); gl!.drawElements(gl!.TRIANGLES, body.I.length, gl!.UNSIGNED_SHORT, 0);
-    }
+    gl!.enable(gl!.BLEND); gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA); gl!.depthMask(false); gl!.enable(gl!.CULL_FACE);
+    gl!.useProgram(P.fire.p); gl!.bindVertexArray(none); gl!.uniformMatrix4fv(P.fire.u("vp"), false, vp); gl!.uniform3fv(P.fire.u("eye"), eye); gl!.uniform1f(P.fire.u("rich"), scale > 0.7 ? 1 : 0); gl!.bindTexture(gl!.TEXTURE_3D, fog);
+    for (const who of g ? [g, f] : [f]) { const st = who === g ? Math.max(0.55, Math.min(1.5, foe.squash)) : st0, side = big * 0.98 / Math.sqrt(st), d = who === g ? foe.drag : drag; gl!.uniform1f(P.fire.u("blue"), who === g ? 1 : 0); gl!.uniform3f(P.fire.u("at"), who.p[0], who.p[1] - 0.03, who.p[2]); gl!.uniform3f(P.fire.u("sq"), side, big * st * 0.98, side); gl!.uniform3fv(P.fire.u("drag"), d); gl!.uniform1f(P.fire.u("t"), T * (held ? 1.8 : 1) + (who === g ? 7.3 : 0)); gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 14); }
+    gl!.disable(gl!.CULL_FACE); gl!.blendFunc(gl!.ONE, gl!.ONE); gl!.depthMask(true); gl!.disable(gl!.BLEND);
     gl!.enable(gl!.BLEND); gl!.depthMask(false); gl!.useProgram(P.dot.p); gl!.bindVertexArray(dots); gl!.uniformMatrix4fv(P.dot.u("vp"), false, vp); gl!.uniform3fv(P.dot.u("at"), f.p); gl!.uniform1f(P.dot.u("t"), T); gl!.uniform1f(P.dot.u("burst"), burst); gl!.uniform1f(P.dot.u("fire"), big); gl!.uniform1f(P.dot.u("px"), h * F * 0.5);
     for (const dust of [1, 0]) { gl!.uniform1f(P.dot.u("dust"), dust); gl!.drawArrays(gl!.POINTS, 0, DOTS); } gl!.depthMask(true); gl!.disable(gl!.BLEND);
   }

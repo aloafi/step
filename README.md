@@ -74,6 +74,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - Opening an account goes to the `account` edge function (it checks, limits by address and creates the user in Supabase Auth); signing in goes straight to Supabase Auth, then `account_open`. The site is told nothing about passwords.
 - Addresses are not verified yet, because the project has no email service. Such accounts carry `via: site` and can never be admins. Once a sender is set up under Authentication → SMTP, verification and "forgot password" can be added.
 - The opening scene (`Welcome`, `src/lib/climb.ts`) is plain WebGL 2 with no library. It shows on the first visit to the home page (`step-in` on the device) and behind the student's button. A device that cannot keep up gets a smaller picture, then still pictures with the page's own fire on top; reduced motion gets the same. Without WebGL two pictures of the scene stand in (`public/figures/gate-*.webp`).
+- The fire in the scene is a real volume; the method comes from THREE.Fire (MIT), credited in `public/licenses.txt`. The same scene shows every result (`Peak`) and the race of a duel.
 - `/admin` → المستخدمون lists the accounts.
 
 - The listen button (`Dial`): a tap plays, pulling it right sets the speed (0.75 to 2). The pull shows itself on the first visits until it is tried once (`step-dial` on the device). The streak number stands inside the flame (`Flame n`).
