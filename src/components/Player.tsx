@@ -54,7 +54,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     if (given) { server.current = Promise.resolve(given); return show(given); } // a set that came with its own attempt
     const anew = fresh || modelId === null; if (anew) attempts.delete(slot);
     // first question at once when it is certain where the student stands; the server confirms behind it
-    const old = attempts.get(slot), d = known(), guess = old ?? (anew || (d && !d.models[modelId!]?.done) ? { id: "", time: 0, answers: {} } : null);
+    const old = attempts.get(slot), d = known(), guess = old ?? (anew || goal.current || (d && !d.models[modelId!]?.done) ? { id: "", time: 0, answers: {} } : null);
     if (guess) show(guess);
     const asking = server.current = student<Attempt>("start_attempt", { p_model: modelId, p_mode: mode, p_passage: passageId, p_fresh: anew });
     asking.then((a) => {

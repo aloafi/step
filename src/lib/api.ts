@@ -77,14 +77,16 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = [], known: 
 // ---- what this tab already knows, so moving between pages never starts from nothing
 const day = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // Riyadh
 let board: Dashboard | null = null;
-export const known = () => board;
+/** progress as this device last saw it today */
+const stored = (): Dashboard | null => { try { const old = JSON.parse(localStorage.getItem("step-dash") ?? "null"); return old?.day === day() ? old.d : null; } catch { return null; } };
+export const known = () => board ?? stored();
 /** The last known progress at once, then the fresh one. */
 export function useDashboard() {
   const [data, set] = useState<Dashboard | null>(board), turn = useAge();
   useEffect(() => {
     if (turn) set(board);
     let on = true, again: ReturnType<typeof setTimeout> | undefined;
-    if (!board) try { const old = JSON.parse(localStorage.getItem("step-dash") ?? "null"); if (old?.day === day()) set(old.d); } catch {}
+    if (!board) { const old = stored(); if (old) set(old); }
     const run = () => void settled().then(() => student<Dashboard>("get_dashboard")).then((d) => {
       if (age !== turn) return; // asked for before the student changed
       learn(d); try { localStorage.setItem("step-dash", JSON.stringify({ day: day(), d })); } catch {}
