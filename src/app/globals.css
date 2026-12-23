@@ -543,3 +543,4 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 .words li { grid-template-columns: auto 1fr 1fr 1fr auto; } .words small { font-size: 15px; color: var(--mute); text-align: right; }
 @media (max-width: 620px) { .words li { grid-template-columns: auto 1fr 1fr auto; row-gap: 0; padding-block: 8px; } .words .say { grid-row: 1 / 3; } .words small { grid-area: 2 / 2 / 3 / 4; text-align: left; font-size: 14px; line-height: 1.5; } .words i { grid-area: 1 / 4 / 3 / 5; } }
 @media (max-width: 360px) { .page .btn { padding-inline: 20px; } }
+.bar .often { margin: 0; padding: 3px 9px; flex: none; background: rgb(255 255 255 / .8); } [data-theme="dark"] .bar .often { background: rgb(0 0 0 / .3); }

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Overview from "@/components/Overview";
 import { passageTitle } from "@/lib/types";
-import { allModels, getModel } from "@/lib/server";
+import { allModels, getModel, getTop, often } from "@/lib/server";
 export const revalidate = 3600;
 export const generateStaticParams = allModels;
 type P = { params: Promise<{ id: string }> };
@@ -10,8 +10,8 @@ export default async function Page({ params }: P) {
   const model = await getModel((await params).id);
   if (!model) notFound();
   // only what the page shows: the questions themselves load with the player
-  const { id, section, title, questions: qs } = model;
-  const passages = model.passages.map((p, i) => ({ id: p.id, i, name: passageTitle(p), ar: p.en && p.ar ? p.ar : null, n: qs.filter((q) => q.p === p.id).length, body: !!p.text || p.figs.length > 0 }))
+  const { id, section, title, questions: qs } = model, top = section === "reading" ? await getTop() : [];
+  const passages = model.passages.map((p, i) => ({ id: p.id, i, name: passageTitle(p), ar: p.en && p.ar ? p.ar : null, often: often(top, p), n: qs.filter((q) => q.p === p.id).length, body: !!p.text || p.figs.length > 0 }))
     .filter((p) => p.n || p.body).map(({ body: _, ...p }) => p);
   return <Overview model={{ id, section, title, total: qs.length, mcq: qs.filter((q) => q.type === "mcq" && q.ok).length, audio: model.passages.some((p) => p.audio), passages }} />;
 }

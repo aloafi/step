@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useDashboard } from "@/lib/api";
 import { SECTIONS, type SectionId } from "@/lib/types";
-import { count, Icon, Stairs, Top } from "./bits";
+import { came, count, Icon, Stairs, Top } from "./bits";
 
-type Card = { id: string; section: SectionId; title: string; total: number; mcq: number; audio: boolean; passages: { id: string; name: string; ar: string | null; n: number; i: number }[] };
+type Card = { id: string; section: SectionId; title: string; total: number; mcq: number; audio: boolean; passages: { id: string; name: string; ar: string | null; often?: number; n: number; i: number }[] };
 export default function Overview({ model }: { model: Card }) {
   const { data: d } = useDashboard();
   const color = SECTIONS.find((s) => s.id === model.section)!.color;
@@ -29,6 +29,7 @@ export default function Overview({ model }: { model: Card }) {
               <Link key={x.id} href={`/m/${model.id}/${x.id}`} className={`bar h${i % 8}`}>
                 <span className="num">{i + 1}</span>
                 <span className="name" dir="auto">{x.name}{x.ar ? <small dir="rtl" style={{ textAlign: "left" }}>{x.ar}</small> : null}</span>
+                {x.often ? <span className="chip often" title={came(x.often)} aria-label={came(x.often)}>{x.often}×</span> : null}
                 <span className="cnt" dir="rtl">{done ? `${Math.min(done, n)} من ${n}` : count(n)}</span>
               </Link>
             );

@@ -16,5 +16,7 @@ export const getModel = (id: string) => (/^[grl]\d{2}$/.test(id) ? get<Model | n
 export const getDuelCard = (code: string) => (/^[a-z2-9]{8}$/.test(code) ? get<{ host: string; n: number } | null>("duel_card", `?p_code=${code}`) : Promise.resolve(null));
 /** the reading passages that came back in the most models; the page does without them when they cannot be had */
 export const getTop = () => get<{ t: string; n: number }[]>("top_passages").catch(() => []);
+/** in how many models a passage came back, when that is worth knowing */
+export const often = (top: { t: string; n: number }[], p: { ar: string | null; en: string | null }) => top.find((x) => x.t === (p.ar ?? p.en))?.n;
 /** every model, so its pages are ready before anyone asks for them */
 export const allModels = async () => (await getCatalog()).models.map((m) => ({ id: m.id }));
