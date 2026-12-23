@@ -7,7 +7,7 @@ import "./globals.css";
 const display = Baloo_Bhaijaan_2({ subsets: ["arabic", "latin"], weight: ["700", "800"], variable: "--font-display" });
 const body = Readex_Pro({ subsets: ["arabic", "latin"], variable: "--font-body" });
 
-export const metadata: Metadata = { metadataBase: new URL("https://step-master.vercel.app"), appleWebApp: { capable: true, title: "STEP", statusBarStyle: "default" }, openGraph: { siteName: "STEP MASTER", locale: "ar_SA", type: "website" }, title: { default: "STEP MASTER", template: "%s | STEP MASTER" }, description: "تدرّب على نماذج اختبار STEP: القراءة والقواعد والاستماع والمرادفات." };
+export const metadata: Metadata = { metadataBase: new URL("https://step-master.vercel.app"), appleWebApp: { capable: true, title: "STEP", statusBarStyle: "default" }, openGraph: { siteName: "STEP MASTER", locale: "ar_SA", type: "website" }, title: { default: "STEP MASTER، تدريب على اختبار ستيب STEP", template: "%s | STEP MASTER" }, description: "نماذج اختبار ستيب (STEP) للتدريب: قراءة وقواعد واستماع ومرادفات، مع سبب الإجابة لأسئلة القواعد واختبار محاكٍ بالوقت." };
 export const viewport: Viewport = { themeColor: "#f7f7f7", width: "device-width", initialScale: 1 };
 
 // Runs before anything is drawn. The theme first; on a first visit to the home page a night sky, until the opening scene is ready (Welcome). Then: React listens for the end of every animation round, which wakes the processor for each beat of

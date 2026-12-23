@@ -1,11 +1,16 @@
 import { notFound } from "next/navigation";
 import Overview from "@/components/Overview";
-import { passageTitle } from "@/lib/types";
+import { count, passageTitle } from "@/lib/types";
 import { allModels, getModel, getTop, often } from "@/lib/server";
 export const revalidate = 3600;
 export const generateStaticParams = allModels;
 type P = { params: Promise<{ id: string }> };
-export async function generateMetadata({ params }: P) { return { title: (await getModel((await params).id))?.title }; }
+const KIND: Record<string, string> = { reading: "قراءة", grammar: "قواعد", listening: "استماع" };
+export async function generateMetadata({ params }: P) {
+  const m = await getModel((await params).id); if (!m) return {};
+  const names = m.passages.map((p) => p.en || p.ar).filter(Boolean).slice(0, 5).join("، ");
+  return { title: `${m.title}، نموذج ${KIND[m.section] ?? ""} ستيب`, description: `${count(m.questions.length)} من اختبار STEP${names ? `: ${names}` : m.section === "grammar" ? "، ومع كل سؤال سبب إجابته" : ""}.`, alternates: { canonical: `/m/${m.id}` } };
+}
 export default async function Page({ params }: P) {
   const model = await getModel((await params).id);
   if (!model) notFound();

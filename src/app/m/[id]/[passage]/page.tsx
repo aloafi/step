@@ -4,7 +4,7 @@ import { allModels, getModel, getTop, often } from "@/lib/server";
 import { passageTitle } from "@/lib/types";
 export const revalidate = 3600;
 export const generateStaticParams = async () => (await Promise.all((await allModels()).map(async ({ id }) => ((await getModel(id))?.passages ?? []).map((p) => ({ id, passage: p.id }))))).flat();
-export async function generateMetadata({ params }: { params: Promise<{ id: string; passage: string }> }) { const { id, passage } = await params, m = await getModel(id), p = m?.passages.find((x) => x.id === passage); return { title: m && p ? `${passageTitle(p)}، ${m.title}` : undefined }; }
+export async function generateMetadata({ params }: { params: Promise<{ id: string; passage: string }> }) { const { id, passage } = await params, m = await getModel(id), p = m?.passages.find((x) => x.id === passage); if (!m || !p) return {}; const other = p.en && p.ar ? ` (${p.ar})` : "", text = (p.text ?? "").replace(/\s+/g, " ").trim(); return { title: `${passageTitle(p)}${other}، ${m.title}`, description: text.length > 40 ? `${text.slice(0, 150).replace(/\s\S*$/, "")}…` : undefined, alternates: { canonical: `/m/${id}/${p.id}` } }; }
 export default async function Page({ params }: { params: Promise<{ id: string; passage: string }> }) {
   const { id, passage } = await params;
   const model = await getModel(id), p = model?.passages.find((x) => x.id === passage);

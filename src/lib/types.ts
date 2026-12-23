@@ -26,3 +26,4 @@ export const SECTIONS: { id: SectionId; en: string; color: string }[] = [
 ];
 export const SET = 24;
 export const passageTitle = (p: Passage) => p.en || p.ar || p.label || `Passage ${String(p.n).padStart(2, "0")}`;
+export const count = (n: number) => (n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : n <= 10 ? `${n} أسئلة` : n % 100 > 10 ? `${n} سؤالًا` : `${n} سؤال`);
