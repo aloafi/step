@@ -16,6 +16,7 @@ import Report from "./Report";
 import { RuleButton } from "./RuleCard";
 import { Say } from "./Say";
 import Track from "./Track";
+import { costs, pace } from "@/lib/pace";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
 type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string };
@@ -77,6 +78,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   now.current = q?.id;
   const from = useRef(0), back = i < from.current; useEffect(() => { from.current = i; }, [i]);
   // "According to paragraph (3)": the passage marks that paragraph
+  const cost = useMemo(() => (limit ? costs(qs, passages) : []), [limit, qs, passages]);
   const paras = useMemo(() => [...(q?.text ?? "").matchAll(/paragraphs?((?:\s*(?:and|,|&)?\s*\(?\d{1,2}\)?)+)/gi)].flatMap((m) => m[1].match(/\d+/g)!.map(Number)), [q?.text]);
   const [looks, setLook] = useState(0), again = i > 0 && qs[i - 1]?.p === q?.p;
   const turn = (t: "p" | "q") => { setTab(t); if (t === "p") setLook((n) => n + 1); };
@@ -242,7 +244,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     <div className={`player c-${tone}`} data-tab={rich ? tab : "q"}>
       <header className="ptop">
         <Link className="icon-btn" href={exit} aria-label="خروج"><Icon name="close" /></Link>
-        <Track done={answered - owed + (redo && rev?.c ? 1 : 0)} of={qs.length} run={run.current} out={out.current} />
+        <Track done={answered - owed + (redo && rev?.c ? 1 : 0)} of={qs.length} run={run.current} out={out.current}>{limit ? <Pace share={() => time() / limit} cost={cost} done={answered} /> : null}</Track>
         {limit ? <Countdown left={() => limit - time()} of={limit} end={expire} /> : null}
         <span className={`count ${limit ? "slim" : ""}`} dir="ltr">{redo ? qs.length - redo.length + (rev?.c ? 1 : 0) : i + 1} / {qs.length}</span>
         {exam ? <button className="icon-btn" onClick={() => setSheet("nums")} aria-label="كل الأسئلة"><Icon name="grid" /></button> : null}
@@ -318,6 +320,13 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       ) : null}
     </div>
   );
+}
+
+/** A small clock that walks along the progress bar, where a steady reader would be by now. It turns orange once the answers fall behind it. */
+function Pace({ share, cost, done }: { share: () => number; cost: number[]; done: number }) {
+  const now = useRef(share); now.current = share; const [at, set] = useState(() => pace(cost, share()));
+  useEffect(() => { const t = setInterval(() => set(pace(cost, now.current())), 2000); return () => clearInterval(t); }, [cost]);
+  return <span className={`tempo ${at - done > 2 ? "late" : ""}`} style={{ insetInlineStart: `${(at / cost.length) * 100}%` }} aria-hidden="true"><Icon name="clock" size={16} /></span>;
 }
 
 /** Time left, as a small ring that empties. It turns red for the last five minutes. */
