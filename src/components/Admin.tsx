@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { rpc } from "@/lib/api";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/config";
@@ -87,8 +88,30 @@ function Users() {
   );
 }
 
+type Day = { d: string; students: number; answers: number };
+/** two weeks as columns, today last; the number on top is today's */
+function Days({ days, of, name }: { days: Day[]; of: "students" | "answers"; name: string }) {
+  const top = Math.max(1, ...days.map((x) => x[of]));
+  return <figure className="pulse"><figcaption><b>{days[days.length - 1][of]}</b><span>{name} اليوم</span></figcaption>
+    <div dir="ltr" role="img" aria-label={`${name} في آخر أسبوعين: ${days.map((x) => x[of]).join("، ")}`}>{days.map((x, k) => <span key={x.d} title={`${x.d}: ${x[of]}`}><i style={{ height: `${Math.max(3, (x[of] / top) * 100)}%`, "--k": k } as React.CSSProperties} className={x[of] ? "" : "none"} /></span>)}</div>
+    <small dir="ltr"><span>{days[0].d}</span><span>{days[days.length - 1].d}</span></small></figure>;
+}
+/** What is going on: who studied, how much, and which questions beat the students. */
+function Pulse() {
+  const [d, setD] = useState<{ days: Day[]; new: number; hard: { id: string; title: string; text: string; n: number; ok: number }[] } | null>(null), [bad, setBad] = useState(false);
+  const load = useCallback(() => { setBad(false); call<NonNullable<typeof d>>("admin_pulse").then(setD).catch(() => setBad(true)); }, []);
+  useEffect(load, [load]);
+  if (bad) return <Failed retry={load} />; if (!d) return <Loading />;
+  return (
+    <>
+      <div className="pulses"><Days days={d.days} of="students" name="طالب" /><Days days={d.days} of="answers" name="إجابة" /></div>
+      {d.hard.length ? <section className="hardest"><h2>أصعب الأسئلة <small>نسبة من أجابها صح</small></h2>{d.hard.map((h) => <Link key={h.id} href={`/m/${h.id.slice(0, 3)}/play?mode=learning&q=${h.id}`}><b style={{ "--v": h.ok } as React.CSSProperties}>{h.ok}%</b><span dir="auto">{plain(h.text)}</span><small><bdi>{h.title}</bdi>، {h.n} إجابة</small></Link>)}</section> : null}
+    </>
+  );
+}
+
 function Console({ leave }: { leave: () => void }) {
-  const [tab, setTab] = useState<"review" | "users" | "reports" | "files" | "audio">("review"), [stats, setStats] = useState<Stats | null>(null), [bad, setBad] = useState(false);
+  const [tab, setTab] = useState<"pulse" | "review" | "users" | "reports" | "files" | "audio">("pulse"), [stats, setStats] = useState<Stats | null>(null), [bad, setBad] = useState(false);
   const load = useCallback(() => { setBad(false); call<Stats>("admin_stats").then(setStats).catch(() => setBad(true)); }, []);
   useEffect(load, [load]);
   if (bad) return <Failed retry={load} />;
@@ -100,8 +123,8 @@ function Console({ leave }: { leave: () => void }) {
         {Object.entries(STATUS).map(([k, t]) => <div className="stat" key={k}><div><b>{stats.status[k] ?? 0}</b><span>{t}</span></div></div>)}
         <div className="stat"><div><b>{stats.duplicates}</b><span>مكررة</span></div></div><div className="stat"><div><b>{stats.students}</b><span>طلاب</span></div></div>
       </div>
-      <div className="seg">{([["review", "الأسئلة"], ["users", "المستخدمون"], ["reports", "البلاغات"], ["files", "الملفات"], ["audio", "الصوتيات"]] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
-      {tab === "review" ? <Review pageKey={stats.page_key} changed={load} /> : tab === "users" ? <Users /> : tab === "reports" ? <Reports /> : tab === "files" ? <Files jobs={stats.jobs ?? []} changed={load} /> : <Audio />}
+      <div className="seg">{([["pulse", "النشاط"], ["review", "الأسئلة"], ["users", "المستخدمون"], ["reports", "البلاغات"], ["files", "الملفات"], ["audio", "الصوتيات"]] as const).map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div>
+      {tab === "pulse" ? <Pulse /> : tab === "review" ? <Review pageKey={stats.page_key} changed={load} /> : tab === "users" ? <Users /> : tab === "reports" ? <Reports /> : tab === "files" ? <Files jobs={stats.jobs ?? []} changed={load} /> : <Audio />}
     </div>
   );
 }
