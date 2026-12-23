@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
 import { differ } from "@/lib/differ";
-import { fit } from "@/lib/fit";
+import { fit, led } from "@/lib/fit";
 import { sound } from "@/lib/sound";
 import { SKILLS } from "@/lib/skills";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
@@ -15,7 +15,7 @@ import PassageText from "./PassageText";
 import Choice from "./Choice";
 import { Keep } from "./Keep";
 import Report from "./Report";
-import RuleCard from "./RuleCard";
+import RuleCard, { Pattern } from "./RuleCard";
 import { Say } from "./Say";
 import Track from "./Track";
 
@@ -117,8 +117,12 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // the bar with the verdict grows over the last options; the right one moves up into view
   useEffect(() => {
     if (!rev) return;
-    const t = setTimeout(() => { const el = document.querySelector(".opt.right")?.getBoundingClientRect(), bar = document.querySelector(".player > .sheet")?.getBoundingClientRect(); const low = innerHeight - (bar?.height ?? 0) - 12; if (el?.height && el.bottom > low) scrollBy({ top: el.bottom - low, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
-    return () => clearTimeout(t);
+    const t = setTimeout(() => {
+      const bar = document.querySelector(".player > .sheet")?.getBoundingClientRect().height ?? 0, low = innerHeight - bar - 12;
+      document.documentElement.style.setProperty("--bar", `${bar}px`); // the page leaves that much room under the options
+      const el = document.querySelector(".opt.right")?.getBoundingClientRect(); if (el?.height && el.bottom > low) scrollBy({ top: el.bottom - low, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }, 60);
+    return () => { clearTimeout(t); document.documentElement.style.removeProperty("--bar"); };
   }, [rev]);
 
   const finish = useCallback(async () => {
@@ -234,6 +238,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // two long options that part ways in a word or a comma: the place is marked in both
   const apart = rev?.ok && rev.c === false && pick && rev.a ? differ(q.opts.find((o) => o.l === pick)?.t ?? "", q.opts.find((o) => o.l === rev.a)?.t ?? "") : null;
   const right = rev?.a ? q.opts.find((o) => o.l === rev.a)?.t : null;
+  const law = q.s && SKILLS[q.s] && right ? fit(q.s, q.text, right) : -1; // the rule of the topic this one is about
   return (
     <div className={`player c-${tone}`} data-tab={rich ? tab : "q"}>
       <header className="ptop">
@@ -285,8 +290,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               {state === "bad" ? <p className={(right?.length ?? 0) > 44 ? "sr" : undefined}><bdi>{rev?.a}. {right}</bdi></p> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
-              <span className="more">{proof}{!exam && q.s && SKILLS[q.s] ? <button type="button" className={`rule-btn ${state === "bad" ? "hey" : ""}`} onClick={() => setRule(true)}><Icon name="bulb" size={18} /><bdi>{SKILLS[q.s].name}</bdi></button> : null}<Report key={q.id} id={q.id} /></span>
-              {rule && q.s ? <RuleCard id={q.s} at={right ? fit(q.s, q.text, right) : -1} close={() => setRule(false)} /> : null}
+              <span className="more">{proof}{!exam && q.s && SKILLS[q.s] ? <button type="button" className={`rule-btn ${state === "bad" ? "hey" : ""}`} onClick={() => setRule(true)}><Icon name="bulb" size={18} />{state === "bad" && law >= 0 ? <><span className="sr">{SKILLS[q.s].name}: </span><Pattern form={led(SKILLS[q.s].rules[law].form, q.text)} /></> : <bdi>{SKILLS[q.s].name}</bdi>}</button> : null}<Report key={q.id} id={q.id} /></span>
+              {rule && q.s ? <RuleCard id={q.s} at={law} close={() => setRule(false)} /> : null}
             </div>
           ) : null}
           {exam ? (

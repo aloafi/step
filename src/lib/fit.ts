@@ -25,3 +25,9 @@ export function fit(topic: string, question: string, answer: string): number {
     default: return -1;
   }
 }
+/** A pattern that begins with a plus is completed with the word of the question that asks for it: "enjoys + V-ing". */
+export function led(form: string, question: string): string {
+  if (!form.startsWith("+")) return form;
+  const cut = question.search(GAP), before = cut < 0 ? "" : question.slice(0, cut), word = /شخص/.test(form) ? /.*\b(make|makes|made|let|help)\b/i.exec(before)?.[1] : /([a-z']+)\s*$/i.exec(before)?.[1];
+  return word ? `${word.toLowerCase()} ${form}` : form;
+}

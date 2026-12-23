@@ -143,7 +143,7 @@ img { max-width: 100%; height: auto; display: block; }
 .track { flex: 1; height: 16px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .track i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--green)); transition: width .25s ease-out; }
 .count { font: 700 16px/1 var(--display); color: var(--mute); direction: ltr; white-space: nowrap; }
-.pbody { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 20px 220px; }
+.pbody { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 20px max(220px, calc(var(--bar, 0px) + 28px)); }
 .pbody.split { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: start; direction: ltr; }
 .pbody.split > .passage-side { position: sticky; top: 12px; max-height: calc(100dvh - 190px); overflow: auto; border-radius: 22px; }
 .to-q { display: none; }
@@ -531,3 +531,5 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 @media (min-width: 721px) { .modal { place-items: center; } .modal > :is(div, form) { border-radius: 26px; } }
 /* the rule the question is about stands first and clear, the others step back */
 .rules.sure .rule:first-child { border-radius: 20px; padding: 14px 16px 16px; margin: 0 -8px 10px; background: var(--canvas); border: 0; } .rules.sure .rule:not(:first-child) { opacity: .5; transition: opacity .2s; } .rules.sure .rule:not(:first-child):is(:hover, :active) { opacity: 1; }
+/* after a wrong answer the button is the rule itself */
+.rule-btn .pattern { gap: 5px; flex-wrap: wrap; } .rule-btn .pattern b { font-size: 14px; padding: 4px 8px; border-radius: 8px; border-bottom-width: 2px; } .rule-btn .pattern i { font-size: 13px; } .rule-btn .pattern .or { height: 16px; margin: 0 2px; } .rule-btn:has(.pattern) { padding-block: 7px; }
