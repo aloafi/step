@@ -5,6 +5,8 @@ import { sound } from "@/lib/sound";
 import { Icon } from "./bits";
 
 const BOX = 52;
+/** two buttons can be on one page (passage and question); only one of them shows the pull */
+let showing = false;
 const used = () => { try { return !!localStorage.getItem("step-dial"); } catch { return true; } };
 
 /** One square button. A tap listens; pulling it to the right opens a rail of speeds and the button rides along it. The first visits show the pull by themselves until it is tried once. */
@@ -22,22 +24,22 @@ export default function Dial({ on, waiting, rate, label, onTap, onPick }: { on: 
   useEffect(() => {
     let n = 0; try { n = Number(localStorage.getItem("step-dial-seen") ?? 0); } catch {}
     if (used() || n >= 4 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let id = 0, off = false; const start = setTimeout(() => {
-      if (off || grab.current || !box.current) return;
+    let id = 0, off = false, mine = false; const done = () => { if (mine) showing = mine = false; }; const start = setTimeout(() => {
+      if (off || showing || grab.current || !box.current?.getClientRects().length) return; showing = mine = true;
       try { localStorage.setItem("step-dial-seen", String(n + 1)); } catch {}
       measure(); setDemo(true);
       const g = gap.current, one = RATES.indexOf(1) + 1, path: [number, number][] = [[0, 0], [420, 0], [1250, g * (one + 1)], [1700, g * (one + 1)], [2350, g * RATES.length], [2750, g * RATES.length], [3500, g * one], [3900, g * one], [4400, 0]];
       const t0 = performance.now(); let shown = false;
       const step = (now: number) => {
         const t = Math.max(0, now - t0), k = path.findIndex(([s]) => s > t); if (off) return;
-        if (k < 0) { shut(); setDemo(false); return; }
+        if (k < 0) { shut(); setDemo(false); done(); return; }
         if (t > 420 && !shown) { shown = true; setOpen(true); }
         const [a, xa] = path[k - 1], [b, xb] = path[k], p = (t - a) / (b - a), e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; if (shown) slide(xa + (xb - xa) * e);
         id = requestAnimationFrame(step);
       };
       id = requestAnimationFrame(step);
     }, 1100);
-    stopDemo.current = () => { if (off) return; off = true; clearTimeout(start); cancelAnimationFrame(id); setDemo(false); shut(); };
+    stopDemo.current = () => { if (off) return; off = true; done(); clearTimeout(start); cancelAnimationFrame(id); setDemo(false); shut(); };
     return () => stopDemo.current();
   }, [shut]);
 

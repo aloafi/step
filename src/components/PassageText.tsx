@@ -6,9 +6,10 @@ import { sound } from "@/lib/sound";
 import { startTrace } from "@/lib/trace";
 import { lead, paceEnds, play, setPace, stop, useVoice } from "@/lib/voice";
 import { Icon, Rich } from "./bits";
+import Known from "./Known";
 import { Say } from "./Say";
 
-export default function PassageText({ p, tone, page = false, clue, paras, look }: { p: Passage; tone: number; /** the passage is what the page is about */ page?: boolean; /** the sentence that answers the question */ clue?: string; /** the paragraphs the question names */ paras?: number[]; /** a new value brings what the question is about into view */ look?: string }) {
+export default function PassageText({ p, tone, page = false, clue, paras, look, hold }: { p: Passage; tone: number; /** the passage is what the page is about */ page?: boolean; /** the sentence that answers the question */ clue?: string; /** the paragraphs the question names */ paras?: number[]; /** a new value brings what the question is about into view */ look?: string; /** set when the synonyms inside the text may be opened: the text whose words stay closed */ hold?: string }) {
   const lines = useMemo(() => passageLines(p.text), [p.text]);
   const id = `p:${p.id}`, voice = useVoice(), box = useRef<HTMLElement>(null);
   const pieces = useMemo(() => lines.flatMap((l, i) => l.bits.map((text, k) => ({ key: `${id}.${i}.${k}`, text, clip: `${p.id}.${i}-${k}` }))), [lines, id, p.id]);
@@ -55,6 +56,7 @@ export default function PassageText({ p, tone, page = false, clue, paras, look }
           })}
         </article>
       ) : null}
+      {hold !== undefined && p.text ? <Known box={box} hold={hold} /> : null}
     </>
   );
 }
