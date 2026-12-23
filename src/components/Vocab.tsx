@@ -149,6 +149,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
     for (const x of shuffle(all)) { if (out.length === 3) break; if (!key(x.s).some((t) => ties.has(t)) && !out.includes(x.s)) out.push(x.s); }
     return shuffle([w.s, ...out]);
   }, [w, all]);
+  const picked = useRef(0);
   const check = () => { if (!pick) return; show(true); const good = pick === w.s; rate(w, good); if (good) { setOk(ok + 1); setRun(run + 1); sound.good(run + 1); } else { if (run >= 3) setOut(out + 1); setRun(0); sound.bad(); } };
   const next = () => { show(false); setPick(""); setI(i + 1); };
   useEffect(() => {
@@ -168,7 +169,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
       </div></footer>}>
       <h2 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}><Rich text={w.w} words /></span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h2>
       <div className="opts" role="radiogroup" aria-label="المرادف">
-        {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => setPick(o)} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span>{o}</span></button>)}
+        {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => { if (pick === o) { if (Date.now() - picked.current > 350) check(); return; } picked.current = Date.now(); setPick(o); }} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span>{o}</span></button>)}
       </div>
     </Frame>
   );

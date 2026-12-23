@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect } from "react";
 import { useDashboard } from "@/lib/api";
 import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { bloom } from "@/lib/bloom";
@@ -13,8 +14,16 @@ import SoundSwitch from "./SoundSwitch";
 import Transfer from "./Transfer";
 import Wave from "./Wave";
 
+/** Before the first answer there is nothing to measure: one flame that wants to be lit stands in the place of the numbers. */
+function First() {
+  return <Link className="first" href="/quick" onClick={bloom}><span aria-hidden="true"><Flame lit={false} /><Flame lit /></span><b>أشعل نارك</b><em className="btn c-green">ابدأ</em></Link>;
+}
+
 export default function Home({ catalog }: { catalog: Catalog }) {
   const { data: d } = useDashboard();
+  const fresh = !!d && !d.solved && !d.last && !d.words && !d.streak;
+  // remembered on the device, so the right one of the two is there from the first frame (the page head reads it)
+  useEffect(() => { if (!d) return; try { if (fresh) localStorage.removeItem("step-did"); else localStorage.setItem("step-did", "1"); } catch {} if (fresh) document.documentElement.dataset.new = "1"; else delete document.documentElement.dataset.new; }, [d, fresh]);
   return (
     <div className="page">
       <Top end={<Account />}><Link className="icon-btn" href="/search" aria-label="البحث"><Icon name="find" /></Link></Top>
@@ -25,13 +34,14 @@ export default function Home({ catalog }: { catalog: Catalog }) {
           <div className="grow"><strong dir="ltr" style={{ textAlign: "right" }}>{d.last.title}</strong><span className="sub">{d.last.answered} من {d.last.total}</span></div>
           <Link className="btn c-green" href={`/m/${d.last.model}/play?mode=${d.last.mode}${d.last.passage ? `&p=${d.last.passage}` : ""}`}>أكمل</Link>
         </div>
-      ) : d ? (
+      ) : d && !fresh ? (
         <div className="resume">
           <div className="grow"><strong>تدريب سريع</strong><span className="sub">10 أسئلة قواعد</span></div>
           <Link className="btn c-green" href="/quick">ابدأ</Link>
         </div>
       ) : null}
-      <Progress d={d} catalog={catalog} />
+      {!d || fresh ? <First /> : null}
+      {fresh ? null : <Progress d={d} catalog={catalog} />}
       <nav className="sections" aria-label="الأقسام">
         {SECTIONS.map((s) => {
           const ms = catalog.models.filter((m) => m.section === s.id);

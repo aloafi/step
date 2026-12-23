@@ -13,5 +13,6 @@ export const getCatalog = () => get<Catalog>("get_catalog");
 /** word list by id, for the voice */
 export const getWords = () => get<Record<string, { w: string; s: string }>>("get_words");
 export const getModel = (id: string) => (/^[grl]\d{2}$/.test(id) ? get<Model | null>("get_model", `?p_id=${id}`) : Promise.resolve(null));
+export const getDuelCard = (code: string) => (/^[a-z2-9]{8}$/.test(code) ? get<{ host: string; n: number } | null>("duel_card", `?p_code=${code}`) : Promise.resolve(null));
 /** every model, so its pages are ready before anyone asks for them */
 export const allModels = async () => (await getCatalog()).models.map((m) => ({ id: m.id }));

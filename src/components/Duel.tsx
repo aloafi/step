@@ -13,13 +13,13 @@ import Race, { ahead, right } from "./Race";
 type Room = { code: string; host: string; mine: boolean; n: number; players: number; full?: boolean; done?: boolean; runs?: Run[]; questions?: Question[] } & Partial<Attempt>;
 
 /** The same questions for two friends behind a link, then a race between their two fires. */
-export default function Duel() {
+export default function Duel({ code: given }: { code?: string }) {
   const me = useMe(), [code, setCode] = useState<string | null>(null), [room, setRoom] = useState<Room | null>(null), [none, setNone] = useState(false), [bad, setBad] = useState(false), [name, setName] = useState(""), [busy, setBusy] = useState(false), [told, setTold] = useState(false), [foe, setFoe] = useState(0);
   const born = useRef(false);
   const load = useCallback((c: string, start = false, as = "") => { setBad(false); return settled().then(() => student<Room | null>("get_duel", { p_code: c, p_start: start, p_name: as || null })).then((r) => { if (r) setRoom(r); else setNone(true); }).catch(() => setBad(true)); }, []);
   const fresh = useCallback(() => { setBad(false); setRoom(null); setNone(false); setCode(null); void makeDuel(null, nick()).then((c) => { history.replaceState(null, "", `/duel?c=${c}`); setCode(c); return load(c, true, nick()); }).catch(() => setBad(true)); }, [load]);
   useEffect(() => {
-    if (born.current) return; born.current = true; setName(nick()); const c = new URLSearchParams(location.search).get("c");
+    if (born.current) return; born.current = true; setName(nick()); const c = given ?? new URLSearchParams(location.search).get("c");
     if (c === null) fresh(); else if (/^[a-z2-9]{8}$/.test(c)) { setCode(c); void load(c); } else setNone(true);
   }, [fresh, load]);
   // someone waiting for the other side sees the race begin by itself
@@ -48,7 +48,7 @@ export default function Duel() {
   }
   const runs = room.runs ?? [], mine = runs.find((r) => r.me)!, rivals = runs.filter((r) => !r.me).sort((a, b) => ahead(b, a)), rival = rivals[Math.min(foe, rivals.length - 1)];
   const share = async () => {
-    const url = `${location.origin}/duel?c=${room.code}`, text = `جبت ${right(mine)} من ${room.n} في STEP. تقدر تغلبني؟\n${url}`;
+    const url = `${location.origin}/d/${room.code}`, text = `جبت ${right(mine)} من ${room.n} في STEP. تقدر تغلبني؟\n${url}`;
     try { if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); setTold(true); setTimeout(() => setTold(false), 2200); } } catch {}
   };
   return (

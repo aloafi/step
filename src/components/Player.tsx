@@ -147,11 +147,14 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     const p = queue.current.catch(() => {}).then(async () => student<Reveal>("answer", { p_attempt: (await server.current!).id, p_question: id, p_time: time(), ...body }));
     queue.current = p; return save(p);
   };
+  const picked = useRef(0);
   const choose = async (l: string) => {
     if (!att || !q || rev || busy) return;
     acted.current = true; if (ruled[q.id]?.includes(l)) strike(q.id, l, false);
     if (!exam) {
-      setPick(l); const id = q.id;
+      // a second tap on the chosen option checks it; the two taps of a nervous finger do not
+      if (pick === l) { if (Date.now() - picked.current > 350) void check(); return; }
+      picked.current = Date.now(); setPick(l); const id = q.id;
       if (!peeks.current.has(id)) { const p = server.current!.then((a) => student<Reveal>("peek", { p_attempt: a.id, p_question: id })); peeks.current.set(id, p); p.catch(() => peeks.current.delete(id)); }
       return;
     }
