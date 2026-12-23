@@ -8,11 +8,20 @@ import { lead, paceEnds, play, setPace, stop, useVoice } from "@/lib/voice";
 import { Icon, Rich } from "./bits";
 import { Say } from "./Say";
 
-export default function PassageText({ p, tone, page = false }: { p: Passage; tone: number; /** the passage is what the page is about */ page?: boolean }) {
+export default function PassageText({ p, tone, page = false, clue, paras, look }: { p: Passage; tone: number; /** the passage is what the page is about */ page?: boolean; /** the sentence that answers the question */ clue?: string; /** the paragraphs the question names */ paras?: number[]; /** a new value brings what the question is about into view */ look?: string }) {
   const lines = useMemo(() => passageLines(p.text), [p.text]);
   const id = `p:${p.id}`, voice = useVoice(), box = useRef<HTMLElement>(null);
   const pieces = useMemo(() => lines.flatMap((l, i) => l.bits.map((text, k) => ({ key: `${id}.${i}.${k}`, text, clip: `${p.id}.${i}-${k}` }))), [lines, id, p.id]);
   useEffect(() => { if (voice.group === id) box.current?.querySelector(".saying")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [voice.key, voice.group, id]);
+  // the sentence that holds the answer, or else the paragraph the question names, comes into view: inside the passage's own column, or on the page of a phone
+  useEffect(() => {
+    if (!look && !clue) return;
+    const el = box.current?.querySelector<HTMLElement>(".clue") ?? box.current?.querySelector<HTMLElement>(".pn.on"), side = el?.closest<HTMLElement>(".passage-side");
+    if (!el?.offsetParent || !side) return;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", r = el.getBoundingClientRect(), s = side.getBoundingClientRect();
+    if (side.scrollHeight > side.clientHeight + 4) side.scrollTo({ top: side.scrollTop + r.top - s.top - Math.max(40, (side.clientHeight - r.height) / 2.4), behavior });
+    else scrollTo({ top: scrollY + r.top - Math.max(90, (innerHeight - r.height) / 3), behavior });
+  }, [look, clue]);
   const Title = page ? "h1" : "div";
   const on = voice.group === id, led = on && voice.silent, ends = paceEnds(voice.wpm);
   // silent reading: the light walks over the words at a speed the student chooses
@@ -41,8 +50,8 @@ export default function PassageText({ p, tone, page = false }: { p: Passage; ton
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {p.figs.map((f) => <figure key={f.src}><img src={f.src} width={f.w} height={f.h} alt={`رسم من المصدر، صفحة ${f.page}`} /></figure>)}
           {lines.map((l, i) => {
-            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={voice.key === `${id}.${i}.${k}` ? "saying" : undefined}><Rich text={t} words /></span>);
-            return l.head ? <h3 key={i}>{inner}</h3> : <p key={i}>{inner}</p>;
+            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={`${voice.key === `${id}.${i}.${k}` ? "saying" : ""} ${clue && t.trim() === clue ? "clue" : ""}`}><Rich text={t} words /></span>);
+            return l.head ? <h3 key={i}>{inner}</h3> : <p key={i}>{l.n ? <i className={`pn ${paras?.includes(l.n) && lines.filter((x) => x.n === l.n).length === 1 ? "on" : ""}`} aria-label={`paragraph ${l.n}`}>{l.n}</i> : null}{inner}</p>;
           })}
         </article>
       ) : null}

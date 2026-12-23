@@ -19,8 +19,27 @@ export function sentences(t: string): string[] {
   }
   return out;
 }
-/** a passage as lines of sentences; the page and the voice must cut it the same way */
-export const passageLines = (text: string | null) => (text?.split("\n").filter(Boolean) ?? []).map((t) => ({ head: t.startsWith("## "), bits: sentences(t.replace(/^## /, "")) }));
+export type Line = { head: boolean; /** the number the source gives this paragraph */ n: number | null; bits: string[] };
+const MARK = /(?<![\d,(\-\u2013])\(?(?<!\d)(\d{1,2})\s?(?:\)|[.\-](?!\d))[.\-]?\s*(?=["\u201c'(]?[\p{L}\d])/gu;
+/** A passage as lines of sentences; the page and the voice must cut it the same way.
+    The source often runs its numbered paragraphs together ("... inventory.4) Inventory control"). Its own numbers, when they follow one another, start a new line. */
+export function passageLines(text: string | null): Line[] {
+  const out: Line[] = []; let last = 0, fresh = true;
+  const add = (n: number | null, t: string) => { if (t.trim()) out.push({ head: false, n, bits: sentences(t.trim()) }); };
+  for (const line of text?.split("\n").filter(Boolean) ?? []) {
+    if (line.startsWith("## ")) { fresh = true; out.push({ head: true, n: null, bits: sentences(line.slice(3)) }); continue; }
+    let from = 0, n: number | null = null;
+    for (const m of line.matchAll(MARK)) {
+      const before = line.slice(from, m.index).trimEnd(), k = Number(m[1]);
+      if (k !== last + 1 && !(fresh && k === 1) && !(last === 0 && k === 2 && (before || out.length))) continue;
+      if (before && !/(?:[.!?:]["\u201d\u2019)\]]*|\[\/u\])$/.test(before) && !/[a-z]$/.test(line.slice(from, m.index))) continue;
+      if (before.endsWith(":") && /^\p{Ll}/u.test(line.slice(m.index + m[0].length))) continue; // a list inside a sentence
+      add(n, line.slice(from, m.index)); from = m.index + m[0].length; n = last = k; fresh = false;
+    }
+    add(n, line.slice(from));
+  }
+  return out;
+}
 /** the words a voice says, in order; the server times them and the page marks them, so both must count the same way */
 export const sayWords = (t: string) => t.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w));
 

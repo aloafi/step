@@ -73,6 +73,10 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const rich = !!passage && !!(passage.text || passage.figs.length || passage.audio);
   now.current = q?.id;
   const from = useRef(0), back = i < from.current; useEffect(() => { from.current = i; }, [i]);
+  // "According to paragraph (3)": the passage marks that paragraph
+  const paras = useMemo(() => [...(q?.text ?? "").matchAll(/paragraphs?((?:\s*(?:and|,|&)?\s*\(?\d{1,2}\)?)+)/gi)].flatMap((m) => m[1].match(/\d+/g)!.map(Number)), [q?.text]);
+  const [looks, setLook] = useState(0), again = i > 0 && qs[i - 1]?.p === q?.p;
+  const turn = (t: "p" | "q") => { setTab(t); if (t === "p") setLook((n) => n + 1); };
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
 
   // options ruled out, and questions marked to come back to; both live as long as the attempt is open
@@ -192,6 +196,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   if (!att || !q) return <Loading />;
 
   const state = !rev || q.type === "open" ? "" : !rev.ok ? "wait" : rev.c ? "good" : "bad";
+  // on a phone the passage is behind the question; this turns to it, at the sentence
+  const proof = rich && rev?.clue ? <button type="button" className="rule-btn proof" onClick={() => turn("p")}><Icon name="eye" size={18} />من القطعة</button> : null;
   const right = rev?.a ? q.opts.find((o) => o.l === rev.a)?.t : null;
   return (
     <div className={`player c-${tone}`} data-tab={rich ? tab : "q"}>
@@ -206,8 +212,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       <main className={`pbody ${rich ? "split" : ""}`} data-tab={tab}>
         {rich && passage ? (
           <>
-            <div className="tabs" role="tablist" dir="rtl"><button role="tab" aria-selected={tab === "p"} onClick={() => setTab("p")}>القطعة</button><button role="tab" aria-selected={tab === "q"} onClick={() => setTab("q")}>السؤال</button></div>
-            <section className="passage-side" tabIndex={0} aria-label="القطعة"><PassageText p={passage} tone={pi} /></section>
+            <div className="tabs" role="tablist" dir="rtl"><button role="tab" aria-selected={tab === "p"} onClick={() => turn("p")}>القطعة</button><button role="tab" aria-selected={tab === "q"} onClick={() => turn("q")}>السؤال</button></div>
+            <section className="passage-side" tabIndex={0} aria-label="القطعة"><PassageText key={passage.id} p={passage} tone={pi} clue={rev?.clue} paras={paras} look={looks ? `${looks}` : again ? q.id : ""} /></section>
           </>
         ) : null}
         <section className="question-side" dir="ltr">
@@ -230,7 +236,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           ) : rev ? <div className="answer" dir="auto"><span data-say={`${q.id}.at`}><Rich text={rev.at ?? ""} words /></span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
           {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
           {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
-          {rev && q.type === "open" ? <Report id={q.id} /> : null}
+          {rev && q.type === "open" ? <span className="more">{proof}<Report id={q.id} /></span> : null}
           </div>
         </section>
       </main>
@@ -244,7 +250,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               {state === "bad" ? <p><bdi>{rev?.a}. {right}</bdi></p> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
-              <span className="more">{!exam && q.s && SKILLS[q.s] ? <button type="button" className={`rule-btn ${state === "bad" ? "hey" : ""}`} onClick={() => setRule(true)}><Icon name="bulb" size={18} /><bdi>{SKILLS[q.s].name}</bdi></button> : null}<Report key={q.id} id={q.id} /></span>
+              <span className="more">{proof}{!exam && q.s && SKILLS[q.s] ? <button type="button" className={`rule-btn ${state === "bad" ? "hey" : ""}`} onClick={() => setRule(true)}><Icon name="bulb" size={18} /><bdi>{SKILLS[q.s].name}</bdi></button> : null}<Report key={q.id} id={q.id} /></span>
               {rule && q.s ? <RuleCard id={q.s} close={() => setRule(false)} /> : null}
             </div>
           ) : null}

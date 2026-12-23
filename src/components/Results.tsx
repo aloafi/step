@@ -50,6 +50,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
             <p className="q" dir="auto"><Rich text={q.text} /></p>
             {mine && q.c === false ? <p className="line r"><Icon name="cross" size={18} /><span dir="auto">{mine.t}</span></p> : null}
             {right ? <p className="line g"><Icon name="check" size={18} /><span dir="auto">{right}</span></p> : <p dir="rtl">لا توجد إجابة مؤكدة في المصدر</p>}
+            {q.clue ? <blockquote className="from" lang="en" dir="ltr"><Rich text={q.clue} /></blockquote> : null}
             {q.src ? <p className="src-note" dir="rtl">{q.src}</p> : null}
           </article>
         );
