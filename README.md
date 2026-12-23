@@ -81,6 +81,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/d/<code>` is the address of a duel that is sent around; chats show who is asking (`duel_card`) and `public/figures/duel.jpg`.
 - `src/lib/fit.ts` tells which rule of a topic a question is about by reading the right answer inside the sentence; when it is not certain it says nothing. After a wrong answer the rule button is that rule, unless the chosen option stands in the same pattern.
 - The Arabic meaning of a word comes from the source where it gives one (`meaning_ar`); the others were written by AI (`meaning_ai`, 0034) and carry a small "AI" mark.
+- The word lists of the day stay on the device (`step-words`), so Synonyms opens at once and without a connection; the server's copy follows behind.
 - `npm test` checks the rules that cut, count and compare texts.
 
 ## Accounts

@@ -48,7 +48,7 @@ export const student = <T,>(fn: string, body: object = {}) => rpc<T>(fn, { p_sec
 export function adopt(key: string = random()) { memory = key; try { localStorage.setItem("step-key", key); } catch {} forget(); }
 /** Another student, or the same one with more behind them: everything this tab knew is asked for again. */
 let age = 0; const agers = new Set<() => void>();
-export function forget() { board = null; words = null; kept = null; attempts.clear(); results.clear(); try { localStorage.removeItem("step-dash"); } catch {} age++; agers.forEach((f) => f()); }
+export function forget() { board = null; words = null; kept = null; attempts.clear(); results.clear(); try { localStorage.removeItem("step-dash"); localStorage.removeItem("step-words"); } catch {} age++; agers.forEach((f) => f()); }
 const useAge = () => useSyncExternalStore((f) => { agers.add(f); return () => void agers.delete(f); }, () => age, () => 0);
 
 /** The goal and the exam day: kept on the device, and with the account when there is one. */
@@ -128,9 +128,20 @@ export const results = new Map<string, Result>();
 
 let words: Word[] | null = null;
 export const knownWords = () => words;
-export const loadWords = async () => (words ??= await student<Word[]>("get_vocab"));
+// today's copy stays on the device, so the lists open at once and without a connection; the server's follows behind
+let rated = 0;
+const keepWords = () => { try { localStorage.setItem("step-words", JSON.stringify({ day: day(), w: words })); } catch {} };
+const oldWords = (): Word[] | null => { try { const old = JSON.parse(localStorage.getItem("step-words") ?? "null"); return old?.day === day() && Array.isArray(old.w) ? old.w : null; } catch { return null; } };
+export async function loadWords(): Promise<Word[]> {
+  if (words) return words;
+  const turn = age, n = rated, old = oldWords();
+  const fresh = settled().then(() => student<Word[]>("get_vocab")).then((w) => { if (turn === age && n === rated) { words = w; keepWords(); } return w; });
+  if (!old) return fresh;
+  words = old; fresh.catch(() => {}); return old;
+}
 /** same rule as the database */
 export function rateWord(w: Word, ok: boolean) {
   words = words?.map((x) => (x.id === w.id ? { ...x, seen: true, d: 0, lvl: ok ? (x.seen ? Math.min(5, x.lvl + 1) : 1) : 0, x: x.x + (ok ? 0 : 1) } : x)) ?? null;
+  rated++; if (words) keepWords();
   void save(student("rate_vocab", { p_id: w.id, p_ok: ok })).catch(() => {});
 }
