@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { results, setLoose, settled, student, useLoad, type Attempt } from "@/lib/api";
 import { sound } from "@/lib/sound";
 import { passageLines } from "@/lib/spoken";
 import type { Passage, Question, Result, Reveal } from "@/lib/types";
-import { Failed, Icon, Loading, Nothing, Rich } from "./bits";
+import { Failed, Gist, Icon, Loading, Nothing, Rich } from "./bits";
 import Track from "./Track";
 
 type Round = Question & { clue: string };
@@ -70,7 +70,7 @@ export default function Hunt() {
         {lines.map((l, a) => {
           if (l.head) return <h3 key={a}><Rich text={l.bits.join("")} /></h3>;
           return <p key={a} className={a === home ? "home" : ""}>{l.n ? <i className="pn">{l.n}</i> : null}{l.bits.map((b, k) => { const key = `${a}.${k}`, it = b.includes(q.clue);
-            return <span key={k} role="button" tabIndex={found ? -1 : 0} className={`${found && it ? "clue" : ""} ${miss.includes(key) ? "no" : ""}`} onClick={() => tap(key, b)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(key, b); } }}><Rich text={b} /></span>; })}</p>;
+            return <Fragment key={k}><span role="button" tabIndex={found ? -1 : 0} className={`${found && it ? "clue" : ""} ${miss.includes(key) ? "no" : ""}`} onClick={() => tap(key, b)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(key, b); } }}><Rich text={b} /></span>{it && rev ? <Gist text={rev.gist} /> : null}</Fragment>; })}</p>;
         })}
       </article></main>
       {found ? (

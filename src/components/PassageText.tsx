@@ -1,15 +1,15 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { passageTitle, type Passage } from "@/lib/types";
 import { passageLines } from "@/lib/spoken";
 import { sound } from "@/lib/sound";
 import { startTrace } from "@/lib/trace";
 import { lead, paceEnds, play, setPace, stop, useVoice } from "@/lib/voice";
-import { Icon, Rich } from "./bits";
+import { Gist, Icon, Rich } from "./bits";
 import Known from "./Known";
 import { Say } from "./Say";
 
-export default function PassageText({ p, tone, page = false, clue, paras, look, hold }: { p: Passage; tone: number; /** the passage is what the page is about */ page?: boolean; /** the sentence that answers the question */ clue?: string; /** the paragraphs the question names */ paras?: number[]; /** a new value brings what the question is about into view */ look?: string; /** set when the synonyms inside the text may be opened: the text whose words stay closed */ hold?: string }) {
+export default function PassageText({ p, tone, page = false, clue, gist, paras, look, hold }: { p: Passage; tone: number; /** the passage is what the page is about */ page?: boolean; /** the sentence that answers the question */ clue?: string; /** the same in Arabic */ gist?: string; /** the paragraphs the question names */ paras?: number[]; /** a new value brings what the question is about into view */ look?: string; /** set when the synonyms inside the text may be opened: the text whose words stay closed */ hold?: string }) {
   const lines = useMemo(() => passageLines(p.text), [p.text]);
   const id = `p:${p.id}`, voice = useVoice(), box = useRef<HTMLElement>(null);
   const pieces = useMemo(() => lines.flatMap((l, i) => l.bits.map((text, k) => ({ key: `${id}.${i}.${k}`, text, clip: `${p.id}.${i}-${k}` }))), [lines, id, p.id]);
@@ -54,7 +54,7 @@ export default function PassageText({ p, tone, page = false, clue, paras, look, 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {p.figs.map((f) => <figure key={f.src}><img src={f.src} width={f.w} height={f.h} alt={`رسم من المصدر، صفحة ${f.page}`} /></figure>)}
           {lines.map((l, i) => {
-            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={`${voice.key === `${id}.${i}.${k}` ? "saying" : ""} ${clue && t.includes(clue) ? "clue" : ""}`}><Rich text={t} words /></span>);
+            const inner = l.bits.map((t, k) => { const it = !!clue && t.includes(clue); return <Fragment key={k}><span data-say={`${id}.${i}.${k}`} className={`${voice.key === `${id}.${i}.${k}` ? "saying" : ""} ${it ? "clue" : ""}`}><Rich text={t} words /></span>{it ? <Gist key={clue} text={gist} /> : null}</Fragment>; });
             return l.head ? <h3 key={i}>{inner}</h3> : <p key={i}>{l.n ? <i className={`pn ${paras?.includes(l.n) && lines.filter((x) => x.n === l.n).length === 1 ? "on" : ""}`} aria-label={`paragraph ${l.n}`}>{l.n}</i> : null}{inner}</p>;
           })}
         </article>

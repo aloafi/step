@@ -7,7 +7,7 @@ import { differ } from "@/lib/differ";
 import { makeDuel, nick } from "@/lib/duel";
 import { SKILLS } from "@/lib/skills";
 import { SECTIONS, type Result } from "@/lib/types";
-import { clock, Failed, Fixed, Icon, Loading, Rich, Top, Why } from "./bits";
+import { clock, Failed, Fixed, Gist, Icon, Loading, Rich, Top, Why } from "./bits";
 import Flame from "./Flame";
 import Peak from "./Peak";
 import { RuleButton } from "./RuleCard";
@@ -55,7 +55,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
             <Fixed was={right} now={q.fix} quiet={!!q.ai && (only === "wrong" || q.c === false)} />
             {only === "wrong" || q.c === false ? <Why text={q.ai} /> : null}
             {mine && q.c === false ? <RuleButton skill={q.s} text={q.text} right={right} fixed={q.fix} why={q.ai} wrong={mine.t} sure train /> : null}
-            {q.clue ? <blockquote className="from" lang="en" dir="ltr"><Rich text={q.clue} /></blockquote> : null}
+            {q.clue ? <blockquote className="from" lang="en" dir="ltr"><Rich text={q.clue} /><Gist text={q.gist} /></blockquote> : null}
             {q.src ? <p className="src-note" dir="rtl">{q.src}</p> : null}
           </article>
         );

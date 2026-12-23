@@ -252,7 +252,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
         {rich && passage ? (
           <>
             <div className="tabs" role="tablist" dir="rtl"><button role="tab" aria-selected={tab === "p"} onClick={() => turn("p")}>القطعة</button><button role="tab" aria-selected={tab === "q"} onClick={() => turn("q")}>السؤال</button></div>
-            <section className="passage-side" tabIndex={0} aria-label="القطعة"><PassageText key={passage.id} p={passage} tone={pi} clue={rev?.clue} paras={paras} hold={exam ? undefined : rev ? "" : `${q.text} ${q.opts.map((o) => o.t).join(" ")}`} look={looks ? `${looks}` : again ? q.id : ""} /></section>
+            <section className="passage-side" tabIndex={0} aria-label="القطعة"><PassageText key={passage.id} p={passage} tone={pi} clue={rev?.clue} gist={rev?.gist} paras={paras} hold={exam ? undefined : rev ? "" : `${q.text} ${q.opts.map((o) => o.t).join(" ")}`} look={looks ? `${looks}` : again ? q.id : ""} /></section>
           </>
         ) : null}
         <section className="question-side" dir="ltr">

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Fragment, useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import Theme from "./Theme";
 
 /** The product mark, and the only progress picture in the app: five steps that fill as you climb. */
@@ -70,6 +70,11 @@ export const times = (n: number) => `تكرر في ${n === 2 ? "نموذجين" 
 /** the same for a passage */
 export const came = (n: number) => times(n).replace("تكرر", "تكررت");
 export const Ai = ({ what = "ترجمة" }: { what?: string }) => <abbr className="ai" title={`${what} بالذكاء الاصطناعي`} aria-label={`${what} بالذكاء الاصطناعي`}>AI</abbr>;
+/** The proof sentence in Arabic, under the sentence itself, for whoever asks */
+export function Gist({ text }: { text?: string }) {
+  const [open, setOpen] = useState(false); if (!text) return null;
+  return <span className="gist" dir="rtl"><button type="button" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>ترجمة</button>{open ? <span className="fold"><span><span className="ar">{text}{"\u00a0"}<Ai /></span></span></span> : null}</span>;
+}
 /** The one line that says why an answer is right. English words and patterns inside it keep their own direction. */
 export const Why = ({ text }: { text?: string | null }) => text ? <p className="why" dir="rtl">{text.split(/((?:'s )?[A-Za-z][A-Za-z0-9' +\/,.()-]*[A-Za-z0-9)]|[A-Za-z])/).map((x, k) => (k % 2 ? <b key={k} dir="ltr" lang="en" className={x.length < 25 ? "keep" : undefined}>{x}</b> : x))}{"\u00a0"}<Ai what="شرح" /></p> : null;
 /** the wrong word of a question struck out, and what belongs there */
