@@ -11,7 +11,7 @@ export type Saved = { o: string | null; c?: boolean | null };
 export type Dashboard = { me?: { name: string; prefs: { goal?: string; exam?: string } } | null;
   solved: number; correct: number; streak: number; today: boolean; ice?: number[]; week?: number[]; daily?: string | null; /** days since the last finished mock exam */ mock?: number | null; path?: { n: number; w: number; f: number }; words?: number; saved?: string[]; completed: number; mistakes: number;
   models: Record<string, { done: number; attempts: number }>; passages: Record<string, number>;
-  last: { model: string; title: string; section: SectionId; mode: Mode; passage: string | null; answered: number; total: number } | null;
+  last: { model: string; title: string; section: SectionId; mode: Mode; passage: string | null; /** of the passage, when the student was inside one */ name?: string | null; answered: number; total: number } | null;
 };
 /** one person's way through a duel; marks are "1" and "0" in the order of the questions */
 export type Run = { name: string; me: boolean; time: number; marks: string };

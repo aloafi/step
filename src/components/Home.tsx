@@ -31,7 +31,8 @@ export default function Home({ catalog }: { catalog: Catalog }) {
       <Road d={d} />
       {d?.last ? (
         <div className="resume">
-          <div className="grow"><strong dir="ltr" style={{ textAlign: "right" }}>{d.last.title}</strong><span className="sub">{d.last.answered} من {d.last.total}</span></div>
+          <i className="fill" aria-hidden="true" style={{ "--v": d.last.answered / Math.max(1, d.last.total) } as React.CSSProperties} />
+          <div className="grow"><strong dir="auto" className={d.last.name ? "name" : ""}>{d.last.name || d.last.title}</strong><span className="sub">{d.last.answered} من {d.last.total}</span></div>
           <Link className="btn c-green" href={`/m/${d.last.model}/play?mode=${d.last.mode}${d.last.passage ? `&p=${d.last.passage}` : ""}`}>أكمل</Link>
         </div>
       ) : d && !fresh ? (

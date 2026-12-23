@@ -60,7 +60,9 @@ img { max-width: 100%; height: auto; display: block; }
 .stat span { font-size: 14px; color: var(--mute); }
 .stat svg { color: var(--c); }
 .resume { display: flex; align-items: center; gap: 18px; padding: 18px 22px; margin-bottom: 26px; background: var(--ink); color: var(--white); border-radius: 22px; }
-.resume strong { font: 800 22px/1.2 var(--display); display: block; }
+.resume strong { font: 800 22px/1.25 var(--display); text-align: right; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .resume strong.name { font-size: 17px; }
+/* how far the student got runs along the foot of the card */
+.resume { position: relative; overflow: hidden; } .resume .fill { position: absolute; inset: auto 0 0; height: 5px; background: var(--green); transform-origin: right; transform: scaleX(var(--v)); animation: fill-in .8s .15s cubic-bezier(.2, .9, .3, 1) backwards; } @keyframes fill-in { from { transform: scaleX(0); } }
 .resume .grow { flex: 1; min-width: 0; }
 .resume .sub { color: #d6d6d6; font-size: 15px; }
 .me { display: grid; grid-template-columns: 1.15fr 1fr; margin-bottom: 26px; background: var(--white); border: 2px solid var(--line); border-radius: 26px; }
