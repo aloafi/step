@@ -74,6 +74,13 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/find` ("أين الجواب؟"): five passages; the student taps the sentence that holds the answer, and only then sees the options (`get_hunt`, `Hunt`). Answers count like any other.
 - Passages start a new line at the source's own paragraph numbers (`passageLines`), and the paragraph a question names lights up. Words of the Synonyms lists open inside passages (`Known`); a word that is mostly used in another sense there is left out.
 
+- `questions.signs` marks the words that give a grammar question away ("since", "by", "If ... had"): rules per topic, read one by one, not from the source (0024, 0029). When two long options part ways in a word or a comma, `differ` marks the place in both.
+- A set of up to 12 questions ends with a second round: the missed ones come back until they are right, at most twice more. The first answer is the one that counts, and the result is closed before the round begins.
+- The second stop of the road is grammar one day and reading the next; within three weeks of the exam a mock exam takes its place every few days (`pickTrain` in `Road`).
+- Opening the site writes nothing (`private.student_seen`); a student row is made by the first answer, word or saved question.
+- `/d/<code>` is the address of a duel that is sent around; chats show who is asking (`duel_card`) and `public/figures/duel.jpg`.
+- `npm test` checks the rules that cut, count and compare texts.
+
 ## Accounts
 - A visitor's progress sits behind a random key in the browser, as before. An account (`private.accounts`) points at that progress; every device that signs in gets its own key (`private.device_keys`), and what was done on the device before joins the account (`private.merge`).
 - Opening an account goes to the `account` edge function (it checks, limits by address and creates the user in Supabase Auth); signing in goes straight to Supabase Auth, then `account_open`. The site is told nothing about passwords.

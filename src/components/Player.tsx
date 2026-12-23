@@ -79,6 +79,9 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const [looks, setLook] = useState(0), again = i > 0 && qs[i - 1]?.p === q?.p;
   const turn = (t: "p" | "q") => { setTab(t); if (t === "p") setLook((n) => n + 1); };
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
+  // A short set is not over until every question in it was answered right once: the missed ones come back at the end, only as practice. The first answer is the one that counts.
+  const short = !exam && !given && !onDone && qs.length <= 12, [redo, setRedo] = useState<string[] | null>(null), shown = useRef(new Map<string, Reveal>()), early = useRef<Promise<Result | null> | null>(null), tries = useRef(new Map<string, number>());
+  const owed = redo ? redo.length : short && att ? qs.filter((x) => att.answers[x.id]?.c === false && x.type === "mcq" && x.ok).length : 0;
 
   // options ruled out, and questions marked to come back to; both live as long as the attempt is open
   const [ruled, setRuled] = useState<Record<string, string>>({}), [flags, setFlags] = useState<Set<string>>(new Set()), [nudge, setNudge] = useState(false);
@@ -102,7 +105,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // a new passage opens on its text; its later questions open on the question
   useEffect(() => {
     if (!q || !att) return;
-    setRev(null); setErr(flash.current); flash.current = ""; setTr(false); setRule(false); setPick(att.answers[q.id]?.o ?? null);
+    setRev(null); setErr(flash.current); flash.current = ""; setTr(false); setRule(false); setPick(redo ? null : att.answers[q.id]?.o ?? null);
     const key = q.p ?? "";
     setTab(rich && seen.current !== key ? "p" : "q"); seen.current = key;
     scrollTo({ top: 0 });
@@ -121,6 +124,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     setBusy(true); setErr("");
     try {
       const { id } = await server.current!; await settled();
+      const kept = await early.current; if (kept) { results.set(id, kept); attempts.set(slot, { id: "", time: 0, answers: {} }); return router.replace(`/result/${id}`); }
       const back = qs.findIndex((x) => lost.current.has(x.id));
       if (back >= 0) { lost.current.clear(); flash.current = LOST; setErr(LOST); setSheet(""); setBusy(false); setI(back); return; }
       const done = await student<Result>("finish_attempt", { p_attempt: id, p_time: time() });
@@ -168,6 +172,11 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     if (!att || !q || busy) return;
     if (q.type === "mcq" && !pick) return;
     stop(); setErr(""); acted.current = true;
+    if (redo) {
+      const r = shown.current.get(q.id); if (!r) return void finish();
+      const c = r.a === pick; run.current = c ? run.current + 1 : 0; if (c) sound.good(run.current); else sound.bad(); try { navigator.vibrate?.(c ? 12 : [18, 50, 18]); } catch {}
+      return setRev({ ...r, c });
+    }
     const id = q.id, o = q.type === "mcq" ? pick : null;
     const score = (c: boolean | null | undefined) => { note(id, { o, c }); if (c === false && run.current >= 3) out.current++; run.current = c ? run.current + 1 : c === false ? 0 : run.current; if (c) sound.good(run.current); else if (c === false) sound.bad(); try { navigator.vibrate?.(c ? 12 : c === false ? [18, 50, 18] : 0); } catch {} if (run.current && run.current % 5 === 0) confetti(); };
     // saved in the background; if that fails the question goes back to unanswered and is asked again
@@ -176,15 +185,26 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     setBusy(true);
     try {
       const ready = o ? await peeks.current.get(id)?.catch(() => null) : null;
-      if (ready) { const c = ready.ok ? ready.a === o : null; score(c); setRev({ ...ready, c }); behind({ p_option: o }); }
-      else { const r = await send(id, { p_option: o }); if (o) score(r.c); setRev(r); }
+      if (ready) { const c = ready.ok ? ready.a === o : null; score(c); shown.current.set(id, ready); setRev({ ...ready, c }); behind({ p_option: o }); }
+      else { const r = await send(id, { p_option: o }); if (o) score(r.c); shown.current.set(id, r); setRev(r); }
     } catch { setErr("تعذّر الاتصال، أعد المحاولة"); }
     setBusy(false);
   };
+  const step = (left: string[]) => { if (!left.length) return void finish(); setRedo(left); setI(qs.findIndex((x) => x.id === left[0])); setEpoch((e) => e + 1); };
   const next = (a: Record<string, Saved> = att?.answers ?? {}) => {
+    if (redo) {
+      const n = (tries.current.get(redo[0]) ?? 0) + 1; tries.current.set(redo[0], n);
+      // missed twice more: enough for today, it waits in the list of mistakes
+      return step(rev?.c || n >= 2 ? redo.slice(1) : [...redo.slice(1), redo[0]]);
+    }
     const after = qs.findIndex((x, k) => k > i && !a[x.id]), any = qs.findIndex((x) => !a[x.id]);
     const to = after >= 0 ? after : any;
-    if (to < 0) void finish(); else setI(to);
+    if (to >= 0) return setI(to);
+    const back = short ? qs.filter((x) => a[x.id]?.c === false && x.type === "mcq" && shown.current.has(x.id)).map((x) => x.id) : [];
+    if (!back.length) return void finish();
+    // the result is closed now, so leaving during the second round loses nothing
+    early.current = (async () => { const { id } = await server.current!; await settled(); return lost.current.size ? null : student<Result>("finish_attempt", { p_attempt: id, p_time: time() }); })().catch(() => null);
+    step(back);
   };
 
   useEffect(() => {
@@ -216,9 +236,9 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     <div className={`player c-${tone}`} data-tab={rich ? tab : "q"}>
       <header className="ptop">
         <Link className="icon-btn" href={exit} aria-label="خروج"><Icon name="close" /></Link>
-        <Track done={answered} of={qs.length} run={run.current} out={out.current} />
+        <Track done={answered - owed + (redo && rev?.c ? 1 : 0)} of={qs.length} run={run.current} out={out.current} />
         {limit ? <Countdown left={() => limit - time()} of={limit} end={expire} /> : null}
-        <span className={`count ${limit ? "slim" : ""}`} dir="ltr">{i + 1} / {qs.length}</span>
+        <span className={`count ${limit ? "slim" : ""}`} dir="ltr">{redo ? qs.length - redo.length + (rev?.c ? 1 : 0) : i + 1} / {qs.length}</span>
         {exam ? <button className="icon-btn" onClick={() => setSheet("nums")} aria-label="كل الأسئلة"><Icon name="grid" /></button> : null}
       </header>
 
@@ -235,7 +255,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
-          {heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
+          {redo ? <span className={`chip heal firm ${rev?.c ? "ok" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : "again"} size={16} />فرصة ثانية</span> : heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
           <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words signs={rev?.signs} /></h2>
           {q.type === "mcq" ? (
