@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
 import { differ } from "@/lib/differ";
+import { fit } from "@/lib/fit";
 import { sound } from "@/lib/sound";
 import { SKILLS } from "@/lib/skills";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
@@ -285,7 +286,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
               <span className="more">{proof}{!exam && q.s && SKILLS[q.s] ? <button type="button" className={`rule-btn ${state === "bad" ? "hey" : ""}`} onClick={() => setRule(true)}><Icon name="bulb" size={18} /><bdi>{SKILLS[q.s].name}</bdi></button> : null}<Report key={q.id} id={q.id} /></span>
-              {rule && q.s ? <RuleCard id={q.s} close={() => setRule(false)} /> : null}
+              {rule && q.s ? <RuleCard id={q.s} at={right ? fit(q.s, q.text, right) : -1} close={() => setRule(false)} /> : null}
             </div>
           ) : null}
           {exam ? (
