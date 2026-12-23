@@ -145,7 +145,7 @@ img { max-width: 100%; height: auto; display: block; }
 .count { font: 700 16px/1 var(--display); color: var(--mute); direction: ltr; white-space: nowrap; }
 .pbody { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 20px max(220px, calc(var(--bar, 0px) + 28px)); }
 .pbody.split { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: start; direction: ltr; }
-.pbody.split > .passage-side { position: sticky; top: 12px; max-height: calc(100dvh - 190px); overflow: auto; border-radius: 22px; }
+.pbody.split > .passage-side { position: sticky; top: 12px; max-height: calc(100dvh - 190px); overflow: auto; border-radius: 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .to-q { display: none; }
 .tabs { display: none; margin-bottom: 14px; padding: 4px; border-radius: 16px; background: #efefef; }
 .tabs button { flex: 1; min-height: 44px; border-radius: 13px; font: 700 16px/1 var(--display); color: var(--mute); }
