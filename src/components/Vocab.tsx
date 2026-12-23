@@ -90,6 +90,12 @@ function Done({ ok, n, back }: { ok: number; n: number; back: string }) {
   return <div className="page"><div className="score c-violet"><Stairs value={ok / n} /><b>{ok} / {n}</b></div><div className="row" style={{ justifyContent: "center" }}><Link className="btn c-violet" href={back}>تم</Link><button className="btn ghost" onClick={() => location.reload()}>أعد المحاولة</button></div></div>;
 }
 
+/** the word at work in a sentence of the passages */
+function Example({ word, text }: { word: string; text: string }) {
+  const at = text.toLowerCase().indexOf(word.trim().toLowerCase()), end = at + word.trim().length;
+  return <small className="used" lang="en" dir="ltr">{at < 0 ? text : <>{text.slice(0, at)}<mark>{text.slice(at, end)}</mark>{text.slice(end)}</>}</small>;
+}
+
 function Cards({ list, back }: { list: Word[]; back: string }) {
   const [i, setI] = useState(0), [on, setOn] = useState(false), [ok, setOk] = useState(0);
   const w = list[i];
@@ -98,7 +104,10 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
   const card = useRef<HTMLDivElement>(null), grab = useRef<{ x: number; id: number } | null>(null), moved = useRef(false), leaving = useRef(false);
   const lean = (dx: number, how = "none") => { const c = card.current; if (!c) return; c.style.transition = how; c.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 22}deg)` : ""; c.style.setProperty("--yes", String(Math.max(0, Math.min(1, dx / 110)))); c.style.setProperty("--no", String(Math.max(0, Math.min(1, -dx / 110)))); };
   const leave = (good: boolean) => { if (leaving.current) return; leaving.current = true; stop(); lean((good ? 1 : -1) * Math.max(420, innerWidth * 0.7), "transform .22s ease-in"); setTimeout(() => { leaving.current = false; go(good); }, 200); };
-  const drop = (dx: number) => { grab.current = null; if (Math.abs(dx) > 90) leave(dx > 0); else lean(0, "transform .3s cubic-bezier(.3, 1.5, .5, 1)"); };
+  // the line that explains the swipe goes away once it was done
+  const [taught, setTaught] = useState(true);
+  useEffect(() => { try { setTaught(!!localStorage.getItem("step-swipe")); } catch {} }, []);
+  const drop = (dx: number) => { grab.current = null; if (Math.abs(dx) > 90) { try { localStorage.setItem("step-swipe", "1"); } catch {} setTaught(true); leave(dx > 0); } else lean(0, "transform .3s cubic-bezier(.3, 1.5, .5, 1)"); };
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (!w || (e.target as HTMLElement).closest(".say, a, .sheet button")) return;
@@ -116,12 +125,12 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
         onPointerMove={(e) => { const g = grab.current; if (!g || leaving.current) return; const dx = e.clientX - g.x; if (!moved.current && Math.abs(dx) > 8) { moved.current = true; card.current?.setPointerCapture(g.id); } if (moved.current) lean(dx); }}
         onPointerUp={(e) => { if (grab.current) drop(e.clientX - grab.current.x); }} onPointerCancel={() => drop(0)}>
       <button className={`flip ${on ? "on" : ""}`} onClick={() => { if (moved.current) { moved.current = false; return; } setOn(!on); }} aria-label={on ? `${w.s}` : `${w.w}، اقلب البطاقة`}>
-        <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em>{w.ar}</em> : null}</span></span>
+        <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em>{w.ar}</em> : null}{w.ex ? <Example word={w.w} text={w.ex} /> : null}</span></span>
       </button>
       <span className="tag yes" aria-hidden="true">أعرفها</span><span className="tag no" aria-hidden="true">صعبة</span>
       </div>
       </div>
-      <p className="hint">اسحب البطاقة: يمين أعرفها، يسار صعبة</p>
+      {taught ? null : <p className="hint">اسحب البطاقة: يمين أعرفها، يسار صعبة</p>}
       <div className="say-row mid"><Say id={`c:${w.id}`} pieces={on ? line(w) : line(w).slice(0, 1)} label="استمع" bar /></div>
     </Frame>
   );

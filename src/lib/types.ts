@@ -16,7 +16,7 @@ export type Dashboard = { me?: { name: string; prefs: { goal?: string; exam?: st
 /** one person's way through a duel; marks are "1" and "0" in the order of the questions */
 export type Run = { name: string; me: boolean; time: number; marks: string };
 export type Result = { mode: Mode; model: string | null; mock?: boolean; day?: string | null; duel?: string | null; passage: string | null; total: number; correct: number; wrong: number; blank: number; time: number; items: (Question & Reveal & Saved)[] };
-export type Word = { id: string; w: string; s: string; ar: string | null; lvl: number; x: number; seen: boolean; d?: number | null };
+export type Word = { id: string; w: string; s: string; ar: string | null; /** a sentence of the passages that uses it */ ex?: string | null; lvl: number; x: number; seen: boolean; d?: number | null };
 
 export const SECTIONS: { id: SectionId; en: string; color: string }[] = [
   { id: "reading", en: "Reading", color: "blue" },
