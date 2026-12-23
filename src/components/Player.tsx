@@ -4,9 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
 import { differ } from "@/lib/differ";
-import { fit, led } from "@/lib/fit";
 import { sound } from "@/lib/sound";
-import { SKILLS } from "@/lib/skills";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { clock, confetti, count, times, Failed, Icon, Loading, Rich } from "./bits";
@@ -15,7 +13,7 @@ import PassageText from "./PassageText";
 import Choice from "./Choice";
 import { Keep } from "./Keep";
 import Report from "./Report";
-import RuleCard, { Pattern } from "./RuleCard";
+import { RuleButton } from "./RuleCard";
 import { Say } from "./Say";
 import Track from "./Track";
 
@@ -36,7 +34,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<"p" | "q">("q");
   const [sheet, setSheet] = useState<"" | "nums" | "end">("");
-  const [tr, setTr] = useState(false), [rule, setRule] = useState(false);
+  const [tr, setTr] = useState(false);
   const [epoch, setEpoch] = useState(0); // grows when the whole attempt on screen is replaced
   const run = useRef(0), out = useRef(0), started = useRef(Date.now()), seen = useRef(""), acted = useRef(false), goal = useRef(aim), flash = useRef("");
   const server = useRef<Promise<Attempt> | null>(null), queue = useRef<Promise<unknown>>(Promise.resolve()), lost = useRef(new Set<string>()), peeks = useRef(new Map<string, Promise<Reveal>>());
@@ -107,7 +105,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // a new passage opens on its text; its later questions open on the question
   useEffect(() => {
     if (!q || !att) return;
-    setRev(null); setErr(flash.current); flash.current = ""; setTr(false); setRule(false); setPick(redo ? null : att.answers[q.id]?.o ?? null);
+    setRev(null); setErr(flash.current); flash.current = ""; setTr(false); setPick(redo ? null : att.answers[q.id]?.o ?? null);
     const key = q.p ?? "";
     setTab(rich && seen.current !== key ? "p" : "q"); seen.current = key;
     scrollTo({ top: 0 });
@@ -238,7 +236,6 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // two long options that part ways in a word or a comma: the place is marked in both
   const apart = rev?.ok && rev.c === false && pick && rev.a ? differ(q.opts.find((o) => o.l === pick)?.t ?? "", q.opts.find((o) => o.l === rev.a)?.t ?? "") : null;
   const right = rev?.a ? q.opts.find((o) => o.l === rev.a)?.t : null;
-  const law = q.s && SKILLS[q.s] && right ? fit(q.s, q.text, right) : -1; // the rule of the topic this one is about
   return (
     <div className={`player c-${tone}`} data-tab={rich ? tab : "q"}>
       <header className="ptop">
@@ -290,8 +287,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               {state === "bad" ? <p className={(right?.length ?? 0) > 44 ? "sr" : undefined}><bdi>{rev?.a}. {right}</bdi></p> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
-              <span className="more">{proof}{!exam && q.s && SKILLS[q.s] ? <button type="button" className={`rule-btn ${state === "bad" ? "hey" : ""}`} onClick={() => setRule(true)}><Icon name="bulb" size={18} />{state === "bad" && law >= 0 ? <><span className="sr">{SKILLS[q.s].name}: </span><Pattern form={led(SKILLS[q.s].rules[law].form, q.text)} /></> : <bdi>{SKILLS[q.s].name}</bdi>}</button> : null}<Report key={q.id} id={q.id} /></span>
-              {rule && q.s ? <RuleCard id={q.s} at={law} close={() => setRule(false)} /> : null}
+              <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}<Report key={q.id} id={q.id} /></span>
             </div>
           ) : null}
           {exam ? (

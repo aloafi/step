@@ -533,3 +533,4 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 .rules.sure .rule:first-child { border-radius: 20px; padding: 14px 16px 16px; margin: 0 -8px 10px; background: var(--canvas); border: 0; } .rules.sure .rule:not(:first-child) { opacity: .5; transition: opacity .2s; } .rules.sure .rule:not(:first-child):is(:hover, :active) { opacity: 1; }
 /* after a wrong answer the button is the rule itself */
 .rule-btn .pattern { gap: 5px; flex-wrap: wrap; } .rule-btn .pattern b { font-size: 14px; padding: 4px 8px; border-radius: 8px; border-bottom-width: 2px; } .rule-btn .pattern i { font-size: 13px; } .rule-btn .pattern .or { height: 16px; margin: 0 2px; } .rule-btn:has(.pattern) { padding-block: 7px; }
+.item .rule-btn { margin-top: 12px; animation: none; background: var(--canvas); }

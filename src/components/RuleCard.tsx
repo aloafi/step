@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { fit, led } from "@/lib/fit";
 import { SKILLS } from "@/lib/skills";
 import { Icon } from "./bits";
 import Modal from "./Modal";
@@ -43,5 +45,19 @@ export default function RuleCard({ id, at, close, children }: { id: string; at?:
         {children}
         <small>شرح مولّد بالذكاء الاصطناعي</small>
     </Modal>
+  );
+}
+
+/** Opens the rule card of a question. After a wrong answer the button is the rule itself, when it is certain which one it is. */
+export function RuleButton({ skill, text, right, wrong, sure = false }: { skill?: string | null; text: string; right?: string | null; /** the wrong option that was chosen */ wrong?: string; /** nothing at all unless the rule tells the two apart */ sure?: boolean }) {
+  const [open, setOpen] = useState(false), s = skill ? SKILLS[skill] : undefined, at = s && right ? fit(skill!, text, right) : -1, form = at < 0 ? "" : s!.rules[at].form;
+  // "can / must / should" says nothing to someone who took "must" for "should"
+  const tells = !!wrong && !!form && (AR.test(form) || !pieces(form).includes(wrong.trim().toLowerCase()));
+  if (!s || (sure && !tells)) return null;
+  return (
+    <>
+      <button type="button" className={`rule-btn ${wrong ? "hey" : ""}`} onClick={() => setOpen(true)}><Icon name="bulb" size={18} />{tells ? <><span className="sr">{s.name}: </span><Pattern form={led(form, text)} /></> : <bdi>{s.name}</bdi>}</button>
+      {open ? <RuleCard id={skill!} at={at} close={() => setOpen(false)} /> : null}
+    </>
   );
 }
