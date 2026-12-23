@@ -12,7 +12,7 @@ function Lit({ text, word }: { text: string; word: string }) {
   return <>{text.split(new RegExp(`(${parts.join("|")})`, "gi")).map((t, i) => (i % 2 ? <em key={i}>{t}</em> : t))}</>;
 }
 /** Finds a passage by its name or a question by any words in it, and opens it in place. */
-export default function Search() {
+export default function Search({ top = [] }: { top?: { t: string; n: number }[] }) {
   const [q, setQ] = useState(""), [got, setGot] = useState<{ for: string; r: Found } | null>(null), [bad, setBad] = useState(false), [old, setOld] = useState<string[]>([]);
   useEffect(() => setOld(past()), []);
   const word = q.trim();
@@ -30,6 +30,7 @@ export default function Search() {
       <h1 className="sr">البحث</h1>
       <input className="field find" type="search" autoFocus enterKeyHint="search" placeholder="اسم القطعة أو كلمة من السؤال" aria-label="البحث" dir={q ? "auto" : "rtl"} value={q} onChange={(e) => setQ(e.target.value)} />
       {!word && old.length ? <div className="olds" role="group" aria-label="بحثت عنه سابقًا">{old.map((x) => <button key={x} type="button" onClick={() => setQ(x)}><Icon name="clock" size={17} /><bdi>{x}</bdi></button>)}</div> : null}
+      {!word && top.length ? <section className="tops"><h2>القطع الأكثر تكرارًا</h2>{top.map((x, i) => <button key={x.t} type="button" onClick={() => setQ(x.t)} style={{ "--v": x.n / top[0].n, "--i": i } as React.CSSProperties}><bdi>{x.t}</bdi><small>{x.n} {x.n > 10 ? "نموذجًا" : "نماذج"}</small></button>)}</section> : null}
       <div aria-live="polite" aria-busy={word.length > 1 && got?.for !== word && !bad} className="found">
         {bad ? <p className="note">تعذّر البحث، تأكد من الاتصال</p> : null}
         {r && !r.passages.length && !r.questions.length ? <div className="empty"><strong>لا توجد نتائج</strong></div> : null}
