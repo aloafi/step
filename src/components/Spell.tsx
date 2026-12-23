@@ -5,7 +5,7 @@ import { rateWord as rate } from "@/lib/api";
 import { sound } from "@/lib/sound";
 import type { Word } from "@/lib/types";
 import { play, stop, useVoice } from "@/lib/voice";
-import { confetti, Icon } from "./bits";
+import { confetti, Icon, Meaning } from "./bits";
 import Track from "./Track";
 
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -64,7 +64,7 @@ function One({ w, done, next }: { w: Word; done: (clean: boolean) => void; next:
     <>
       <main className="pbody spell" ref={box}>
         <button type="button" className={`ear ${on ? "on" : used.length ? "" : "call"}`} onClick={say} aria-label="اسمع الكلمة"><i /><i /><Icon name="sound" size={52} /></button>
-        <p className={`tip-line ${hint || over ? "in" : ""}`} dir="auto">{hint || over ? <><b>{w.s}</b>{w.ar ? <span>{w.ar}</span> : null}</> : null}</p>
+        <p className={`tip-line ${hint || over ? "in" : ""}`} dir="auto">{hint || over ? <><b>{w.s}</b>{w.ar ? <span><Meaning w={w} /></span> : null}</> : null}</p>
         <div className={`slots ${over ? "won" : ""}`} dir="ltr" aria-label={over ? w.w : `${word.length} أحرف`}>{[...word].map((_, k) => <span key={k} data-slot={k} className={k < used.length ? "has" : k === used.length ? "next" : ""} style={{ "--k": k } as React.CSSProperties}>{k < used.length ? word[k] : ""}</span>)}</div>
         <div className="letters" dir="ltr">{tiles.map((t, k) => <button key={k} type="button" data-tile={k} disabled={used.includes(k)} className={`${bad?.[0] === k ? "miss" : ""} ${show === k ? "show" : ""}`} style={{ "--k": k } as React.CSSProperties} onClick={() => tap(k)}>{t.c}</button>)}</div>
       </main>

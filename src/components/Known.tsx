@@ -5,7 +5,7 @@ import { knownWords, loadWords, rateWord } from "@/lib/api";
 import type { Word } from "@/lib/types";
 import { sound } from "@/lib/sound";
 import { useVoice } from "@/lib/voice";
-import { Icon } from "./bits";
+import { Icon, Meaning } from "./bits";
 import { Say } from "./Say";
 
 // Too common to mark, or read in the passages in another sense than the list gives ("complete the process" is not "comprehensive"). Every covered word was read in its places in the passages.
@@ -47,7 +47,7 @@ export default function Known({ box, hold }: { box: React.RefObject<HTMLElement 
   return createPortal(
     <div key={w.id} className={`syn ${open.below ? "below" : ""}`} role="dialog" aria-label={`مرادف ${w.w}`} style={{ left: open.x, top: open.y }}>
       <Say id={`syn.${w.id}`} pieces={[{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }]} />
-      <span><b dir="ltr">{w.s}</b>{w.ar ? <small>{w.ar}</small> : null}</span>
+      <span><b dir="ltr">{w.s}</b>{w.ar ? <small><Meaning w={w} /></small> : null}</span>
       <button type="button" className={has ? "in" : ""} disabled={has} aria-label={has ? "أُضيفت إلى كلماتك" : "أضفها إلى كلمات اليوم"} onClick={() => { rateWord(w, false); setKept((k) => [...k, w.id]); sound.good(1); }}><Icon name={has ? "check" : "plus"} size={20} /></button>
     </div>, document.body);
 }

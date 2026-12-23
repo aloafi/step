@@ -6,7 +6,7 @@ import { knownWords, loadWords as load, rateWord as rate, useLoad } from "@/lib/
 import { SET, type Word } from "@/lib/types";
 import { sound } from "@/lib/sound";
 import { stop } from "@/lib/voice";
-import { confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
+import { confetti, Failed, Icon, Loading, Meaning, Rich, Stairs, Top } from "./bits";
 import Match from "./Match";
 import Spell from "./Spell";
 import { Say } from "./Say";
@@ -125,7 +125,7 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
         onPointerMove={(e) => { const g = grab.current; if (!g || leaving.current) return; const dx = e.clientX - g.x; if (!moved.current && Math.abs(dx) > 8) { moved.current = true; card.current?.setPointerCapture(g.id); } if (moved.current) lean(dx); }}
         onPointerUp={(e) => { if (grab.current) drop(e.clientX - grab.current.x); }} onPointerCancel={() => drop(0)}>
       <button className={`flip ${on ? "on" : ""}`} onClick={() => { if (moved.current) { moved.current = false; return; } setOn(!on); }} aria-label={on ? `${w.s}` : `${w.w}، اقلب البطاقة`}>
-        <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em>{w.ar}</em> : null}{w.ex ? <Example word={w.w} text={w.ex} /> : null}</span></span>
+        <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em><Meaning w={w} /></em> : null}{w.ex ? <Example word={w.w} text={w.ex} /> : null}</span></span>
       </button>
       <span className="tag yes" aria-hidden="true">أعرفها</span><span className="tag no" aria-hidden="true">صعبة</span>
       </div>
@@ -164,7 +164,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
   return (
     <Frame run={run} out={out} i={i} n={list.length} back={back} foot={
       <footer className={`sheet ${shown ? (good ? "good" : "bad") : ""}`} aria-live="polite"><div>
-        {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? w.ar : `${w.s}${w.ar ? ` (${w.ar})` : ""}`}</p></div> : null}
+        {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? <Meaning w={w} /> : <><bdi>{w.s}</bdi>{w.ar ? <> (<Meaning w={w} />)</> : null}</>}</p></div> : null}
         {shown ? <button className={`btn ${good ? "c-green" : "c-red"}`} onClick={next}>متابعة</button> : <button className="btn" disabled={!pick} onClick={check}>تحقّق</button>}
       </div></footer>}>
       <h2 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}><Rich text={w.w} words /></span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h2>
