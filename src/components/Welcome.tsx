@@ -33,7 +33,7 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
   // ---- the scene
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const s = climb(cv.current!, { still, onSpot: (x, y, tall) => setSpot({ x, y, tall }), onStep: (n) => { if (at.current === "done") { sound.step(Math.floor(lit.current++ / 2) % 11); buzz(5); } else if (n) { sound.step(n * 2); buzz(10); } } });
+    const s = climb(cv.current!, { still, onSpot: (x, y, tall, who) => { if (!who) setSpot({ x, y, tall }); }, onStep: (n) => { if (at.current === "done") { sound.step(Math.floor(lit.current++ / 2) % 11); buzz(5); } else if (n) { sound.step(n * 2); buzz(10); } } });
     scene.current = s; if (!s) setFlat(true); else { s.fire(0.42); requestAnimationFrame(() => setReady(true)); }
     delete document.documentElement.dataset.first; const page = document.querySelector<HTMLElement>(".page"); if (page) page.inert = true; const was = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
     return () => { s?.stop(); if (page) page.inert = false; document.documentElement.style.overflow = was; };

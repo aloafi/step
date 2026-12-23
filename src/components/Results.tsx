@@ -2,25 +2,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { lastLoose, results, student, useLoad } from "@/lib/api";
-import { sound } from "@/lib/sound";
 import { SKILLS } from "@/lib/skills";
 import { SECTIONS, type Result } from "@/lib/types";
-import { clock, confetti, Failed, Icon, Loading, Rich, Stairs, Top } from "./bits";
+import { clock, Failed, Icon, Loading, Rich, Top } from "./bits";
+import Peak from "./Peak";
 
 const score = (r: Result) => { const graded = r.mode === "exam" ? r.total : r.correct + r.wrong; return graded ? Math.round((r.correct / graded) * 100) : 0; };
 
 export default function Results({ id, order = [] }: { id: string; order?: string[] }) {
   const { data: r, failed, retry } = useLoad(async () => results.get(id) ?? (await student<Result>("get_result", { p_attempt: id })), [id], results.get(id) ?? null);
-  const [up, setUp] = useState(0);
   const [only, setOnly] = useState<"wrong" | "all">("wrong");
-  useEffect(() => { if (r && r.correct >= r.wrong + r.blank) setTimeout(confetti, 850); if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
-  // the score climbs to its value once
+  useEffect(() => { if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
   const goal = r ? score(r) : 0;
-  useEffect(() => {
-    if (!goal || matchMedia("(prefers-reduced-motion: reduce)").matches) return setUp(goal);
-    let lit = 0; const t0 = performance.now(); let id = requestAnimationFrame(function step(t) { const k = Math.min(1, (t - t0) / 1100), v = Math.round(goal * (1 - (1 - k) ** 2)), s = v ? Math.max(1, Math.round(v / 20)) : 0; if (s > lit) { lit = s; sound.step(s); } setUp(v); if (k < 1) id = requestAnimationFrame(step); });
-    return () => cancelAnimationFrame(id);
-  }, [goal]);
   if (failed) return <Failed retry={retry} />;
   if (!r) return <Loading />;
   const pct = goal, blank = r.blank > r.total / 2;
@@ -34,7 +27,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
   return (
     <div className="page">
       <Top back={r.model ? `/m/${r.model}` : r.day ? "/daily" : "/"} />
-      <div className="score climb"><Stairs value={up / 100} /><b aria-label={`${pct}%`}>{up}%</b><p>{blank ? "بقيت أسئلة بلا إجابة" : pct >= 90 ? "ممتاز" : pct >= 75 ? "جيد جدًا" : pct >= 50 ? "جيد، راجع أخطاءك وترتفع" : "راجع الأخطاء وأعد المحاولة"}</p></div>
+      <Peak key={id} score={pct} party={r.correct >= r.wrong + r.blank} say={blank ? "بقيت أسئلة بلا إجابة" : pct === 100 ? "وصلت القمة" : pct >= 90 ? "ممتاز" : pct >= 75 ? "جيد جدًا" : pct >= 50 ? "جيد، راجع أخطاءك وترتفع" : "راجع الأخطاء وأعد المحاولة"} />
       <div className="tiles">
         <div className="c-green"><b>{r.correct}</b><span>صحيحة</span></div><div className="c-red"><b>{r.wrong}</b><span>خاطئة</span></div>
         {r.blank > 0 ? <div><b>{r.blank}</b><span>بلا إجابة</span></div> : null}<div><b dir="ltr">{clock(r.time)}</b><span>الوقت</span></div>
