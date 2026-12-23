@@ -5,7 +5,7 @@ import { settled, student, type Attempt } from "@/lib/api";
 import { makeDuel, nick } from "@/lib/duel";
 import { useMe } from "@/lib/me";
 import type { Question, Run } from "@/lib/types";
-import { clock, count, Failed, Icon, Loading, Top } from "./bits";
+import { clock, count, Failed, Icon, Loading, Nothing, Top } from "./bits";
 import Flame from "./Flame";
 import Player from "./Player";
 import Race, { ahead, right } from "./Race";
@@ -26,10 +26,10 @@ export default function Duel({ code: given }: { code?: string }) {
   const alone = !!room?.done && (room.runs?.length ?? 0) < 2;
   useEffect(() => { if (!alone || !code) return; let n = 0; const t = setInterval(() => { if (!document.hidden && n++ < 60) void student<Room | null>("get_duel", { p_code: code }).then((r) => { if (r && (r.runs?.length ?? 0) > 1) setRoom(r); }).catch(() => {}); }, 10000); return () => clearInterval(t); }, [alone, code]);
 
-  if (none) return <div className="empty"><h1>هذا التحدي غير موجود</h1><button className="btn" onClick={fresh}>ابدأ تحديًا جديدًا</button><Link className="textlink" href="/">الرئيسية</Link></div>;
+  if (none) return <Nothing icon="find" tone="blue" title="هذا التحدي غير موجود"><button className="btn" onClick={fresh}>ابدأ تحديًا جديدًا</button><Link className="textlink" href="/">الرئيسية</Link></Nothing>;
   if (bad) return <Failed retry={() => (code ? void load(code) : fresh())} />;
   if (!room) return <Loading />;
-  if (room.full) return <div className="empty"><h1>اكتمل عدد هذا التحدي</h1><button className="btn" onClick={fresh}>ابدأ تحديًا جديدًا</button></div>;
+  if (room.full) return <Nothing icon="user" tone="blue" title="اكتمل عدد هذا التحدي"><button className="btn" onClick={fresh}>ابدأ تحديًا جديدًا</button></Nothing>;
   if (room.id && !room.done && room.questions) return <Player modelId={null} mode="learning" passages={[]} questions={room.questions} exit="/" tone="blue" given={room as Attempt} onDone={() => { setRoom(null); void load(room.code); }} />;
 
   if (!room.id) {

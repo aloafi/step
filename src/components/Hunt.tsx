@@ -6,7 +6,7 @@ import { results, setLoose, settled, student, useLoad, type Attempt } from "@/li
 import { sound } from "@/lib/sound";
 import { passageLines } from "@/lib/spoken";
 import type { Passage, Question, Result, Reveal } from "@/lib/types";
-import { Failed, Icon, Loading, Rich } from "./bits";
+import { Failed, Icon, Loading, Nothing, Rich } from "./bits";
 import Track from "./Track";
 
 type Round = Question & { clue: string };
@@ -28,7 +28,7 @@ export default function Hunt() {
 
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
-  if (!q || !p) return <div className="empty"><strong>لا توجد أسئلة الآن</strong><Link className="btn" href="/s/reading">رجوع</Link></div>;
+  if (!q || !p) return <Nothing icon="find" tone="blue" title="لا توجد أسئلة الآن"><Link className="btn" href="/s/reading">رجوع</Link></Nothing>;
 
   const reach = (how: "self" | "shown") => {
     setFound(how); const id = q.id; ahead.current = start().then((a) => student<Reveal>("peek", { p_attempt: a.id, p_question: id })).catch(() => null);

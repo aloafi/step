@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { settled, setLoose, student, useLoad } from "@/lib/api";
 import type { Passage, Question } from "@/lib/types";
-import { Failed, Loading } from "./bits";
+import { Failed, Loading, Nothing } from "./bits";
 import Player from "./Player";
 
 const KINDS = {
@@ -18,6 +18,6 @@ export default function Loose({ kind, skill }: { kind: keyof typeof KINDS; skill
   const { data, failed, retry } = useLoad(() => settled().then(() => { setLoose(skill ? `/train?s=${skill}` : `/${kind}`); return student<{ questions: Question[]; passages: Passage[] }>(k.fn, skill ? { p_skill: skill } : {}); }));
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
-  if (!data.questions.length) return <div className="empty"><h1>{k.none}</h1>{kind === "saved" ? <p>اضغط علامة الحفظ بجانب أي سؤال ليظهر هنا</p> : null}<Link className="btn" href="/">الرئيسية</Link></div>;
+  if (!data.questions.length) return <Nothing icon={kind === "saved" ? "keep" : "check"} tone={kind === "mistakes" ? "green" : k.tone} title={k.none}>{kind === "saved" ? <p>اضغط علامة الحفظ بجانب أي سؤال ليظهر هنا</p> : null}<Link className="btn" href="/">الرئيسية</Link></Nothing>;
   return <Player modelId={null} mode="learning" passages={data.passages} questions={data.questions} exit={skill ? "/skills" : "/"} tone={k.tone} heal={kind === "mistakes"} />;
 }

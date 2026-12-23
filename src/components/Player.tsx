@@ -7,7 +7,7 @@ import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
-import { clock, confetti, count, times, Failed, Icon, Loading, Rich } from "./bits";
+import { clock, confetti, count, times, Failed, Icon, Loading, Nothing, Rich } from "./bits";
 import Modal from "./Modal";
 import PassageText from "./PassageText";
 import Choice from "./Choice";
@@ -227,7 +227,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   });
 
   if (fail) return <Failed retry={begin} />;
-  if (!qs.length) return <div className="empty"><strong>لا توجد أسئلة هنا</strong><Link className="btn" href={exit}>رجوع</Link></div>;
+  if (!qs.length) return <Nothing icon="find" tone={tone} title="لا توجد أسئلة هنا"><Link className="btn" href={exit}>رجوع</Link></Nothing>;
   if (!att || !q) return <Loading />;
 
   const state = !rev || q.type === "open" ? "" : !rev.ok ? "wait" : rev.c ? "good" : "bad";

@@ -6,7 +6,7 @@ import { knownWords, loadWords as load, rateWord as rate, useLoad } from "@/lib/
 import { SET, type Word } from "@/lib/types";
 import { sound } from "@/lib/sound";
 import { stop } from "@/lib/voice";
-import { confetti, Failed, Icon, Loading, Meaning, Rich, Stairs, Top } from "./bits";
+import { confetti, Failed, Icon, Loading, Meaning, Nothing, Rich, Stairs, Top } from "./bits";
 import Match from "./Match";
 import Spell from "./Spell";
 import { Say } from "./Say";
@@ -61,7 +61,7 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
   if (!data) return <Loading />;
   if (id === "spell") return <Spell all={data} back="/s/vocabulary" />;
   if (id === "match") return <Match all={data} back="/s/vocabulary" />;
-  if (!list.length) return <div className="empty"><strong>{id === "today" ? "راجعت كل كلماتك، ارجع غدًا" : "لا توجد كلمات هنا"}</strong><Link className="btn c-violet" href="/s/vocabulary">رجوع</Link></div>;
+  if (!list.length) return <Nothing icon={id === "today" ? "check" : "book"} tone="violet" title={id === "today" ? "راجعت كل كلماتك، ارجع غدًا" : "لا توجد كلمات هنا"}><Link className="btn" href="/s/vocabulary">رجوع</Link></Nothing>;
   const back = /^\d+$/.test(id) && mode ? `/vocab/${id}` : "/s/vocabulary";
   if (mode === "cards") return <Cards key={id} list={list} back={back} />;
   if (mode === "quiz") return <Quiz key={id} list={list} all={data} back={back} />;
