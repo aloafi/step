@@ -6,9 +6,9 @@ const PARTS: [string, string][] = [
   ["heart", "M33 31c1 8 14 13 14 24 0 8-6 12-15 12s-15-4-15-12c0-7 6-9 8-15 2 3 4 4 6 4 0-5 0-9 2-13z"], ["spot", "M33 47c1 5 7 7 7 12 0 4-3 6.5-8 6.5s-8-2.5-8-6.5c0-4 3-5 4-8 1 1.5 2 2 3 2 0-2 1-4 2-6z"],
 ];
 /** With `n`, the number stands in the heart of the fire. */
-export default function Flame({ lit, n }: { lit: boolean; n?: number }) {
+export default function Flame({ lit, n, ice = false }: { lit: boolean; n?: number; /** a missed day that the shield saved */ ice?: boolean }) {
   return (
-    <span className={`flame ${lit ? "lit" : ""} ${n ? "with" : ""}`} aria-hidden="true">
+    <span className={`flame ${lit ? "lit" : ""} ${n ? "with" : ""} ${ice ? "ice" : ""}`} aria-hidden="true">
       {lit ? <><span className="ember" /><span className="ember" /><span className="ember" /></> : null}
       {PARTS.map(([c, d]) => (n && c === "spot" ? null : <svg key={c} className={c} viewBox="0 0 64 74"><path d={d} /></svg>))}
       {n ? <svg className="count" viewBox="0 0 64 74"><text x="32" y={[0, 62, 60.5, 58, 56.5][Math.min(4, String(n).length)]} textAnchor="middle" fontSize={[0, 36, 29, 23, 18][Math.min(4, String(n).length)]}>{n}</text></svg> : null}

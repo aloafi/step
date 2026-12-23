@@ -77,6 +77,8 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - The fire in the scene is a real volume; the method comes from THREE.Fire (MIT), credited in `public/licenses.txt`. The same scene shows every result (`Peak`) and the race of a duel.
 - `/admin` → المستخدمون lists the accounts.
 
+- `/duel`: the same questions for two friends behind a link (`private.duels`, `new_duel`, `get_duel`), then a race of two fires on the 3D stair (`Race`). It starts from ten fresh questions, or from a result ("تحدَّ صاحبك بنفس الأسئلة") with that result as the one to beat. Answers of the others show only after one's own run.
+- The streak has a shield (`private.streak`): in a row of three days or more, one missed day in any seven freezes instead of breaking it.
 - The listen button (`Dial`): a tap plays, pulling it right sets the speed (0.75 to 2). The pull shows itself on the first visits until it is tried once (`step-dial` on the device). The streak number stands inside the flame (`Flame n`).
 - Silent paced reading (`lead` in `voice.ts`, the arrow button above a passage): a light walks over the words at 100 to 240 words a minute. It plays nothing and costs nothing.
 - Today's road on the home page (`Road`): the daily challenge, ten practice answers, ten words, three old mistakes put right, then the flag of the exam day. Its numbers are `path` in `get_dashboard`.

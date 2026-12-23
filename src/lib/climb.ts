@@ -8,13 +8,13 @@ export type Climb = {
   /** a key was pressed */ poke(): void; /** something was wrong */ shake(): void; /** waiting for the answer */ hold(on: boolean): void;
   /** runs to the top, day breaks, the flag opens with this text */ summit(text: string): Promise<void>;
   /** climbs a share of the stair (0..1); the higher, the brighter the day */ reach(share: number, seconds?: number): Promise<void>;
-  /** a second, blue fire beside the first */ race(): void; /** one question of a race: whoever was right goes up two stairs */ round(mine: boolean, theirs: boolean): Promise<void>;
+  /** a second fire beside the first; the first is the one that will win, and `blue` says which of the two is blue */ race(blue: "first" | "second"): void; /** one question of a race: whoever was right goes up a stair */ round(first: boolean, second: boolean): Promise<void>;
   /** only drawn while it can be seen */ sleep(on: boolean): void;
   look(x: number, y: number): void; tick(ms: number): void; stop(): void;
 };
 
 const STEPS = 25, TURN = 0.31, R = 4.3, RISE = 0.47, TAU = Math.PI * 2;
-const VIEWS = { home: { a: -0.12, d: 9.2, up: 1.0, look: 2.5 }, form: { a: 0.2, d: 6.1, up: 1.35, look: 0.95 }, run: { a: 0.62, d: 8.4, up: 2.5, look: 0.6 }, top: { a: 0.1, d: 8.2, up: 1.0, look: 2.0 }, wide: { a: 0.34, d: 6.6, up: 1.25, look: 0.75 }, race: { a: 0.5, d: 7.8, up: 1.9, look: 0.7 } };
+const VIEWS = { home: { a: -0.12, d: 9.2, up: 1.0, look: 2.5 }, form: { a: 0.2, d: 6.1, up: 1.35, look: 0.95 }, run: { a: 0.62, d: 8.4, up: 2.5, look: 0.6 }, top: { a: 0.1, d: 8.2, up: 1.0, look: 2.0 }, wide: { a: 0.34, d: 6.6, up: 1.25, look: 0.75 }, race: { a: 0.5, d: 7.4, up: 1.9, look: 0.7 } };
 const COLORS: V3[] = [[0.345, 0.8, 0.01], [0.11, 0.69, 0.965], [1, 0.588, 0], [0.714, 0.569, 1], [1, 0.36, 0.4]];
 
 const HEAD = `#version 300 es
@@ -174,7 +174,7 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
   const angle = (i: number) => i * TURN, wide = (i: number) => (i >= STEPS - 1 ? 1.75 : 1), kick = new Float32Array(COUNT), kickV = new Float32Array(COUNT), heat = new Float32Array(COUNT), warm = new Float32Array(COUNT);
   let T = 0, dawn = 0, dawnTo = 0, size = 0.55, sizeTo = 0.55, sizeV = 0, squash = 1, squashV = 0, burst = -9, held = false, jolt = 0, unfurl = 0, unfurlTo = 0, born = 0;
   const hop = { from: 0, to: 0, k: 1, long: 0.42, last: 0 }, queue: { to: number; long: number }[] = []; let arrived: (() => void) | null = null;
-  const foe = { on: false, lane: 0, from: 0, to: 0, k: 1, long: 0.5, squash: 1, v: 0, drag: [0, 0, 0] as V3, at: null as V3 | null }, drag: V3 = [0, 0, 0]; let atWas: V3 | null = null;
+  const foe = { on: false, flip: false, left: false, lane: 0, from: 0, to: 0, k: 1, long: 0.5, squash: 1, v: 0, drag: [0, 0, 0] as V3, at: null as V3 | null }, drag: V3 = [0, 0, 0]; let atWas: V3 | null = null;
   let view = { ...VIEWS.home }, want = { ...VIEWS.home }, orbit = angle(0) + 1.25, height = 0, sx = 0, sy = 0, sxTo = 0, syTo = 0, lookX = 0, lookY = 0, lx = 0, ly = 0;
   const top = (i: number) => i * RISE + Math.sin(T * 0.9 + i * 1.7) * 0.035 + kick[i], risen = (i: number) => { const k = Math.max(0, (T - 0.25 - i * 0.055) / 0.7); return k >= 1 ? 1 : k <= 0 ? 0.0001 : 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2; };
   const land = (i: number) => { warm[i] = 1; kickV[i] -= 2.1; squashV -= 7.5; burst = T; opt.onStep?.(i); };
@@ -205,9 +205,9 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
   const foeAt = (): { p: V3; s: number } => { const e = foe.k, i = mix(foe.from, foe.to, e), a = angle(i), long = Math.abs(foe.to - foe.from) || 1, y = e < 1 ? mix(top(foe.from), top(foe.to), e) + Math.sin(Math.PI * e) * (0.5 + 0.16 * long) : top(foe.to), r = R + foe.lane; return { p: [Math.cos(a) * r, y + 0.02, Math.sin(a) * r], s: i }; };
 
   function draw(snap = false) {
-    fit(); const f = fireAt(), g = foe.on ? foeAt() : null, a = angle(g ? (f.s + g.s) / 2 : f.s), mid = g ? (f.p[1] + g.p[1]) / 2 : f.p[1];
+    fit(); const f = fireAt(), g = foe.on ? foeAt() : null, pair = g && !foe.left ? g : null, a = angle(pair ? (f.s + pair.s) / 2 : f.s), mid = pair ? (f.p[1] + pair.p[1]) / 2 : f.p[1];
     orbit = snap ? a + view.a : mix(orbit, a + view.a + lx * 0.16, hop.k < 1 || queue.length ? 0.075 : 0.05); height = snap ? mid : mix(height, mid, 0.085);
-    const tall = h / w, far = (view.d + (g ? Math.abs(f.s - g.s) * 0.42 : 0)) * (tall > 1.2 ? 1.08 : tall < 0.75 ? 0.92 : 1), D = R + far, pull = 0.62;
+    const tall = h / w, far = (view.d + (pair ? Math.abs(f.s - pair.s) * 0.62 : 0)) * (tall > 1.2 ? 1.08 : tall < 0.75 ? 0.92 : 1), D = R + far, pull = 0.62;
     const eye: V3 = [Math.cos(orbit) * D, height + view.up + ly * 0.5, Math.sin(orbit) * D], to: V3 = [Math.cos(a) * R * pull, height + view.look, Math.sin(a) * R * pull];
     const fw = norm([to[0] - eye[0], to[1] - eye[1], to[2] - eye[2]]), rt = norm(cross(fw, [0, 1, 0])), up = cross(rt, fw), F = 1 / Math.tan((tall > 1.2 ? 25 : 21) * (Math.PI / 180)), n = 0.1, z = 80;
     const V = new Float32Array([rt[0], up[0], -fw[0], 0, rt[1], up[1], -fw[1], 0, rt[2], up[2], -fw[2], 0, -(rt[0] * eye[0] + rt[1] * eye[1] + rt[2] * eye[2]), -(up[0] * eye[0] + up[1] * eye[1] + up[2] * eye[2]), fw[0] * eye[0] + fw[1] * eye[1] + fw[2] * eye[2], 1]);
@@ -234,8 +234,8 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
     // light around the fire, then the fire, then its sparks
     gl!.enable(gl!.BLEND); gl!.blendFunc(gl!.ONE, gl!.ONE); gl!.depthMask(false);
     const glow = (at: V3, s: number, c: V3, k: number) => { gl!.useProgram(P.glow.p); gl!.bindVertexArray(none); gl!.uniformMatrix4fv(P.glow.u("vp"), false, vp); gl!.uniform3fv(P.glow.u("at"), at); gl!.uniform3fv(P.glow.u("rt"), rt); gl!.uniform3fv(P.glow.u("up"), up); gl!.uniform1f(P.glow.u("size"), s); gl!.uniform4f(P.glow.u("tint"), c[0], c[1], c[2], k); gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4); };
-    glow([f.p[0] - fw[0] * 0.2, f.p[1] + 0.55 * big, f.p[2] - fw[2] * 0.2], 3.1 * big * (1 + 0.03 * Math.sin(T * 9)), [1, 0.46, 0.12], 0.62 * (1 - dawn * 0.6));
-    if (g) glow([g.p[0] - fw[0] * 0.2, g.p[1] + 0.55 * big, g.p[2] - fw[2] * 0.2], 2.7 * big, [0.12, 0.5, 1], 0.55 * (1 - dawn * 0.6));
+    glow([f.p[0] - fw[0] * 0.2, f.p[1] + 0.55 * big, f.p[2] - fw[2] * 0.2], 3.1 * big * (1 + 0.03 * Math.sin(T * 9)), foe.flip ? [0.12, 0.5, 1] : [1, 0.46, 0.12], 0.62 * (1 - dawn * 0.6));
+    if (g) glow([g.p[0] - fw[0] * 0.2, g.p[1] + 0.55 * big, g.p[2] - fw[2] * 0.2], 2.7 * big, foe.flip ? [1, 0.46, 0.12] : [0.12, 0.5, 1], 0.55 * (1 - dawn * 0.6));
     const summitA = angle(STEPS - 1); glow([Math.cos(summitA) * R, (STEPS - 1) * RISE + 0.8, Math.sin(summitA) * R], 3.4, [0.35, 0.9, 0.3], 0.5 * (1 - dawn) * ease((T - 1.4) / 1) * (0.85 + 0.15 * Math.sin(T * 1.6)));
     gl!.depthMask(true); gl!.disable(gl!.BLEND);
     if (g && opt.onTips) opt.onTips([f, g].map(({ p }) => { const y = p[1] + 1.55 * big, v = [0, 1, 3].map((r) => vp[r] * p[0] + vp[4 + r] * y + vp[8 + r] * p[2] + vp[12 + r]); return { x: v[0] / v[2] / 2 + 0.5, y: 0.5 - v[1] / v[2] / 2 }; }));
@@ -247,7 +247,7 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
     }
     gl!.enable(gl!.BLEND); gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA); gl!.depthMask(false); gl!.enable(gl!.CULL_FACE);
     gl!.useProgram(P.fire.p); gl!.bindVertexArray(none); gl!.uniformMatrix4fv(P.fire.u("vp"), false, vp); gl!.uniform3fv(P.fire.u("eye"), eye); gl!.uniform1f(P.fire.u("rich"), scale > 0.7 ? 1 : 0); gl!.bindTexture(gl!.TEXTURE_3D, fog);
-    for (const who of g ? [g, f] : [f]) { const st = who === g ? Math.max(0.55, Math.min(1.5, foe.squash)) : st0, side = big * 0.98 / Math.sqrt(st), d = who === g ? foe.drag : drag; gl!.uniform1f(P.fire.u("blue"), who === g ? 1 : 0); gl!.uniform3f(P.fire.u("at"), who.p[0], who.p[1] - 0.03, who.p[2]); gl!.uniform3f(P.fire.u("sq"), side, big * st * 0.98, side); gl!.uniform3fv(P.fire.u("drag"), d); gl!.uniform1f(P.fire.u("t"), T * (held ? 1.8 : 1) + (who === g ? 7.3 : 0)); gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 14); }
+    for (const who of g ? [g, f] : [f]) { const st = who === g ? Math.max(0.55, Math.min(1.5, foe.squash)) : st0, side = big * 0.98 / Math.sqrt(st), d = who === g ? foe.drag : drag; gl!.uniform1f(P.fire.u("blue"), g && (who === g) !== foe.flip ? 1 : 0); gl!.uniform3f(P.fire.u("at"), who.p[0], who.p[1] - 0.03, who.p[2]); gl!.uniform3f(P.fire.u("sq"), side, big * st * 0.98, side); gl!.uniform3fv(P.fire.u("drag"), d); gl!.uniform1f(P.fire.u("t"), T * (held ? 1.8 : 1) + (who === g ? 7.3 : 0)); gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 14); }
     gl!.disable(gl!.CULL_FACE); gl!.blendFunc(gl!.ONE, gl!.ONE); gl!.depthMask(true); gl!.disable(gl!.BLEND);
     gl!.enable(gl!.BLEND); gl!.depthMask(false); gl!.useProgram(P.dot.p); gl!.bindVertexArray(dots); gl!.uniformMatrix4fv(P.dot.u("vp"), false, vp); gl!.uniform3fv(P.dot.u("at"), f.p); gl!.uniform1f(P.dot.u("t"), T); gl!.uniform1f(P.dot.u("burst"), burst); gl!.uniform1f(P.dot.u("fire"), big); gl!.uniform1f(P.dot.u("px"), h * F * 0.5);
     for (const dust of [1, 0]) { gl!.uniform1f(P.dot.u("dust"), dust); gl!.drawArrays(gl!.POINTS, 0, DOTS); } gl!.depthMask(true); gl!.disable(gl!.BLEND);
@@ -276,11 +276,11 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
     poke() { squashV += 3.2; burst = T; }, shake() { jolt = 1; sizeTo = Math.max(0.42, sizeTo * 0.8); }, hold(on) { held = on; },
     look(x, y) { lookX = x; lookY = y; },
     sleep(on) { if (on !== asleep) { asleep = on; seen(); } },
-    race() { foe.on = true; if (calm) { foe.lane = 0.46; again(); } },
-    round(mine, theirs) {
-      if (mine) { const n = Math.min(STEPS - 1, hop.to + 2); if (calm) { hop.to = n; settle(); } else { hop.from = hop.last; hop.to = n; hop.long = 0.46; hop.k = 0; squashV += 5; warm[n - 1] = 1; } } else jolt = 0.6;
-      if (theirs) { foe.from = foe.to; foe.to = Math.min(STEPS - 1, foe.to + 2); warm[foe.to - 1] = 1; if (calm) { foe.k = 1; warm[foe.to] = 1; } else { foe.long = 0.5; foe.k = 0; foe.v += 5; } }
-      dawnTo = Math.max(hop.to, foe.to) / 34; if (calm) again(); return new Promise((ok) => setTimeout(ok, calm ? 420 : 640));
+    race(blue) { foe.on = true; foe.flip = blue === "first"; if (calm) { foe.lane = 0.46; again(); } },
+    round(first, second) {
+      if (first) { const n = Math.min(STEPS - 1, hop.to + 1); if (calm) { hop.to = n; settle(); } else { hop.from = hop.last; hop.to = n; hop.long = 0.46; hop.k = 0; squashV += 5; } } else jolt = 0.6;
+      if (second) { foe.from = foe.to; foe.to = Math.min(STEPS - 1, foe.to + 1); if (calm) { foe.k = 1; warm[foe.to] = 1; } else { foe.long = 0.5; foe.k = 0; foe.v += 5; } }
+      dawnTo = Math.max(hop.to, foe.to) / 30; if (calm) again(); return new Promise((ok) => setTimeout(ok, calm ? 420 : 600));
     },
     reach(share, seconds = 2.2) {
       const n = Math.round(Math.max(0, Math.min(1, share)) * (STEPS - 1)), from = hop.to, by = n - from; dawnTo = Math.max(0, share * 1.15 - 0.15); sizeTo = mix(0.6, 1.0, share);
@@ -290,13 +290,13 @@ export function climb(canvas: HTMLCanvasElement, opt: { still?: boolean; manual?
     },
     summit(text) {
       tex ??= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cloth(text)); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-      held = false; dawnTo = 1; sizeTo = 1.05;
+      held = false; dawnTo = 1; sizeTo = 1.05; foe.left = true;
       if (calm) { dawn = 1; unfurl = unfurlTo = 1; queue.length = 0; hop.to = STEPS - 1; settle(); want = { ...VIEWS.top }; sx = sxTo = 0; sy = syTo = 0.13; still(); return Promise.resolve(); }
       const start = queue.length ? queue[queue.length - 1].to : hop.to, n = STEPS - 1 - start; if (!n) { want = { ...VIEWS.top }; syTo = 0.13; unfurlTo = 1; return Promise.resolve(); } for (let i = start + 1; i < STEPS; i++) { const k = (i - start) / n; queue.push({ to: i, long: 0.078 + 0.16 * Math.max(0, 1 - k * 5) + (i === STEPS - 1 ? 0.34 : 0.10 * Math.max(0, k * 5 - 4)) }); }
       want = { ...VIEWS.run }; sxTo = 0; syTo = 0.12;
       return new Promise((ok) => { arrived = () => { want = { ...VIEWS.top }; syTo = 0.13; unfurlTo = 1; ok(); }; });
     },
-    tick(ms) { let left = ms / 1000; while (left > 0) { const s = Math.min(left, 1 / 60); move(s); left -= s; if (left > 0) { const f = fireAt(), g = foe.on ? foeAt() : null, a = angle(g ? (f.s + g.s) / 2 : f.s); orbit = mix(orbit, a + view.a + lx * 0.16, hop.k < 1 || queue.length ? 0.075 : 0.05); height = mix(height, g ? (f.p[1] + g.p[1]) / 2 : f.p[1], 0.085); } } draw(); },
+    tick(ms) { let left = ms / 1000; while (left > 0) { const s = Math.min(left, 1 / 60); move(s); left -= s; if (left > 0) { const f = fireAt(), g = foe.on && !foe.left ? foeAt() : null, a = angle(g ? (f.s + g.s) / 2 : f.s); orbit = mix(orbit, a + view.a + lx * 0.16, hop.k < 1 || queue.length ? 0.075 : 0.05); height = mix(height, g ? (f.p[1] + g.p[1]) / 2 : f.p[1], 0.085); } } draw(); },
     stop() { off = true; clearTimeout(redraw); cancelAnimationFrame(id); document.removeEventListener("visibilitychange", seen); removeEventListener("resize", size1); canvas.removeEventListener("webglcontextlost", lost); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 }

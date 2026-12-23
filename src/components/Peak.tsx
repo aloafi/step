@@ -26,7 +26,7 @@ export default function Peak({ score, say, party }: { score: number; say: string
     <div ref={box} className={`peak ${on ? "on" : ""} ${flat ? "flat" : ""} ${end ? "end" : ""}`}>
       <canvas ref={cv} aria-hidden="true" />
       {spot ? <div className="spot-fire" aria-hidden="true" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, "--w": `${Math.round(spot.tall * 0.86)}px` } as React.CSSProperties}><Flame lit /></div> : null}
-      {flat ? <Stairs value={score / 100} /> : null}
+      {flat ? <><img className="night" src="/figures/gate-night.webp" alt="" /><Stairs value={score / 100} /></> : null}
       <b aria-label={`${score}%`} dir="ltr">{n}<small>%</small></b><p>{say}</p>
     </div>
   );

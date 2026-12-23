@@ -35,7 +35,7 @@ function useRun(to: number) {
 export default function Progress({ d, catalog }: { d: Dashboard | null | undefined; catalog: Catalog }) {
   const week = d?.week ?? [0, 0, 0, 0, 0, 0, 0], most = Math.max(...week, 1);
   const today = new Date(Date.now() + 3 * 3600e3).getUTCDay(); // the streak follows Riyadh days
-  const lit = !!d?.today, streak = d?.streak ?? 0, solved = d?.solved ?? 0, right = solved ? (d?.correct ?? 0) / solved : 0;
+  const lit = !!d?.today, streak = d?.streak ?? 0, ice = d?.ice ?? [], frozen = !lit && ice.includes(1), solved = d?.solved ?? 0, right = solved ? (d?.correct ?? 0) / solved : 0;
   // rounded, but never 100% while there is a mistake
   const percent = right < 1 ? Math.min(99, Math.round(right * 100)) : 100;
   const total = catalog.models.reduce((a, m) => a + m.q, 0);
@@ -53,16 +53,16 @@ export default function Progress({ d, catalog }: { d: Dashboard | null | undefin
       <div>
         <div className="streak">
           <div className="top-line">
-            <Flame lit={lit} n={streak} />
+            <Flame lit={lit} n={streak} ice={frozen} />
             {streak ? <span className="sr">{streak}</span> : null}
           </div>
           {streak ? <strong>{run(streak)}</strong> : null}
-          <p>{lit ? "سلسلتك محفوظة اليوم" : streak ? "حل سؤالًا اليوم حتى لا تنقطع" : "حل سؤالًا وابدأ سلسلتك"}</p>
+          <p>{lit ? "سلسلتك محفوظة اليوم" : frozen ? "تجمّدت سلسلتك، حل سؤالًا وتذوب" : streak ? "حل سؤالًا اليوم حتى لا تنقطع" : "حل سؤالًا وابدأ سلسلتك"}</p>
         </div>
         <ol className="week" aria-label="إجاباتك في آخر سبعة أيام">
-          {week.map((n, i) => { const day = DAYS[(today + i + 1) % 7], now = i === 6; return (
-            <li key={i} className={`${n ? "on" : ""} ${now ? "now" : ""}`} style={{ "--i": i } as React.CSSProperties} aria-label={`${now ? "اليوم" : day[1]}: ${n}`}>
-              <span className="slot">{n || null}<i style={n ? { height: `${16 + (n / most) * 62}%` } : undefined} /></span>{now ? "اليوم" : day[0]}
+          {week.map((n, i) => { const day = DAYS[(today + i + 1) % 7], now = i === 6, iced = !n && ice.includes(6 - i); return (
+            <li key={i} className={`${n ? "on" : ""} ${now ? "now" : ""} ${iced ? "iced" : ""}`} style={{ "--i": i } as React.CSSProperties} aria-label={`${now ? "اليوم" : day[1]}: ${iced ? "محمي" : n}`}>
+              <span className="slot">{iced ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" /></svg> : n || null}<i style={n ? { height: `${16 + (n / most) * 62}%` } : undefined} /></span>{now ? "اليوم" : day[0]}
             </li>
           ); })}
         </ol>

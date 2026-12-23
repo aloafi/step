@@ -5,6 +5,7 @@ import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { bloom } from "@/lib/bloom";
 import { count, Icon, Stairs, Top } from "./bits";
 import Account from "./Account";
+import Flame from "./Flame";
 import Install from "./Install";
 import Progress from "./Progress";
 import Road from "./Road";
@@ -50,6 +51,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
       <Link className="mock-card daily-card" href="/daily" onClick={bloom}><b>تحدي اليوم</b><span className="mini-10" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} className={d?.daily ? (d.daily[i] === "1" ? "yes" : "no") : ""} style={{ "--i": i } as React.CSSProperties} />)}</span><span>{d?.daily ? `${[...d.daily].filter((x) => x === "1").length} من 10` : "10 أسئلة"}</span></Link>
       <Link className="mock-card" href="/mock" onClick={bloom}><b>اختبار محاكي</b><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="32" r="22" /><path d="M30 4v6M47 12l3-3" /><path className="hand" d="M30 32V18" /></svg><span>بمؤقّت</span></Link>
       </div>
+      <Link className="dare" href="/duel" prefetch={false}><span aria-hidden="true"><Flame lit /><i className="blue"><Flame lit /></i></span><b>تحدَّ صاحبك</b></Link>
       <div className="links">
         {d?.last ? <Link className="linkbar c-green" href="/quick"><span>تدريب سريع</span><span>يركز على نقاط ضعفك</span></Link> : null}
         {d ? <Link className="linkbar c-orange" href="/repeated"><span>الأكثر تكرارًا</span><span>بين النماذج</span></Link> : null}
