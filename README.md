@@ -69,6 +69,11 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/vocab/spell`: hear a word and build it from its letters. `/medals`: nine medals with three metals each, counted by `get_medals`; what was already seen is remembered on the device.
 
 - A mistake answered right once leaves the list, comes back once after three days (`again`), and closes with a second right answer (`private.open_mistakes`).
+
+- `questions.clue` is the one sentence of the passage that holds the answer (0021, 0022): matched by a script, then read one by one, and always a copy of the source. It is sent only with the answer. After a question is answered the passage turns to it; questions without a single clear sentence have none.
+- `/find` ("أين الجواب؟"): five passages; the student taps the sentence that holds the answer, and only then sees the options (`get_hunt`, `Hunt`). Answers count like any other.
+- Passages start a new line at the source's own paragraph numbers (`passageLines`), and the paragraph a question names lights up. Words of the Synonyms lists open inside passages (`Known`); a word that is mostly used in another sense there is left out.
+
 ## Accounts
 - A visitor's progress sits behind a random key in the browser, as before. An account (`private.accounts`) points at that progress; every device that signs in gets its own key (`private.device_keys`), and what was done on the device before joins the account (`private.merge`).
 - Opening an account goes to the `account` edge function (it checks, limits by address and creates the user in Supabase Auth); signing in goes straight to Supabase Auth, then `account_open`. The site is told nothing about passwords.

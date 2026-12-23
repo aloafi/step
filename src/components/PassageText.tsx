@@ -51,7 +51,7 @@ export default function PassageText({ p, tone, page = false, clue, paras, look, 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {p.figs.map((f) => <figure key={f.src}><img src={f.src} width={f.w} height={f.h} alt={`رسم من المصدر، صفحة ${f.page}`} /></figure>)}
           {lines.map((l, i) => {
-            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={`${voice.key === `${id}.${i}.${k}` ? "saying" : ""} ${clue && t.trim() === clue ? "clue" : ""}`}><Rich text={t} words /></span>);
+            const inner = l.bits.map((t, k) => <span key={k} data-say={`${id}.${i}.${k}`} className={`${voice.key === `${id}.${i}.${k}` ? "saying" : ""} ${clue && t.includes(clue) ? "clue" : ""}`}><Rich text={t} words /></span>);
             return l.head ? <h3 key={i}>{inner}</h3> : <p key={i}>{l.n ? <i className={`pn ${paras?.includes(l.n) && lines.filter((x) => x.n === l.n).length === 1 ? "on" : ""}`} aria-label={`paragraph ${l.n}`}>{l.n}</i> : null}{inner}</p>;
           })}
         </article>

@@ -35,7 +35,7 @@ export default function Hunt() {
   };
   const tap = (key: string, bit: string) => {
     if (found || miss.includes(key)) return;
-    if (bit.trim() === q.clue) { sound.good(miss.length ? 1 : run + 1); try { navigator.vibrate?.(12); } catch {} return reach("self"); }
+    if (bit.includes(q.clue)) { sound.good(miss.length ? 1 : run + 1); try { navigator.vibrate?.(12); } catch {} return reach("self"); }
     const n = [...miss, key]; setMiss(n); sound.bad(); try { navigator.vibrate?.([18, 50, 18]); } catch {}
     if (n.length >= TRIES) reach("shown"); else if (n.length >= 2) setNear(true);
   };
@@ -56,7 +56,7 @@ export default function Hunt() {
     catch { setBusy(false); setErr("تعذّر الاتصال، أعد المحاولة"); }
   };
 
-  const home = lines.findIndex((l) => l.bits.some((b) => b.trim() === q.clue)), state = rev ? (rev.c ? "good" : "bad") : "";
+  const home = lines.findIndex((l) => l.bits.some((b) => b.includes(q.clue))), state = rev ? (rev.c ? "good" : "bad") : "";
   return (
     <div className={`player c-blue hunt ${found ? "found" : ""}`}>
       <header className="ptop">
@@ -69,7 +69,7 @@ export default function Hunt() {
       <main className="hunt-text"><article key={p.id} className={`reading ${near && !found ? "near" : ""}`} lang="en" ref={text}>
         {lines.map((l, a) => {
           if (l.head) return <h3 key={a}><Rich text={l.bits.join("")} /></h3>;
-          return <p key={a} className={a === home ? "home" : ""}>{l.n ? <i className="pn">{l.n}</i> : null}{l.bits.map((b, k) => { const key = `${a}.${k}`, it = b.trim() === q.clue;
+          return <p key={a} className={a === home ? "home" : ""}>{l.n ? <i className="pn">{l.n}</i> : null}{l.bits.map((b, k) => { const key = `${a}.${k}`, it = b.includes(q.clue);
             return <span key={k} role="button" tabIndex={found ? -1 : 0} className={`${found && it ? "clue" : ""} ${miss.includes(key) ? "no" : ""}`} onClick={() => tap(key, b)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(key, b); } }}><Rich text={b} /></span>; })}</p>;
         })}
       </article></main>

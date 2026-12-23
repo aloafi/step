@@ -15,7 +15,7 @@ export function sentences(t: string): string[] {
   const out: string[] = [];
   for (const x of t.match(/[^.!?]*[.!?]+["\u201d\u2019)\]]*\s*|[^.!?]+$/g) ?? [t]) {
     const last = out[out.length - 1];
-    if (last !== undefined && (last.length < 25 || /^[a-z\d,;)]/.test(x) || (last.split("[u]").length !== last.split("[/u]").length))) out[out.length - 1] = last + x; else out.push(x);
+    if (last !== undefined && (last.length < 25 || (/(?:^|[\s(])[A-Z]\.$/.test(last) && /^[A-Z]\./.test(x)) || /^[a-z\d,;)]/.test(x) || (last.split("[u]").length !== last.split("[/u]").length))) out[out.length - 1] = last + x; else out.push(x);
   }
   return out;
 }
