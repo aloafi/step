@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
+import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { SKILLS } from "@/lib/skills";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
@@ -205,6 +206,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const state = !rev || q.type === "open" ? "" : !rev.ok ? "wait" : rev.c ? "good" : "bad";
   // on a phone the passage is behind the question; this turns to it, at the sentence
   const proof = rich && rev?.clue ? <button type="button" className="rule-btn proof" onClick={() => turn("p")}><Icon name="eye" size={18} />من القطعة</button> : null;
+  // two long options that part ways in a word or a comma: the place is marked in both
+  const apart = rev?.ok && rev.c === false && pick && rev.a ? differ(q.opts.find((o) => o.l === pick)?.t ?? "", q.opts.find((o) => o.l === rev.a)?.t ?? "") : null;
   const right = rev?.a ? q.opts.find((o) => o.l === rev.a)?.t : null;
   return (
     <div className={`player c-${tone}`} data-tab={rich ? tab : "q"}>
@@ -236,7 +239,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
             <div className="opts" role="radiogroup" aria-label="الخيارات">
               {q.opts.map((o, k) => (
                 <Choice key={o.l} label={o.l} locked={!!rev} out={!rev && !!ruled[q.id]?.includes(o.l)} onOut={(v) => strike(q.id, o.l, v)}><button type="button" role="radio" aria-checked={pick === o.l} disabled={!!rev} onClick={() => void choose(o.l)}
-                  className={`opt ${nudge && k === q.opts.length - 1 && !rev ? "nudge" : ""} ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{rev?.a === o.l ? <Icon name="check" size={18} /> : rev && rev.ok && pick === o.l ? <Icon name="cross" size={18} /> : o.l}</kbd><span dir="auto" data-say={`${q.id}.${o.l}`}><Rich text={o.t} words /></span></button></Choice>
+                  className={`opt ${nudge && k === q.opts.length - 1 && !rev ? "nudge" : ""} ${rev?.a === o.l ? "right" : rev && rev.ok && pick === o.l ? "wrong" : ""}`}><kbd>{rev?.a === o.l ? <Icon name="check" size={18} /> : rev && rev.ok && pick === o.l ? <Icon name="cross" size={18} /> : o.l}</kbd><span dir="auto" data-say={`${q.id}.${o.l}`}><Rich text={o.t} words signs={apart ? (o.l === rev?.a ? apart[1] : o.l === pick ? apart[0] : undefined) : undefined} /></span></button></Choice>
               ))}
               {nudge && !rev ? <p className="hint" dir="rtl">اسحب أي خيار لاستبعاده</p> : null}
             </div>
@@ -254,7 +257,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {state ? (
             <div className="msg">
               <strong>{state !== "wait" ? <Icon name={state === "good" ? "check" : "cross"} /> : null}{state === "good" ? <>صحيح{run.current >= 3 ? <em>{run.current} متتالية</em> : null}</> : state === "bad" ? "الإجابة الصحيحة" : "لا توجد إجابة مؤكدة في المصدر"}</strong>
-              {state === "bad" ? <p><bdi>{rev?.a}. {right}</bdi></p> : null}
+              {state === "bad" ? <p className={(right?.length ?? 0) > 44 ? "sr" : undefined}><bdi>{rev?.a}. {right}</bdi></p> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
               <span className="more">{proof}{!exam && q.s && SKILLS[q.s] ? <button type="button" className={`rule-btn ${state === "bad" ? "hey" : ""}`} onClick={() => setRule(true)}><Icon name="bulb" size={18} /><bdi>{SKILLS[q.s].name}</bdi></button> : null}<Report key={q.id} id={q.id} /></span>

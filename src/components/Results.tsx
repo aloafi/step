@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { lastLoose, results, student, useLoad } from "@/lib/api";
+import { differ } from "@/lib/differ";
 import { makeDuel, nick } from "@/lib/duel";
 import { SKILLS } from "@/lib/skills";
 import { SECTIONS, type Result } from "@/lib/types";
@@ -44,12 +45,12 @@ export default function Results({ id, order = [] }: { id: string; order?: string
       {focus && focus[1] >= 2 ? <Link className="focus" href={`/train?s=${focus[0]}`}><Icon name="target" size={26} /><span>أكثر أخطائك هنا في<b dir="auto">{SKILLS[focus[0]].name}</b></span><em>تدرّب</em></Link> : null}
       <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>
       {items.map((q) => {
-        const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;
+        const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at, apart = mine && right && q.c === false && q.a ? differ(mine.t, right) : null;
         return (
           <article className="item" key={q.id}>
             <p className="q" dir="auto"><Rich text={q.text} signs={q.signs} /></p>
-            {mine && q.c === false ? <p className="line r"><Icon name="cross" size={18} /><span dir="auto">{mine.t}</span></p> : null}
-            {right ? <p className="line g"><Icon name="check" size={18} /><span dir="auto">{right}</span></p> : <p dir="rtl">لا توجد إجابة مؤكدة في المصدر</p>}
+            {mine && q.c === false ? <p className="line r"><Icon name="cross" size={18} /><span dir="auto"><Rich text={mine.t} signs={apart?.[0]} /></span></p> : null}
+            {right ? <p className="line g"><Icon name="check" size={18} /><span dir="auto"><Rich text={right} signs={apart?.[1]} /></span></p> : <p dir="rtl">لا توجد إجابة مؤكدة في المصدر</p>}
             {q.clue ? <blockquote className="from" lang="en" dir="ltr"><Rich text={q.clue} /></blockquote> : null}
             {q.src ? <p className="src-note" dir="rtl">{q.src}</p> : null}
           </article>
