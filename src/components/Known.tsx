@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { knownWords, loadWords, rateWord } from "@/lib/api";
+import { keepWord, knownWords, loadMine, loadWords, rateWord } from "@/lib/api";
+import type { look } from "@/lib/gloss";
 import type { Word } from "@/lib/types";
 import { sound } from "@/lib/sound";
 import { useVoice } from "@/lib/voice";
@@ -12,10 +13,12 @@ import { Say } from "./Say";
 const SKIP = new Set("but also so enough head paper marked individual abandoned acidic assure breaking complete compound concentrated concluded cure desirable device dramatic exposed extinction function greedy gross introduces liability major principle reports risk suffer suffered synthetic".split(" "));
 const bare = (t: string) => t.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, "");
 
-/** Words of the Synonyms lists, found inside a passage: a dotted line under the word, and its synonym when it is tapped. The source's own pairs, nothing is guessed. */
-export default function Known({ box, hold }: { box: React.RefObject<HTMLElement | null>; /** words of the question on screen stay closed until it is answered */ hold: string }) {
-  const [all, setAll] = useState<Word[] | null>(knownWords()), [open, setOpen] = useState<{ w: Word; x: number; y: number; below: boolean } | null>(null), [kept, setKept] = useState<string[]>([]);
-  const reading = !!useVoice().group;
+/** Words inside a passage open when they are tapped. Those of the Synonyms lists carry a dotted line and show the source's own synonym; the other hard ones show their Arabic meaning, written by AI and marked so. Both can be kept for later. */
+export default function Known({ box, hold, used }: { box: React.RefObject<HTMLElement | null>; /** words of the question on screen stay closed until it is answered */ hold: string; /** a word was opened */ used?: () => void }) {
+  const [all, setAll] = useState<Word[] | null>(knownWords()), [open, setOpen] = useState<{ w: Word; ex?: string; x: number; y: number; below: boolean } | null>(null), [kept, setKept] = useState<string[]>([]), [gloss, setGloss] = useState<{ look: typeof look } | null>(null);
+  const told = useRef(used); told.current = used;
+  const reading = !!useVoice().group?.startsWith("p:"); // the passage itself, not the word in the bubble
+  useEffect(() => { const t = setTimeout(() => void import("@/lib/gloss").then((m) => setGloss({ look: m.look }), () => {}), 500); void loadMine().then((l) => setKept((k) => [...k, ...l.map((w) => w.id)]), () => {}); return () => clearTimeout(t); }, []);
   useEffect(() => { if (all) return; const t = setTimeout(() => void loadWords().then(setAll, () => {}), 600); return () => clearTimeout(t); }, [all]);
   useEffect(() => {
     const root = box.current; if (!all || !root) return;
@@ -25,15 +28,26 @@ export default function Known({ box, hold }: { box: React.RefObject<HTMLElement 
       const k = bare(el.textContent ?? ""); if (!list.has(k) || held.has(k) || met.has(k)) continue;
       met.add(k); el.classList.add("kn"); el.tabIndex = 0; el.setAttribute("role", "button"); marked.push(el);
     }
-    const show = (el: HTMLElement) => {
-      const w = list.get(bare(el.textContent ?? "")); if (!w) return;
-      const r = el.getBoundingClientRect(), below = r.top < 170;
-      setOpen({ w, x: Math.min(innerWidth - 148, Math.max(148, r.left + r.width / 2)), y: below ? r.bottom + 12 : r.top - 10, below });
+    // the meaning of any other hard word, unless the question on screen is about it or the voice is reading (a tap then moves the reading)
+    const meaning = (el: HTMLElement): Word | null => {
+      if (reading || !gloss) return null; const k = bare(el.textContent ?? ""), g = held.has(k) ? null : gloss.look(k);
+      return g && !held.has(g.base) ? { id: `my:${g.base}`, w: g.base, s: g.ar, ar: null, ai: true, lvl: 0, x: 0, seen: false } : null;
     };
-    const tap = (e: Event) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".kn"); if (!el || (e instanceof KeyboardEvent && e.key !== "Enter" && e.key !== " ")) return; e.preventDefault(); e.stopPropagation(); show(el); };
-    root.addEventListener("click", tap); root.addEventListener("keydown", tap);
-    return () => { root.removeEventListener("click", tap); root.removeEventListener("keydown", tap); for (const el of marked) { el.classList.remove("kn"); el.removeAttribute("tabindex"); el.removeAttribute("role"); } setOpen(null); };
-  }, [all, box, hold, reading]);
+    const show = (el: HTMLElement) => {
+      const known = el.classList.contains("kn") ? list.get(bare(el.textContent ?? "")) : undefined, w = known ?? meaning(el); if (!w) return;
+      for (const x of root.querySelectorAll(".asked")) x.classList.remove("asked"); el.classList.add("asked");
+      const r = el.getBoundingClientRect(), below = r.top < 170;
+      told.current?.();
+      setOpen({ w, ex: known ? undefined : el.closest("[data-say]")?.textContent?.trim(), x: Math.min(innerWidth - 148, Math.max(148, r.left + r.width / 2)), y: below ? r.bottom + 12 : r.top - 10, below });
+    };
+    const tap = (e: Event) => { const el = (e.target as HTMLElement).closest<HTMLElement>("p .w"); if (!el || getSelection()?.toString() || !(el.classList.contains("kn") || meaning(el)) || (e instanceof KeyboardEvent && e.key !== "Enter" && e.key !== " ")) return; e.preventDefault(); e.stopPropagation(); show(el); };
+    // under a mouse the word shows that it can be asked
+    const over = (e: Event) => { const el = (e.target as HTMLElement).closest<HTMLElement>("p .w"); if (el && !el.classList.contains("can") && meaning(el)) el.classList.add("can"); };
+    const mouse = matchMedia("(hover: hover)").matches;
+    root.addEventListener("click", tap); root.addEventListener("keydown", tap); if (mouse) root.addEventListener("pointerover", over);
+    return () => { root.removeEventListener("click", tap); root.removeEventListener("keydown", tap); root.removeEventListener("pointerover", over); for (const el of root.querySelectorAll(".can, .asked")) el.classList.remove("can", "asked"); for (const el of marked) { el.classList.remove("kn"); el.removeAttribute("tabindex"); el.removeAttribute("role"); } setOpen(null); };
+  }, [all, box, hold, reading, gloss]);
+  useEffect(() => { if (!open) box.current?.querySelector(".asked")?.classList.remove("asked"); }, [open, box]);
   // a tap anywhere else, a scroll or Escape closes it
   useEffect(() => {
     if (!open) return;
@@ -43,11 +57,12 @@ export default function Known({ box, hold }: { box: React.RefObject<HTMLElement 
     return () => { clearTimeout(t); removeEventListener("pointerdown", off); removeEventListener("scroll", off, { capture: true }); removeEventListener("keydown", off); };
   }, [open]);
   if (!open) return null;
-  const { w } = open, has = kept.includes(w.id);
+  const { w, ex } = open, has = kept.includes(w.id), own = w.id.startsWith("my:");
+  const keep = () => { if (own) void keepWord(w.w, true, ex).catch(() => setKept((k) => k.filter((x) => x !== w.id))); else rateWord(w, false); setKept((k) => [...k, w.id]); sound.good(1); };
   return createPortal(
-    <div key={w.id} className={`syn ${open.below ? "below" : ""}`} role="dialog" aria-label={`مرادف ${w.w}`} style={{ left: open.x, top: open.y }}>
-      <Say id={`syn.${w.id}`} pieces={[{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }]} />
-      <span><b dir="ltr">{w.s}</b>{w.ar ? <small><Meaning w={w} /></small> : null}</span>
-      <button type="button" className={has ? "in" : ""} disabled={has} aria-label={has ? "أُضيفت إلى كلماتك" : "أضفها إلى كلمات اليوم"} onClick={() => { rateWord(w, false); setKept((k) => [...k, w.id]); sound.good(1); }}><Icon name={has ? "check" : "plus"} size={20} /></button>
+    <div key={w.id} className={`syn ${open.below ? "below" : ""}`} role="dialog" aria-label={`${own ? "معنى" : "مرادف"} ${w.w}`} style={{ left: open.x, top: open.y }}>
+      <Say id={`syn.${w.id}`} pieces={own ? [{ key: `${w.id}.w`, text: w.w }] : [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }]} />
+      {own ? <span><b dir="rtl"><Meaning w={{ ar: w.s, ai: true }} /></b><small dir="ltr">{w.w}</small></span> : <span><b dir="ltr">{w.s}</b>{w.ar ? <small><Meaning w={w} /></small> : null}</span>}
+      <button type="button" className={has ? "in" : ""} disabled={has} aria-label={has ? "أُضيفت إلى كلماتك" : own ? "أضفها إلى كلماتي" : "أضفها إلى كلمات اليوم"} onClick={keep}><Icon name={has ? "check" : "plus"} size={20} /></button>
     </div>, document.body);
 }

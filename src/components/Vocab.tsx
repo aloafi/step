@@ -2,29 +2,31 @@
 import Link from "next/link";
 import { bloom } from "@/lib/bloom";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { knownWords, loadWords as load, rateWord as rate, useLoad } from "@/lib/api";
+import { knownWords, loadMine, loadWords as load, rateWord as rate, useLoad } from "@/lib/api";
 import { SET, type Word } from "@/lib/types";
 import { sound } from "@/lib/sound";
 import { stop } from "@/lib/voice";
-import { confetti, Failed, Icon, Loading, Meaning, Nothing, Rich, Stairs, Top } from "./bits";
+import { Ai, confetti, Failed, Icon, Loading, Meaning, Nothing, Rich, Stairs, Top } from "./bits";
 import Match from "./Match";
 import Spell from "./Spell";
 import { Say } from "./Say";
 import Track from "./Track";
 import Wave from "./Wave";
 
-const line = (w: Word) => [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
+const line = (w: Word) => w.id.startsWith("my:") ? [{ key: `${w.id}.w`, text: w.w }] : [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
 
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** Fifteen words: first the ones due again (the better known, the longer the wait), then new ones. */
 const WAIT = [0, 1, 3, 7, 14, 30];
 const daily = (all: Word[]) => { const due = all.filter((w) => w.seen && (w.d ?? 0) >= Math.max(1, WAIT[w.lvl] ?? 30)).sort((a, b) => a.lvl - b.lvl || (b.d ?? 0) - (a.d ?? 0)); return [...due, ...all.filter((w) => !w.seen)].slice(0, 15); };
+/** kept from the passages and not yet learned: the weakest first, the ones seen longest ago before the others */
+const LEARNED = 3, learning = (all: Word[]) => all.filter((w) => w.lvl < LEARNED).sort((a, b) => a.lvl - b.lvl || (b.d ?? 99) - (a.d ?? 99));
 const hard = (w: Word) => w.x > 0 && w.lvl < 2;
 const name = (n: number) => `Synonyms ${String(n).padStart(2, "0")}`;
 const words = (n: number) => (n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتان" : n <= 10 ? `${n} كلمات` : `${n} كلمة`);
 
 export function VocabHome() {
-  const { data, failed, retry } = useLoad(load, [], knownWords());
+  const { data, failed, retry } = useLoad(load, [], knownWords()), own = useLoad(loadMine).data?.filter((w) => w.lvl < LEARNED).length ?? 0;
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
   const sets = Array.from({ length: Math.ceil(data.length / SET) }, (_, i) => data.slice(i * SET, i * SET + SET)), h = data.filter(hard).length;
@@ -32,12 +34,13 @@ export function VocabHome() {
     <div className="page c-violet">
       <Top back="/" />
       <div className="head"><h1 dir="ltr">Synonyms</h1><p>{words(data.length)}</p></div>
-      <nav className={`drills ${h ? "five" : ""}`} aria-label="التدريب">
+      <nav className={`drills ${h && own ? "six" : h || own ? "five" : ""}`} aria-label="التدريب">
         <Link className="drill main" href="/vocab/today?mode=cards" onClick={bloom}><i className="t-cards" aria-hidden="true"><u /><u /></i><b>كلمات اليوم</b></Link>
         <Link className="drill" href="/vocab/spell" onClick={bloom}><i className="t-ear" aria-hidden="true"><u /><u /><u /><u /></i><b>اسمع واكتب</b></Link>
         <Link className="drill" href="/vocab/match" onClick={bloom}><i className="t-pair" aria-hidden="true"><u /><u /><u /><u /></i><b>المطابقة</b></Link>
         <Link className="drill" href="/vocab/random?mode=quiz" onClick={bloom}><i className="t-die" aria-hidden="true"><u /><u /><u /></i><b>عشوائي</b></Link>
         {h ? <Link className="drill" href="/vocab/hard?mode=cards" onClick={bloom} aria-label={`الكلمات الصعبة، ${h}`}><i className="t-hard" aria-hidden="true"><Icon name="flame" size={30} /></i><b>الصعبة {h}</b></Link> : null}
+        {own ? <Link className="drill" href="/vocab/mine?mode=cards" onClick={bloom} aria-label={`كلماتي من القطع، ${own}`}><i className="t-mine" aria-hidden="true"><Icon name="book" size={30} /></i><b>كلماتي {own}</b></Link> : null}
       </nav>
       <div className="models">
         {sets.map((s, i) => { const r = s.filter((w) => w.lvl > 0).length / s.length; return (
@@ -49,21 +52,22 @@ export function VocabHome() {
 }
 
 export function VocabSet({ id, mode }: { id: string; mode: string }) {
-  const { data, failed, retry } = useLoad(load, [], knownWords());
+  const mine = id === "mine", { data, failed, retry } = useLoad(mine ? loadMine : load, [id], mine ? null : knownWords());
   const list = useMemo(() => {
     if (!data) return [];
+    if (mine) return learning(data).slice(0, 20);
     if (id === "today") return daily(data);
     if (id === "random") return shuffle(data).slice(0, 20);
     if (id === "hard") return shuffle(data.filter(hard)).slice(0, 40);
     const n = Number(id); return data.slice((n - 1) * SET, n * SET);
-  }, [data, id]);
+  }, [data, id, mine]);
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
   if (id === "spell") return <Spell all={data} back="/s/vocabulary" />;
   if (id === "match") return <Match all={data} back="/s/vocabulary" />;
-  if (!list.length) return <Nothing icon={id === "today" ? "check" : "book"} tone="violet" title={id === "today" ? "راجعت كل كلماتك، ارجع غدًا" : "لا توجد كلمات هنا"}><Link className="btn" href="/s/vocabulary">رجوع</Link></Nothing>;
+  if (!list.length) return <Nothing icon={id === "today" ? "check" : "book"} tone="violet" title={id === "today" ? "راجعت كل كلماتك، ارجع غدًا" : mine ? "ما عندك كلمات محفوظة" : "لا توجد كلمات هنا"}>{mine ? <p>اضغط أي كلمة صعبة داخل القطعة وأضفها بعلامة +</p> : null}<Link className="btn" href="/s/vocabulary">رجوع</Link></Nothing>;
   const back = /^\d+$/.test(id) && mode ? `/vocab/${id}` : "/s/vocabulary";
-  if (mode === "cards") return <Cards key={id} list={list} back={back} />;
+  if (mode === "cards" || mine) return <Cards key={id} list={list} back={back} />;
   if (mode === "quiz") return <Quiz key={id} list={list} all={data} back={back} />;
   return (
     <div className="page c-violet">
@@ -93,7 +97,8 @@ function Done({ ok, n, back }: { ok: number; n: number; back: string }) {
 
 /** the word at work in a sentence of the passages */
 function Example({ word, text }: { word: string; text: string }) {
-  const at = text.toLowerCase().indexOf(word.trim().toLowerCase()), end = at + word.trim().length;
+  // the word as it stands there, whatever its ending
+  const k = word.trim().toLowerCase(), t = text.toLowerCase(), at = t.includes(k) ? t.indexOf(k) : t.indexOf(k.slice(0, -1)); let end = at + k.length - (t.includes(k) ? 0 : 1); while (/[a-z]/i.test(text[end] ?? "")) end++;
   return <small className="used" lang="en" dir="ltr">{at < 0 ? text : <>{text.slice(0, at)}<mark>{text.slice(at, end)}</mark>{text.slice(end)}</>}</small>;
 }
 
@@ -126,7 +131,7 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
         onPointerMove={(e) => { const g = grab.current; if (!g || leaving.current) return; const dx = e.clientX - g.x; if (!moved.current && Math.abs(dx) > 8) { moved.current = true; card.current?.setPointerCapture(g.id); } if (moved.current) lean(dx); }}
         onPointerUp={(e) => { if (grab.current) drop(e.clientX - grab.current.x); }} onPointerCancel={() => drop(0)}>
       <button className={`flip ${on ? "on" : ""}`} onClick={() => { if (moved.current) { moved.current = false; return; } setOn(!on); }} aria-label={on ? `${w.s}` : `${w.w}، اقلب البطاقة`}>
-        <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em><Meaning w={w} /></em> : null}{w.ex ? <Example word={w.w} text={w.ex} /> : null}</span></span>
+        <span><span className="face"><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b></span><span className="face back" aria-hidden={!on}><b data-say={`${w.id}.s`}><Rich text={w.s} words /></b>{w.ar ? <em><Meaning w={w} /></em> : null}{w.ai && !w.ar ? <Ai /> : null}{w.ex ? <Example word={w.w} text={w.ex} /> : null}</span></span>
       </button>
       <span className="tag yes" aria-hidden="true">أعرفها</span><span className="tag no" aria-hidden="true">صعبة</span>
       </div>

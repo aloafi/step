@@ -23,6 +23,9 @@ export default function PassageText({ p, tone, page = false, clue, paras, look, 
     if (side.scrollHeight > side.clientHeight + 4) side.scrollTo({ top: side.scrollTop + r.top - s.top - Math.max(40, (side.clientHeight - r.height) / 2.4), behavior });
     else scrollTo({ top: scrollY + r.top - Math.max(90, (innerHeight - r.height) / 3), behavior });
   }, [look, clue]);
+  // said until it was done once
+  const [asks, setAsks] = useState(""); // "gone" keeps its place, so the text does not move under the finger
+  useEffect(() => { try { if (!localStorage.getItem("step-asked")) setAsks("now"); } catch {} }, []);
   const Title = page ? "h1" : "div";
   const on = voice.group === id, led = on && voice.silent, ends = paceEnds(voice.wpm);
   // silent reading: the light walks over the words at a speed the student chooses
@@ -45,7 +48,7 @@ export default function PassageText({ p, tone, page = false, clue, paras, look, 
       {lines.length ? <div className={`say-row stick ${on ? "live" : ""}`}>{led ? null : <Say id={id} pieces={pieces} label="استمع للقطعة" bar resume />}
         {led ? <span className="pace"><button type="button" onClick={stop} aria-label="أوقف القراءة"><Icon name="stop" size={20} /></button><button type="button" disabled={ends[0]} onClick={() => setPace(-1)} aria-label="أبطأ">−</button><b aria-live="polite"><span key={voice.wpm}>{voice.wpm}</span><small>كلمة بالدقيقة</small></b><button type="button" disabled={ends[1]} onClick={() => setPace(1)} aria-label="أسرع">+</button></span>
           : on ? null : <button type="button" className={`walk ${read ? "done" : ""}`} onClick={() => walk()} aria-label="درّب سرعة قراءتك"><Icon name={read ? "check" : "walk"} size={22} /></button>}
-        <button type="button" className="size" onClick={grow} aria-label={`حجم الخط ${size + 1} من 4`}>Aa</button>{on && !led ? <small dir="rtl">اضغط أي جملة لتقرأ منها</small> : null}</div> : null}
+        <button type="button" className="size" onClick={grow} aria-label={`حجم الخط ${size + 1} من 4`}>Aa</button>{on && !led ? <small dir="rtl">اضغط أي جملة لتقرأ منها</small> : asks && !on && hold !== undefined ? <small dir="rtl" className={asks}>اضغط أي كلمة صعبة لمعناها</small> : null}</div> : null}
       {p.text || p.figs.length ? (
         <article className={`reading ${on ? "live" : ""} ${led ? "led" : ""}`} style={{ fontSize: 17 + size * 2 }} onClick={jump} lang="en" ref={box}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,7 +59,7 @@ export default function PassageText({ p, tone, page = false, clue, paras, look, 
           })}
         </article>
       ) : null}
-      {hold !== undefined && p.text ? <Known box={box} hold={hold} /> : null}
+      {hold !== undefined && p.text ? <Known box={box} hold={hold} used={asks === "now" ? () => { setAsks("gone"); try { localStorage.setItem("step-asked", "1"); } catch {} } : undefined} /> : null}
     </>
   );
 }

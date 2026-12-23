@@ -48,7 +48,7 @@ export const student = <T,>(fn: string, body: object = {}) => rpc<T>(fn, { p_sec
 export function adopt(key: string = random()) { memory = key; try { localStorage.setItem("step-key", key); } catch {} forget(); }
 /** Another student, or the same one with more behind them: everything this tab knew is asked for again. */
 let age = 0; const agers = new Set<() => void>();
-export function forget() { board = null; words = null; kept = null; attempts.clear(); results.clear(); try { localStorage.removeItem("step-dash"); localStorage.removeItem("step-words"); } catch {} age++; agers.forEach((f) => f()); }
+export function forget() { board = null; words = null; mine = null; kept = null; attempts.clear(); results.clear(); try { localStorage.removeItem("step-dash"); localStorage.removeItem("step-words"); } catch {} age++; agers.forEach((f) => f()); }
 const useAge = () => useSyncExternalStore((f) => { agers.add(f); return () => void agers.delete(f); }, () => age, () => 0);
 
 /** The goal and the exam day: kept on the device, and with the account when there is one. */
@@ -139,8 +139,24 @@ export async function loadWords(): Promise<Word[]> {
   if (!old) return fresh;
   words = old; fresh.catch(() => {}); return old;
 }
+// ---- words the student kept while reading a passage; what they mean is looked up on the device
+type Mine = { w: string; ex: string | null; lvl: number; x: number; d: number | null };
+const OWN = "my:";
+let mine: Mine[] | null = null;
+export async function loadMine(): Promise<Word[]> {
+  const [list, { look }] = await Promise.all([mine ?? settled().then(() => student<Mine[]>("get_my_words")), import("./gloss")]); mine = list;
+  return list.flatMap((m) => { const ar = look(m.w)?.ar; return ar ? [{ id: OWN + m.w, w: m.w, s: ar, ar: null, ai: true, ex: m.ex, lvl: m.lvl, x: m.x, seen: m.d !== null, d: m.d }] : []; });
+}
+export function keepWord(word: string, on: boolean, example = "") {
+  if (mine) mine = on ? [{ w: word, ex: example || null, lvl: 0, x: 0, d: null }, ...mine.filter((m) => m.w !== word)] : mine.filter((m) => m.w !== word);
+  return save(student("keep_word", { p_word: word, p_on: on, p_example: example.slice(0, 320) }));
+}
 /** same rule as the database */
 export function rateWord(w: Word, ok: boolean) {
+  if (w.id.startsWith(OWN)) {
+    mine = mine?.map((m) => (OWN + m.w === w.id ? { ...m, lvl: ok ? Math.min(5, m.lvl + 1) : 0, x: m.x + (ok ? 0 : 1), d: 0 } : m)) ?? null;
+    return void save(student("rate_my_word", { p_word: w.w, p_ok: ok })).catch(() => {});
+  }
   words = words?.map((x) => (x.id === w.id ? { ...x, seen: true, d: 0, lvl: ok ? (x.seen ? Math.min(5, x.lvl + 1) : 1) : 0, x: x.x + (ok ? 0 : 1) } : x)) ?? null;
   rated++; if (words) keepWords();
   void save(student("rate_vocab", { p_id: w.id, p_ok: ok })).catch(() => {});

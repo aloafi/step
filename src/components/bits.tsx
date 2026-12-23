@@ -68,8 +68,9 @@ export const count = (n: number) => (n === 1 ? "سؤال واحد" : n === 2 ? "
 export const times = (n: number) => `تكرر في ${n === 2 ? "نموذجين" : n <= 10 ? `${n} نماذج` : `${n} نموذجًا`}`;
 /** the same for a passage */
 export const came = (n: number) => times(n).replace("تكرر", "تكررت");
+export const Ai = () => <abbr className="ai" title="ترجمة مولّدة بالذكاء الاصطناعي" aria-label="ترجمة مولّدة بالذكاء الاصطناعي">AI</abbr>;
 /** the Arabic meaning of a word, marked when the source has none and it was written by AI */
-export const Meaning = ({ w }: { w: { ar: string | null; ai?: boolean } }) => <>{w.ar}{w.ar && w.ai ? <abbr className="ai" title="ترجمة مولّدة بالذكاء الاصطناعي" aria-label="ترجمة مولّدة بالذكاء الاصطناعي">AI</abbr> : null}</>;
+export const Meaning = ({ w }: { w: { ar: string | null; ai?: boolean } }) => <>{w.ar}{w.ar && w.ai ? <Ai /> : null}</>;
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export function confetti() {
