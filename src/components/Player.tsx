@@ -111,7 +111,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // the bar with the verdict grows over the last options; the right one moves up into view
   useEffect(() => {
     if (!rev) return;
-    const t = setTimeout(() => { const el = document.querySelector(".opt.right")?.getBoundingClientRect(), bar = document.querySelector(".player > .sheet")?.getBoundingClientRect(); if (el?.height && bar && el.bottom > bar.top - 10) scrollBy({ top: el.bottom - bar.top + 14, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
+    const t = setTimeout(() => { const el = document.querySelector(".opt.right")?.getBoundingClientRect(), bar = document.querySelector(".player > .sheet")?.getBoundingClientRect(); const low = innerHeight - (bar?.height ?? 0) - 12; if (el?.height && el.bottom > low) scrollBy({ top: el.bottom - low, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
     return () => clearTimeout(t);
   }, [rev]);
 

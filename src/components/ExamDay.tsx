@@ -5,7 +5,7 @@ import { getPref, setPref, usePref } from "@/lib/api";
 
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const left = (s: string) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); return m ? Math.round((new Date(+m[1], +m[2] - 1, +m[3]).getTime() - today().getTime()) / 864e5) : -1; };
+export const left = (s: string) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); return m ? Math.round((new Date(+m[1], +m[2] - 1, +m[3]).getTime() - today().getTime()) / 864e5) : -1; };
 const days = (n: number) => (n === 1 ? "يوم واحد" : n === 2 ? "يومان" : n <= 10 ? `${n} أيام` : n < 100 ? `${n} يومًا` : `${n} يوم`);
 
 /** Days left to the student's own exam. Kept on the device and with the account; a past date is not shown. */
