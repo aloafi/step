@@ -29,7 +29,7 @@ export default function Overview({ model }: { model: Card }) {
               <Link key={x.id} href={`/m/${model.id}/${x.id}`} className={`bar h${i % 8}`}>
                 <span className="num">{i + 1}</span>
                 <span className="name" dir="auto">{x.name}{x.ar ? <small dir="rtl" style={{ textAlign: "left" }}>{x.ar}</small> : null}</span>
-                {x.often ? <span className="chip often" title={came(x.often)} aria-label={came(x.often)}>{x.often}×</span> : null}
+                {x.often ? <span className="chip often" dir="ltr" title={came(x.often)} aria-label={came(x.often)}>×{x.often}</span> : null}
                 <span className="cnt" dir="rtl">{done ? `${Math.min(done, n)} من ${n}` : count(n)}</span>
               </Link>
             );

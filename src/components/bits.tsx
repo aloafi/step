@@ -63,6 +63,7 @@ export function Rich({ text, words = false, signs }: { text: string; words?: boo
   return <>{text.split(/(\[u\][\s\S]*?\[\/u\])/).map((s, i) => (s.startsWith("[u]") ? <u key={i}>{cut(s.slice(3, -4))}</u> : <Fragment key={i}>{cut(s)}</Fragment>))}</>;
 }
 export const plain = (t: string) => t.replace(/\[\/?u\]/g, "");
+export const tries = (n: number) => (n === 1 ? "محاولة" : n === 2 ? "محاولتان" : `${n} ${n <= 10 ? "محاولات" : "محاولة"}`);
 export const count = (n: number) => (n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : n <= 10 ? `${n} أسئلة` : n % 100 > 10 ? `${n} سؤالًا` : `${n} سؤال`);
 /** in how many models a question appears */
 export const times = (n: number) => `تكرر في ${n === 2 ? "نموذجين" : n <= 10 ? `${n} نماذج` : `${n} نموذجًا`}`;

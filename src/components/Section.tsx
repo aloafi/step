@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useDashboard } from "@/lib/api";
 import { bloom } from "@/lib/bloom";
 import { SECTIONS, type ModelCard, type SectionId } from "@/lib/types";
-import { came, count, Icon, Stairs, Top } from "./bits";
+import { came, count, Icon, Stairs, Top, tries } from "./bits";
 import Flame from "./Flame";
 import Wave from "./Wave";
 
@@ -20,7 +20,7 @@ export default function Section({ id, models, top }: { id: SectionId; models: Mo
       {id === "reading" ? <Link className="comb-card" href="/find" onClick={bloom}><b>أين الجواب؟</b><span className="lens" aria-hidden="true"><i /><i /><i /><u /></span></Link> : null}
       {id === "grammar" ? <Link className="comb-card" href="/skills" onClick={bloom}><b>خريطة مهاراتك</b><span aria-hidden="true">{[[0, 0], [32, 0], [64, 0], [16, 26], [48, 26], [80, 26]].map(([x, y], i) => <i key={i} style={{ "--k": i, "--x": x, "--y": y } as React.CSSProperties} />)}</span></Link> : null}
       {id === "listening" ? <Link className="comb-card" href="/vocab/spell" onClick={bloom}><b>اسمع واكتب</b><span className="waves" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--k": i } as React.CSSProperties} />)}</span></Link> : null}
-      {top?.length ? <nav className="hot" aria-label="القطع الأكثر تكرارًا">{top.map((x) => <Link key={x.t} href={`/search?q=${encodeURIComponent(x.t)}`} aria-label={`${x.t}، ${came(x.n)}`}><b>{x.t}</b><i>{x.n}×</i></Link>)}</nav> : null}
+      {top?.length ? <nav className="hot" aria-label="القطع الأكثر تكرارًا">{top.map((x) => <Link key={x.t} href={`/search?q=${encodeURIComponent(x.t)}`} aria-label={`${x.t}، ${came(x.n)}`}><b>{x.t}</b><i dir="ltr">×{x.n}</i></Link>)}</nav> : null}
       <div className="models">
         {models.map((m) => {
           const p = d?.models[m.id], r = part(m);
@@ -30,7 +30,7 @@ export default function Section({ id, models, top }: { id: SectionId; models: Mo
               <Wave value={r} />
               <span className="t"><b>{String(m.n).padStart(2, "0")}</b><Stairs value={r} /></span>
               <span className="n">{count(m.q)}</span>
-              {p && r > 0 ? <span className="n">{Math.round(r * 100)}%{p.attempts ? ` (${p.attempts === 1 ? "محاولة" : `${p.attempts} محاولات`})` : ""}</span> : null}
+              {p && r > 0 ? <span className="n">{Math.round(r * 100)}%{p.attempts ? <bdi> · {tries(p.attempts)}</bdi> : null}</span> : null}
             </Link>
           );
         })}

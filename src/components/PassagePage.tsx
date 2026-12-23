@@ -14,7 +14,7 @@ export default function PassagePage({ model, passage, tone, often, stems: qs }: 
       {often ? <span className="chip often" dir="rtl" style={{ marginBottom: 12 }}>{came(often)}</span> : null}
       <PassageText p={passage} tone={tone} page hold="" />
       <ol className="stems">{qs.map((q) => <li key={q.id}><span dir="auto" style={{ whiteSpace: "pre-line" }}><Rich text={q.text} /></span></li>)}</ol>
-      {qs.length ? <div className="dock"><div><Link className="btn" href={`/m/${model}/play?mode=learning&p=${passage.id}`}>ابدأ الحل ({count(qs.length)})</Link></div></div> : null}
+      {qs.length ? <div className="dock under"><div><Link className="btn" href={`/m/${model}/play?mode=learning&p=${passage.id}`}>ابدأ الحل ({count(qs.length)})</Link></div></div> : null}
     </div>
   );
 }

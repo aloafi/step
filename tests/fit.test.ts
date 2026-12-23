@@ -16,6 +16,11 @@ test("a pattern takes the word that asks for it", () => {
   assert.equal(led("+ شخص + V1", "Does Chris have to go home now? Let him …… a while longer."), "let + شخص + V1");
   assert.equal(led("will + V1", "I …… go."), "will + V1");
 });
+test("word order only when the words are the same", () => {
+  assert.equal(fit("order", "", "I never drink coffee.", "I drink never coffee."), 1);
+  assert.equal(fit("order", "", "I met him at school yesterday.", "I met yesterday him at school."), 0);
+  assert.equal(fit("order", "", "some of them are Arabs", "all of them are from Bahrain"), -1);
+});
 test("a badly written sentence says what slipped", () => {
   const say = (w: string, r: string) => fit("mech", "", r, w);
   assert.equal(say("He arrived on monday, September 3.", "He arrived on Monday, September 3."), 0);

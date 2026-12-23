@@ -2,7 +2,7 @@ const GAP = /[\s.\u2026_-]*(?:\u2026|\.{3,}|_{3,}|-{4,})[.\u2026_\-\s]*/u;
 /** Which rule of a topic a question is about: its place in the topic's list, or -1 when that is not certain. It reads the right answer inside the sentence. */
 export function fit(topic: string, question: string, answer: string, wrong = ""): number {
   if (topic === "mech") return wrong ? slip(wrong, answer) : -1;
-  if (topic === "order") return /\(\d\)\W+\(\d\)/.test(answer) ? 2 : /\b(?:always|never|usually|often|sometimes)\b/i.test(answer) && answer.split(/\s+/).length < 11 ? 1 : answer.split(/\s+/).length > 4 && !/combine|add the/i.test(question) ? 0 : -1;
+  if (topic === "order") return /\(\d\)\W+\(\d\)/.test(answer) ? 2 : !wrong || bag(wrong) !== bag(answer) ? -1 : /\b(?:always|never|usually|often|sometimes)\b/i.test(answer) && answer.split(/\s+/).length < 11 ? 1 : 0;
   if (topic === "fix") return !answer || answer === "-" || answer === "had" || /\bdon't \[/.test(question) ? -1 : /ing$/.test(answer) && !/^is /.test(answer) ? 0 : /^(?:is|are|have|was|were|doesn't|don't|gather|there are)\b/i.test(answer) && !/\bif i\b/i.test(question) ? 2 : /\b(?:yesterday|last (?:night|week|month|meeting|lecture))\b|in our \S*last/i.test(question) ? 1 : -1;
   const a = answer.toLowerCase().replace(/\u2019/g, "'").trim().replace(/[.,!?]+$/, ""), t = question.toLowerCase().replace(/\u2019/g, "'"), cut = t.search(GAP), before = cut < 0 ? t : t.slice(0, cut), prev = /([a-z']+)\s*$/.exec(before)?.[1] ?? "", full = t.replace(GAP, ` ${a} `), next = cut < 0 ? "" : t.slice(cut).replace(GAP, "");
   const on = (...r: [RegExp, number][]) => r.find(([x]) => x.test(a))?.[1] ?? -1;
@@ -35,6 +35,8 @@ export function led(form: string, question: string): string {
   const cut = question.search(GAP), before = cut < 0 ? "" : question.slice(0, cut), word = /شخص/.test(form) ? /.*\b(make|makes|made|let|help)\b/i.exec(before)?.[1] : /([a-z']+)\s*$/i.exec(before)?.[1];
   return word ? `${word.toLowerCase()} ${form}` : form;
 }
+/** the words of a sentence whatever their order: two sentences with the same bag differ in the order alone */
+const bag = (t: string) => t.toLowerCase().replace(/[^a-z0-9'\s]/g, "").trim().split(/\s+/).sort().join(" ");
 /** What the first slip of a badly written sentence is, as the place of its rule in the topic: letters, apostrophes, the end, then commas. */
 function slip(wrong: string, right: string): number {
   const cut = (t: string) => t.replace(/[\u2018\u2019`]/g, "'").trim().split(/\s+/), a = cut(wrong), b = cut(right); if (a.length !== b.length) return -1;

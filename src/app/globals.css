@@ -135,7 +135,7 @@ img { max-width: 100%; height: auto; display: block; }
 .stems li::before { content: counter(q); font: 700 16px/1.6 var(--display); color: var(--mute); min-width: 20px; }
 .dock { position: fixed; inset-inline: 0; bottom: 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--white); border-top: 2px solid var(--line); z-index: 5; }
 .dock > div { max-width: 960px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
-.dock .btn { flex: 1; }
+.dock .btn { flex: 1; } .dock.under > div { max-width: 920px; } @media (max-width: 640px) { .dock.under { padding-inline: 16px; } }
 
 /* player */
 .player { min-height: 100dvh; display: flex; flex-direction: column; background: var(--white); }
