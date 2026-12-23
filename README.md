@@ -85,6 +85,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - Any hard word of a passage answers a tap with its Arabic meaning (`src/lib/gloss.ts`, about three thousand words, written by AI and marked so; loaded only with a passage). Words of the question on screen stay closed until it is answered, and nothing opens in an exam. A word can be kept with the sentence it stood in (`student_words`, 0038); kept words are cards under Synonyms until they were known three times in a row.
 - "Which underlined word is incorrect?" questions also show what belongs there (`questions.fixed`, 0039, written by AI and marked so). For punctuation and capital letters the rule comes from the slip in the option that was chosen (`slip` in `fit.ts`).
 - Words kept from passages are reviewed in their own deck and in the words of the day, which hold up to five places for new ones (`daily` in `Vocab.tsx`).
+- A passage and its question stand side by side on a wide screen, one above the other on an upright tablet, and take turns behind two tabs on a phone (media queries in `globals.css`, `SMALL` in `Player.tsx`).
 - `npm test` checks the rules that cut, count and compare texts.
 
 ## Accounts

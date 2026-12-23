@@ -20,6 +20,8 @@ import Track from "./Track";
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
 type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string };
 
+/** where the passage and the question take turns on the screen, as in the stylesheet */
+const SMALL = "(max-width: 699px), (max-width: 900px) and (max-height: 899px)";
 export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, onDone, heal = false, tone = "green" }: Props) {
   const router = useRouter();
   const exam = mode === "exam";
@@ -97,7 +99,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // reads each question as it appears; turning the switch on also starts the one on screen
   useEffect(() => {
     stop();
-    if (!q || !att || !auto || att.answers[q.id] || (rich && tab === "p" && innerWidth < 900)) return;
+    if (!q || !att || !auto || att.answers[q.id] || (rich && tab === "p" && matchMedia(SMALL).matches)) return;
     const t = setTimeout(() => void play(q.id, pieces), 250); return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q?.id, epoch, auto, tab]);

@@ -222,10 +222,16 @@ img { max-width: 100%; height: auto; display: block; }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes rise { from { transform: translateY(24px); opacity: .4; } }
 
-@media (max-width: 900px) {
+/* a passage and its question: beside each other, or one above the other on an upright tablet, or behind each other (this last one is SMALL in Player.tsx) */
+@media (max-width: 699px), (max-width: 900px) and (max-height: 899px) {
   .pbody.split { display: block; max-width: 720px; direction: rtl; } .pbody.split .tabs { display: flex; } .pbody.split > .passage-side { position: static; max-height: none; }
   .pbody.split[data-tab="q"] > .passage-side, .pbody.split[data-tab="p"] > .question-side { display: none; }
   .player[data-tab="p"] .to-q { display: inline-flex; } .player[data-tab="p"] .to-q ~ * { display: none; }
+}
+@media (min-width: 700px) and (max-width: 900px) and (min-height: 900px) {
+  .pbody.split { display: block; max-width: 800px; } .pbody.split > .passage-side { top: 0; z-index: 2; max-height: min(46dvh, calc(100dvh - 625px)); margin: 0 -8px 22px; padding: 8px 8px 14px; border-radius: 0 0 22px 22px; background: var(--white); border-bottom: 2px solid var(--line); overscroll-behavior: contain; }
+}
+@media (max-width: 900px) {
   .review { grid-template-columns: 1fr; } .list { max-height: 260px; }
 }
 @media (max-width: 760px) { .me { grid-template-columns: 1fr; border-radius: 22px; } .me > div { padding: 18px; gap: 18px; } .me > div + div { border-inline-start: 0; border-top: 2px solid var(--line); } .streak { width: 112px; } .flame { width: 58px; } .streak .flame.with { width: 88px; } .week { gap: 4px; } .week .slot { height: 82px; } .ring { width: 92px; } .ring b { font-size: 22px; } .ring b.full { font-size: 18px; } }
@@ -273,6 +279,7 @@ img { max-width: 100%; height: auto; display: block; }
 .model .t b { font: 800 30px/1 var(--display); } .model .stairs { width: 42px; }
 /* on wide screens the bar and the buttons line up with the question */
 @media (min-width: 721px) and (max-width: 900px) { .ptop { max-width: 720px; } .player .sheet > div { max-width: 680px; } }
+@media (min-width: 721px) and (max-width: 900px) and (min-height: 900px) { .player:has(.split) .ptop { max-width: 800px; } .player:has(.split) .sheet > div { max-width: 760px; } }
 @media (min-width: 901px) { .player:not(:has(.split)) .ptop { max-width: 760px; } .player:not(:has(.split)) .sheet > div { max-width: 680px; } .player:not(:has(.split)) .sheet .btn { min-width: 210px; } }
 @media (max-width: 370px) { .climbed .ends { flex-wrap: wrap; } .climbed .ends b { white-space: nowrap; } .section-card { min-height: 158px; } .section-card .stairs { width: 40px; } .me > div { padding: 14px; gap: 12px; } .streak { width: 100px; } .ring { width: 82px; } .week .now { font-size: 11px; } }
 
@@ -491,7 +498,7 @@ html[data-first]::before, .gate { background: linear-gradient(#07081b 0, #15134a
 .pn { display: inline-grid; place-content: center; min-width: 26px; height: 26px; margin-inline-end: 9px; border-radius: 9px; background: var(--canvas); color: var(--mute); font: 700 14px/1 var(--display); vertical-align: 1px; transition: background .3s, color .3s; } .pn.on { background: var(--blue); color: #06324a; animation: pn-on .5s cubic-bezier(.3, 1.7, .5, 1); } @keyframes pn-on { from { transform: scale(.4) rotate(-20deg); } }
 /* the sentence that holds the answer: a green line is drawn under it and its words turn green */
 .reading .clue { color: #2f7d00; background: linear-gradient(#58cc02, #58cc02) 0 100% / 0 3px no-repeat; padding-bottom: 2px; animation: clue-line .9s .35s cubic-bezier(.5, 0, .2, 1) forwards, clue-ink .5s .35s backwards; } [data-theme="dark"] .reading .clue { color: #9be35a; } @keyframes clue-line { to { background-size: 100% 3px; } } @keyframes clue-ink { from { color: inherit; } }
-.proof svg { color: #3a9600; } @media (min-width: 900px) { .sheet .proof, .question-side .proof { display: none; } }
+.proof svg { color: #3a9600; } @media (min-width: 901px), (min-width: 700px) and (min-height: 900px) { .sheet .proof, .question-side .proof { display: none; } }
 .from { margin: 8px 0 0; padding: 2px 0 2px 14px; border-left: 3px solid #58cc02; color: var(--mute); font-size: 15px; line-height: 1.7; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .reading .clue { background-size: 100% 3px; } }
 .coin:not(.bronze, .silver, .gold) .rear { color: var(--mute); }
