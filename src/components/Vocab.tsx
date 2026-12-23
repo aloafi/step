@@ -70,7 +70,8 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
       <Top back="/s/vocabulary" />
       <div className="head"><h1 dir="ltr">{name(Number(id))}</h1><p>{words(list.length)}</p></div>
       <div className="row"><Link className="btn c-violet" href={`/vocab/${id}?mode=cards`}>بطاقات</Link><Link className="btn ghost" href={`/vocab/${id}?mode=quiz`}>اختيار من متعدد</Link></div>
-      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b><span data-say={`${w.id}.s`}><Rich text={w.s} words /></span><i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
+      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b><span data-say={`${w.id}.s`}><Rich text={w.s} words /></span>{w.ar ? <small dir="rtl">{w.ar}</small> : null}<i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
+      {list.some((w) => w.ai) ? <p className="note">بعض المعاني مترجمة بالذكاء الاصطناعي</p> : null}
     </div>
   );
 }
