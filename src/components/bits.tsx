@@ -68,7 +68,9 @@ export const count = (n: number) => (n === 1 ? "سؤال واحد" : n === 2 ? "
 export const times = (n: number) => `تكرر في ${n === 2 ? "نموذجين" : n <= 10 ? `${n} نماذج` : `${n} نموذجًا`}`;
 /** the same for a passage */
 export const came = (n: number) => times(n).replace("تكرر", "تكررت");
-export const Ai = () => <abbr className="ai" title="ترجمة مولّدة بالذكاء الاصطناعي" aria-label="ترجمة مولّدة بالذكاء الاصطناعي">AI</abbr>;
+export const Ai = ({ what = "ترجمة" }: { what?: string }) => <abbr className="ai" title={`${what} بالذكاء الاصطناعي`} aria-label={`${what} بالذكاء الاصطناعي`}>AI</abbr>;
+/** the wrong word of a question struck out, and what belongs there */
+export const Fixed = ({ was, now }: { was?: string | null; now?: string }) => was && now ? <p className="fixed" dir="ltr"><s>{was.replace(/[.,]$/, "").trim()}</s>{now === "-" ? <em dir="rtl">تُحذف</em> : <><i aria-hidden="true" /><b>{now}</b></>}<Ai what="تصحيح" /></p> : null;
 /** the Arabic meaning of a word, marked when the source has none and it was written by AI */
 export const Meaning = ({ w }: { w: { ar: string | null; ai?: boolean } }) => <>{w.ar}{w.ar && w.ai ? <Ai /> : null}</>;
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

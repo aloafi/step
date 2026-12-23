@@ -1,6 +1,9 @@
 const GAP = /[\s.\u2026_-]*(?:\u2026|\.{3,}|_{3,}|-{4,})[.\u2026_\-\s]*/u;
 /** Which rule of a topic a question is about: its place in the topic's list, or -1 when that is not certain. It reads the right answer inside the sentence. */
-export function fit(topic: string, question: string, answer: string): number {
+export function fit(topic: string, question: string, answer: string, wrong = ""): number {
+  if (topic === "mech") return wrong ? slip(wrong, answer) : -1;
+  if (topic === "order") return /\(\d\)\W+\(\d\)/.test(answer) ? 2 : /\b(?:always|never|usually|often|sometimes)\b/i.test(answer) && answer.split(/\s+/).length < 11 ? 1 : answer.split(/\s+/).length > 4 && !/combine|add the/i.test(question) ? 0 : -1;
+  if (topic === "fix") return !answer || answer === "-" || answer === "had" || /\bdon't \[/.test(question) ? -1 : /ing$/.test(answer) && !/^is /.test(answer) ? 0 : /^(?:is|are|have|was|were|doesn't|don't|gather|there are)\b/i.test(answer) && !/\bif i\b/i.test(question) ? 2 : /\b(?:yesterday|last (?:night|week|month|meeting|lecture))\b|in our \S*last/i.test(question) ? 1 : -1;
   const a = answer.toLowerCase().replace(/\u2019/g, "'").trim().replace(/[.,!?]+$/, ""), t = question.toLowerCase().replace(/\u2019/g, "'"), cut = t.search(GAP), before = cut < 0 ? t : t.slice(0, cut), prev = /([a-z']+)\s*$/.exec(before)?.[1] ?? "", full = t.replace(GAP, ` ${a} `), next = cut < 0 ? "" : t.slice(cut).replace(GAP, "");
   const on = (...r: [RegExp, number][]) => r.find(([x]) => x.test(a))?.[1] ?? -1;
   if (a.split(/\s+/).length > 6) return -1;
@@ -30,4 +33,18 @@ export function led(form: string, question: string): string {
   if (!form.startsWith("+")) return form;
   const cut = question.search(GAP), before = cut < 0 ? "" : question.slice(0, cut), word = /شخص/.test(form) ? /.*\b(make|makes|made|let|help)\b/i.exec(before)?.[1] : /([a-z']+)\s*$/i.exec(before)?.[1];
   return word ? `${word.toLowerCase()} ${form}` : form;
+}
+/** What the first slip of a badly written sentence is, as the place of its rule in the topic: letters, apostrophes, the end, then commas. */
+function slip(wrong: string, right: string): number {
+  const cut = (t: string) => t.replace(/[\u2018\u2019`]/g, "'").trim().split(/\s+/), a = cut(wrong), b = cut(right); if (a.length !== b.length) return -1;
+  const bare = (w: string) => w.replace(/[^a-z0-9]/gi, ""), off = b.map((r, i) => [a[i], r] as const).filter(([w, r]) => w !== r);
+  if (off.some(([w, r]) => /^you're$/i.test(w) && /^your$/i.test(r))) return 2;
+  const letters = off.filter(([w, r]) => bare(w).toLowerCase() === bare(r).toLowerCase()); if (letters.length !== off.length || !off.length) return -1;
+  for (const [w, r] of letters) {
+    if (bare(w) !== bare(r)) return bare(r)[0] === bare(r)[0]?.toUpperCase() ? 0 : 5;
+    const inner = (x: string) => x.replace(/[^a-z']/gi, "");
+    if (inner(w) !== inner(r)) return /n't|^(?:who|it|he|she|that|what|there)'s|'(?:re|m|ll|ve|d)\b/i.test(r) ? 3 : 4;
+  }
+  if (/\?["\u201d]?$/.test(right.trim()) && !/\?["\u201d]?$/.test(wrong.trim())) return 6;
+  return /^(?:after|when|if|although|because|while|before|since)\b/i.test(right) && letters.some(([w, r]) => r.endsWith(",") && !w.endsWith(",")) ? 1 : -1;
 }

@@ -7,7 +7,7 @@ import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
-import { clock, confetti, count, times, Failed, Icon, Loading, Nothing, Rich } from "./bits";
+import { clock, confetti, count, times, Failed, Fixed, Icon, Loading, Nothing, Rich } from "./bits";
 import Modal from "./Modal";
 import PassageText from "./PassageText";
 import Choice from "./Choice";
@@ -285,9 +285,10 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
             <div className="msg">
               <strong>{state !== "wait" ? <Icon name={state === "good" ? "check" : "cross"} /> : null}{state === "good" ? <>صحيح{run.current >= 3 ? <em>{run.current} متتالية</em> : null}</> : state === "bad" ? "الإجابة الصحيحة" : "لا توجد إجابة مؤكدة في المصدر"}</strong>
               {state === "bad" ? <p className={(right?.length ?? 0) > 44 ? "sr" : undefined}><bdi>{rev?.a}. {right}</bdi></p> : null}
+              <Fixed was={right} now={rev?.fix} />
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : rev?.ai ? <p className="tr" dir="auto"><b>شرح مولّد بالذكاء الاصطناعي: </b>{rev.ai}</p> : null}
               {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
-              <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}<Report key={q.id} id={q.id} /></span>
+              <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} fixed={rev?.fix} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}<Report key={q.id} id={q.id} /></span>
             </div>
           ) : null}
           {exam ? (

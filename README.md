@@ -83,6 +83,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - The Arabic meaning of a word comes from the source where it gives one (`meaning_ar`); the others were written by AI (`meaning_ai`, 0034) and carry a small "AI" mark.
 - The word lists of the day stay on the device (`step-words`), so Synonyms opens at once and without a connection; the server's copy follows behind.
 - Any hard word of a passage answers a tap with its Arabic meaning (`src/lib/gloss.ts`, about three thousand words, written by AI and marked so; loaded only with a passage). Words of the question on screen stay closed until it is answered, and nothing opens in an exam. A word can be kept with the sentence it stood in (`student_words`, 0038); kept words are cards under Synonyms until they were known three times in a row.
+- "Which underlined word is incorrect?" questions also show what belongs there (`questions.fixed`, 0039, written by AI and marked so). For punctuation and capital letters the rule comes from the slip in the option that was chosen (`slip` in `fit.ts`).
 - `npm test` checks the rules that cut, count and compare texts.
 
 ## Accounts

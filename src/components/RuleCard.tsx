@@ -50,8 +50,8 @@ export default function RuleCard({ id, at, close, children }: { id: string; at?:
 }
 
 /** Opens the rule card of a question. After a wrong answer the button is the rule itself, when it is certain which one it is. */
-export function RuleButton({ skill, text, right, wrong, sure = false, train = false }: { skill?: string | null; text: string; right?: string | null; /** the wrong option that was chosen */ wrong?: string; /** nothing at all unless the rule tells the two apart */ sure?: boolean; /** the card leads on to ten questions of the topic */ train?: boolean }) {
-  const [open, setOpen] = useState(false), s = skill ? SKILLS[skill] : undefined, at = s && right ? fit(skill!, text, right) : -1, form = at < 0 ? "" : s!.rules[at].form;
+export function RuleButton({ skill, text, right, wrong, fixed, sure = false, train = false }: { /** what belongs in the place of the wrong word */ fixed?: string; skill?: string | null; text: string; right?: string | null; /** the wrong option that was chosen */ wrong?: string; /** nothing at all unless the rule tells the two apart */ sure?: boolean; /** the card leads on to ten questions of the topic */ train?: boolean }) {
+  const [open, setOpen] = useState(false), s = skill ? SKILLS[skill] : undefined, at = !s ? -1 : skill === "fix" ? fit(skill, text, fixed ?? "") : right ? fit(skill!, text, right, wrong) : -1, form = at < 0 ? "" : s!.rules[at].form;
   // "can / must / should" says nothing to someone who took "must" for "should"
   const tells = !!wrong && !!form && (AR.test(form) || !pieces(form).includes(wrong.trim().toLowerCase()));
   if (!s || (sure && !tells)) return null;
