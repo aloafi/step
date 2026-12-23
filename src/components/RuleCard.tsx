@@ -8,31 +8,32 @@ import Modal from "./Modal";
 
 const AR = /[\u0600-\u06ff]/;
 const pieces = (form: string) => form.split(/\s*([+|,?/=])\s*/).filter(Boolean), isSign = (x: string) => /^[+|,?/=]$/.test(x);
-/** A pattern as pieces that drop in one after another, starting with the turn `from`. */
+/** A pattern as pieces that drop in one after another, starting with the turn `from`. Two forms of it stay whole when the line is short: the second goes under the first. */
 export function Pattern({ form, from = 0 }: { form: string; from?: number }) {
   let n = from;
   return (
     <span className="pattern" dir="ltr">
-      {pieces(form).map((x, k) => isSign(x) ? <i key={k} className={x === "|" ? "or" : ""}>{x === "|" ? "" : x}</i>
-        : <b key={k} dir={AR.test(x) ? "rtl" : "ltr"} className={AR.test(x) ? "word" : /V\d|V-ing|^V$/.test(x) ? "v" : /^S$|^[AB]$/.test(x) ? "s" : ""} style={{ "--k": n++ } as React.CSSProperties}>{x}</b>)}
+      {form.split("|").map((one, g) => <span key={g}>{pieces(one).map((x, k) => isSign(x) ? <i key={k}>{x}</i>
+        : <b key={k} dir={AR.test(x) ? "rtl" : "ltr"} className={AR.test(x) ? "word" : /V\d|V-ing|^V$/.test(x) ? "v" : /^S$|^[AB]$/.test(x) ? "s" : ""} style={{ "--k": n++ } as React.CSSProperties}>{x}</b>)}</span>)}
     </span>
   );
 }
 
-/** The rule as a picture: the pieces of the pattern drop in one after another, then the example lights up. The one the question is about (`at`) comes first. */
+/** The rule as a picture: the pieces of the pattern drop in one after another, then the example lights up. The one the question is about (`at`) stands alone, and a long list starts with four: the button brings the others. */
 export function Rules({ id, at = -1 }: { id: string; at?: number }) {
+  const [more, setMore] = useState(false), all = SKILLS[id].rules, first = all[at] ? 1 : all.length > 5 ? 4 : all.length, list = all[at] ? [all[at], ...all.filter((_, i) => i !== at)] : all;
   let n = 0;
-  const all = SKILLS[id].rules, list = all[at] ? [all[at], ...all.filter((_, i) => i !== at)] : all;
   return (
     <div className={`rules ${all[at] ? "sure" : ""}`}>
-      {list.map((r, i) => {
-        const from = n; n += pieces(r.form).filter((x) => !isSign(x)).length;
+      {list.slice(0, more ? undefined : first).map((r, i) => {
+        if (i === first) n = 0; const from = n; n += pieces(r.form).filter((x) => !isSign(x)).length;
         return (<div className="rule" key={i}>
           <p>{r.when}</p>
           <Pattern form={r.form} from={from} />
           <span className="ex" dir={AR.test(r.ex) ? "rtl" : "ltr"} style={{ "--k": n + 1 } as React.CSSProperties}>{r.ex.split("*").map((x, k) => (k % 2 ? <mark key={k}>{x}</mark> : x))}</span>
         </div>);
       })}
+      {!more && list.length > first ? <button type="button" className="rules-more" onClick={() => setMore(true)}>{all[at] ? "باقي القواعد" : "المزيد"} <bdi>+{list.length - first}</bdi></button> : null}
     </div>
   );
 }

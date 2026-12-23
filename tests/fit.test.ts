@@ -26,3 +26,17 @@ test("a badly written sentence says what slipped", () => {
   assert.equal(say("Who is going to win.", "Who is going to win?"), 6);
   assert.equal(say("After school ended we left.", "After school ended, we left."), 1);
 });
+test("wishes, requests, contrasts and the rest", () => {
+  assert.equal(fit("if", "I hate Sundays. I wish it …………… Saturday.", "were"), 4);
+  assert.equal(fit("if", "If I have snacks, I always ………. them with my friends.", "share"), 3);
+  assert.equal(fit("if", "If you …………. a new phone, can I have your old one?", "buy"), -1);
+  assert.equal(fit("if", "If you …… your tickets ages ago, you wouldn't be in trouble.", "paid"), 1);
+  assert.equal(fit("rep", "I have no idea where …………….", "the presentations are saved"), 0);
+  assert.equal(fit("rep", "He said that the class …………….. at 1:30, but it actually started at 6:30.", "would start"), 3);
+  assert.equal(fit("verb", "Fatima's mother asked her........... her clothes for her.", "to wash"), 5);
+  assert.equal(fit("verb", "The children could not ...... out to ride their bikes because it was raining.", "go"), 4);
+  assert.equal(fit("ask", "Tom's hardly eaten anything all day, ............. he?", "has"), 1);
+  assert.equal(fit("prep", "I am really busy now, but I will join you guys……… fifteen minutes.", "in"), 3);
+  assert.equal(fit("link", "Mona speaks Spanish fluently, ……………. her brother’s Spanish is very weak.", "but"), 4);
+  assert.equal(fit("quant", "You need …… of money to go to a private university.", "a lot"), 3);
+});
