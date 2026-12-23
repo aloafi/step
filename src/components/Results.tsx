@@ -47,7 +47,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
         const mine = q.opts.find((o) => o.l === q.o), right = q.a ? q.opts.find((o) => o.l === q.a)?.t : q.at;
         return (
           <article className="item" key={q.id}>
-            <p className="q" dir="auto"><Rich text={q.text} /></p>
+            <p className="q" dir="auto"><Rich text={q.text} signs={q.signs} /></p>
             {mine && q.c === false ? <p className="line r"><Icon name="cross" size={18} /><span dir="auto">{mine.t}</span></p> : null}
             {right ? <p className="line g"><Icon name="check" size={18} /><span dir="auto">{right}</span></p> : <p dir="rtl">لا توجد إجابة مؤكدة في المصدر</p>}
             {q.clue ? <blockquote className="from" lang="en" dir="ltr"><Rich text={q.clue} /></blockquote> : null}

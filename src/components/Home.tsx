@@ -47,17 +47,15 @@ export default function Home({ catalog }: { catalog: Catalog }) {
           );
         })}
       </nav>
-      <div className="pair-cards">
-      <Link className="mock-card daily-card" href="/daily" onClick={bloom}><b>تحدي اليوم</b><span className="mini-10" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} className={d?.daily ? (d.daily[i] === "1" ? "yes" : "no") : ""} style={{ "--i": i } as React.CSSProperties} />)}</span><span>{d?.daily ? `${[...d.daily].filter((x) => x === "1").length} من 10` : "10 أسئلة"}</span></Link>
-      <Link className="mock-card" href="/mock" onClick={bloom}><b>اختبار محاكي</b><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="32" r="22" /><path d="M30 4v6M47 12l3-3" /><path className="hand" d="M30 32V18" /></svg><span>بمؤقّت</span></Link>
-      </div>
-      <Link className="dare" href="/duel" prefetch={false}><span aria-hidden="true"><Flame lit /><i className="blue"><Flame lit /></i></span><b>تحدَّ صاحبك</b></Link>
-      <div className="links">
-        {d?.last ? <Link className="linkbar c-green" href="/quick"><span>تدريب سريع</span><span>يركز على نقاط ضعفك</span></Link> : null}
-        {d ? <Link className="linkbar c-orange" href="/repeated"><span>الأكثر تكرارًا</span><span>بين النماذج</span></Link> : null}
-        {d?.mistakes ? <Link className="linkbar" href="/mistakes"><span>مراجعة الأخطاء</span><span>{count(d.mistakes)}</span></Link> : null}
-        {d?.saved?.length ? <Link className="linkbar c-violet" href="/saved"><span>الأسئلة المحفوظة</span><span>{count(d.saved.length)}</span></Link> : null}
-      </div>
+      <nav className={`kit ${!!d?.mistakes === !!d?.saved?.length ? "odd" : ""}`} aria-label="التدريب">
+        <Link className="drill wide" href="/daily" onClick={bloom} aria-label={d?.daily ? `تحدي اليوم، ${[...d.daily].filter((x) => x === "1").length} من 10` : "تحدي اليوم"}><span className="mini-10" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} className={d?.daily ? (d.daily[i] === "1" ? "yes" : "no") : ""} style={{ "--i": i } as React.CSSProperties} />)}</span><b>تحدي اليوم</b></Link>
+        <Link className="drill wide" href="/mock" onClick={bloom}><svg className="t-watch" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="32" r="22" /><path d="M30 4v6M47 12l3-3" /><path className="hand" d="M30 32V18" /></svg><b>اختبار محاكي</b></Link>
+        <Link className="drill" href="/duel" prefetch={false}><span className="t-duel" aria-hidden="true"><Flame lit /><i className="blue"><Flame lit /></i></span><b>تحدَّ صاحبك</b></Link>
+        <Link className="drill" href="/quick" onClick={bloom}><svg className="t-aim" viewBox="0 0 60 60" aria-hidden="true"><circle cx="27" cy="33" r="22" /><circle cx="27" cy="33" r="11" /><path d="M27 33L49 11M42 10v8h8" /></svg><b>تدريب سريع</b></Link>
+        <Link className="drill" href="/repeated" onClick={bloom}><i className="t-same" aria-hidden="true"><u /><u /><u /></i><b>الأكثر تكرارًا</b></Link>
+        {d?.mistakes ? <Link className="drill" href="/mistakes" onClick={bloom} aria-label={`الأخطاء، ${count(d.mistakes)}`}><span className="t-fix" aria-hidden="true"><Icon name="again" size={30} /><em key={d.mistakes}>{d.mistakes > 99 ? "99+" : d.mistakes}</em></span><b>أخطاؤك</b></Link> : null}
+        {d?.saved?.length ? <Link className="drill" href="/saved" onClick={bloom} aria-label={`المحفوظة، ${count(d.saved.length)}`}><span className="t-kept" aria-hidden="true"><Icon name="keep" size={34} /><em key={d.saved.length}>{d.saved.length}</em></span><b>المحفوظة</b></Link> : null}
+      </nav>
       <footer className="foot"><Transfer /><Install /><SoundSwitch /><a href="https://t.me/stepacademy" rel="noreferrer" target="_blank">المصدر: أكاديمية ستيب المجانية</a></footer>
     </div>
   );

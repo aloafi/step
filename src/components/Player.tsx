@@ -108,6 +108,13 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q?.id, epoch]);
 
+  // the bar with the verdict grows over the last options; the right one moves up into view
+  useEffect(() => {
+    if (!rev) return;
+    const t = setTimeout(() => { const el = document.querySelector(".opt.right")?.getBoundingClientRect(), bar = document.querySelector(".player > .sheet")?.getBoundingClientRect(); if (el?.height && bar && el.bottom > bar.top - 10) scrollBy({ top: el.bottom - bar.top + 14, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
+    return () => clearTimeout(t);
+  }, [rev]);
+
   const finish = useCallback(async () => {
     if (!att) return;
     setBusy(true); setErr("");
@@ -224,7 +231,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
           {heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
-          <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words /></h2>
+          <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words signs={rev?.signs} /></h2>
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">
               {q.opts.map((o, k) => (
