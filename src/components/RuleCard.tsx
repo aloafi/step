@@ -1,8 +1,7 @@
 "use client";
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
 import { SKILLS } from "@/lib/skills";
 import { Icon } from "./bits";
+import Modal from "./Modal";
 
 const AR = /[\u0600-\u06ff]/;
 /** The rule as a picture: the pieces of the pattern drop in one after another, then the example lights up. */
@@ -22,15 +21,13 @@ export function Rules({ id }: { id: string }) {
 }
 
 export default function RuleCard({ id, close, children }: { id: string; close: () => void; children?: React.ReactNode }) {
-  useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; addEventListener("keydown", h); return () => removeEventListener("keydown", h); }, [close]);
   const s = SKILLS[id]; if (!s) return null;
-  return createPortal(
-    <div className="modal" dir="rtl" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div role="dialog" aria-modal="true" aria-label={s.name} className="rule-card">
+  return (
+    <Modal label={s.name} close={close} className="rule-card">
         <header><h2 dir="auto">{s.name}</h2><button type="button" className="icon-btn" aria-label="إغلاق" onClick={close} autoFocus><Icon name="close" /></button></header>
         <Rules id={id} />
         {children}
         <small>شرح مولّد بالذكاء الاصطناعي</small>
-      </div>
-    </div>, document.body);
+    </Modal>
+  );
 }

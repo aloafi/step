@@ -1,9 +1,9 @@
 "use client";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { erase, leave, Refused, rename, repass, strength } from "@/lib/account";
 import { firstName, useMe } from "@/lib/me";
 import { Icon } from "./bits";
+import Modal from "./Modal";
 
 const Welcome = lazy(() => import("./Welcome"));
 const WHY: Partial<Record<Refused["why"], string>> = { wrong: "كلمة المرور غير صحيحة", weak: "كلمة المرور الجديدة سهلة أو نفس القديمة", slow: "محاولات كثيرة، جرّب بعد قليل", out: "اخرج وسجّل دخولك من جديد" };
@@ -28,9 +28,8 @@ function Card({ name, email, close }: { name: string; email: string; close: () =
   const run = async (f: () => Promise<unknown>, after: () => void) => { if (busy) return; setBusy(true); setMsg(""); try { await f(); after(); } catch (x) { setMsg((x instanceof Refused && WHY[x.why]) || "تعذّر الاتصال، جرّب مرة ثانية"); } setBusy(false); };
   const send = (e: React.FormEvent) => { e.preventDefault(); if (view === "name") void run(() => rename(a.trim()), () => show("")); else if (view === "pass") void run(() => repass(a, b), () => { show(""); setMsg("تغيّرت كلمة المرور"); }); else void run(() => erase(a), close); };
   const ok = view === "name" ? a.trim().length >= 2 && a.trim() !== name : view === "pass" ? !!a && strength(b) >= 0.2 : !!a;
-  return createPortal(
-    <div className="modal" dir="rtl" onClick={(e) => { if (e.target === e.currentTarget) close(); }} onKeyDown={(e) => { if (e.key === "Escape") { if (view) show(""); else close(); } }}>
-      <div role="dialog" aria-modal="true" aria-label="حسابك" className="card-me" ref={box}>
+  return (
+    <Modal label="حسابك" close={close} className="card-me" back={() => { if (!view) return false; show(""); return true; }}><div ref={box}>
         <div className="who"><i aria-hidden="true">{[...firstName(name)][0]?.toUpperCase()}</i><div><h2>{name}</h2><p dir="ltr">{email}</p></div></div>
         {view ? (
           <form onSubmit={send} key={view}>
@@ -51,6 +50,6 @@ function Card({ name, email, close }: { name: string; email: string; close: () =
             <button type="button" className="me-line red" onClick={() => show("erase")}>احذف الحساب</button>
           </>
         )}
-      </div>
-    </div>, document.body);
+    </div></Modal>
+  );
 }

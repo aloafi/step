@@ -9,6 +9,7 @@ import { SKILLS } from "@/lib/skills";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { clock, confetti, count, times, Failed, Icon, Loading, Rich } from "./bits";
+import Modal from "./Modal";
 import PassageText from "./PassageText";
 import Choice from "./Choice";
 import { Keep } from "./Keep";
@@ -302,15 +303,13 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       </footer>
 
       {sheet ? (
-        <div className="modal" onClick={(e) => e.target === e.currentTarget && !late && setSheet("")}>
-          <div role="dialog" aria-modal="true" aria-label={sheet === "nums" ? "كل الأسئلة" : "إنهاء الاختبار"}>
+        <Modal label={sheet === "nums" ? "كل الأسئلة" : "إنهاء الاختبار"} close={() => setSheet("")} tone={tone} locked={late}>
             <h2>{late ? "انتهى الوقت" : answered === qs.length ? "أجبت عن كل الأسئلة" : `${count(qs.length - answered)} بلا إجابة`}</h2>
             {late ? null : <div className="nums">{qs.map((x, k) => <button key={x.id} className={`${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""} ${flags.has(x.id) ? "flagged" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}${flags.has(x.id) ? "، عليه علامة" : ""}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>}
             {err ? <div className="warn" role="alert">{err}</div> : null}
             <div className="row">{late ? null : <button className="btn ghost" style={{ flex: 1 }} onClick={() => setSheet("")}>العودة</button>}<button className="btn" style={{ flex: 1 }} disabled={busy} aria-busy={busy} onClick={() => void finish()}>{late ? "اعرض النتيجة" : "إنهاء الاختبار"}</button></div>
             <p className="note" dir="ltr">{clock(time())}</p>
-          </div>
-        </div>
+        </Modal>
       ) : null}
     </div>
   );

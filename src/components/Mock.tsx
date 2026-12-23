@@ -5,6 +5,7 @@ import { settled, student, useLoad, type Attempt } from "@/lib/api";
 import type { Passage, Question } from "@/lib/types";
 import Flame from "./Flame";
 import { count, Failed, Icon, Loading, Top } from "./bits";
+import Modal from "./Modal";
 import Player from "./Player";
 
 type Paper = Attempt & { size: number; questions: Question[]; passages: Passage[] };
@@ -66,10 +67,9 @@ export default function Mock() {
         {data.past.length ? <Climb past={data.past} /> : null}
         <Link className="note" href="/s/listening">الاستماع له قسمه، لأن المصدر بلا تسجيلات صوتية</Link>
       </div>
-      {ask && open ? <div className="modal" onClick={(e) => { if (e.target === e.currentTarget) setAsk(0); }} onKeyDown={(e) => { if (e.key === "Escape") setAsk(0); }}>
-        <div role="dialog" aria-modal="true" aria-label="اختبار لم يكتمل"><h2>عندك اختبار لم يكتمل</h2><p>إذا بدأت اختبارًا جديدًا لن تستطيع إكماله.</p>
-          <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => void start(ask)}>ابدأ جديدًا</button><button autoFocus className="btn c-orange" style={{ flex: 1 }} onClick={() => setSet(open)}>أكمل اختبارك</button></div></div>
-      </div> : null}
+      {ask && open ? <Modal label="اختبار لم يكتمل" close={() => setAsk(0)}><h2>عندك اختبار لم يكتمل</h2><p>إذا بدأت اختبارًا جديدًا لن تستطيع إكماله.</p>
+          <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => void start(ask)}>ابدأ جديدًا</button><button autoFocus className="btn c-orange" style={{ flex: 1 }} onClick={() => setSet(open)}>أكمل اختبارك</button></div>
+      </Modal> : null}
     </div>
   );
 }

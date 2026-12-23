@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { student } from "@/lib/api";
+import Modal from "./Modal";
 
 const KINDS = [["answer", "الإجابة غير صحيحة"], ["text", "السؤال ناقص أو غير واضح"], ["voice", "الصوت فيه مشكلة"]] as const;
 /** One quiet link after an answer; the report goes to the admin page. */
@@ -12,16 +12,14 @@ export default function Report({ id }: { id: string }) {
   return (
     <div className="report" dir="rtl">
       <button type="button" className="textlink" onClick={() => setStep("ask")}>بلّغ عن خطأ</button>
-      {step ? createPortal(
-        <div className="modal" dir="rtl" onClick={(e) => { if (e.target === e.currentTarget) setStep(""); }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") setStep(""); }}>
-          <div role="dialog" aria-modal="true" aria-label="بلّغ عن خطأ">
+      {step ? (
+        <Modal label="بلّغ عن خطأ" close={() => setStep("")}>
             <h2>ما المشكلة؟</h2>
             <div className="picks" role="radiogroup" aria-label="نوع المشكلة">{KINDS.map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{t}</button>)}</div>
             <textarea className="field" maxLength={300} placeholder="اكتب التفاصيل إن أردت" aria-label="التفاصيل" value={note} onChange={(e) => setNote(e.target.value)} />
             {err ? <div className="warn" role="alert">لم يصل البلاغ، حاول مرة أخرى</div> : null}
             <div className="row"><button type="button" className="btn ghost" style={{ flex: 1 }} onClick={() => setStep("")}>إلغاء</button><button type="button" className="btn" style={{ flex: 1 }} disabled={!kind || step === "busy"} aria-busy={step === "busy"} onClick={() => void send()}>أرسل</button></div>
-          </div>
-        </div>, document.body,
+        </Modal>
       ) : null}
     </div>
   );
