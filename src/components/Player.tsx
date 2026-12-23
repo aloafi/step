@@ -276,6 +276,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
             </div>
           ) : rev ? <div className="answer" dir="auto"><span data-say={`${q.id}.at`}><Rich text={rev.at ?? ""} words /></span>{rev.at ? <Say id={`${q.id}.at`} pieces={[{ key: `${q.id}.at`, text: rev.at }]} /> : null}</div> : null}
           {q.type === "open" && rev?.src ? <p className="src-note" dir="rtl">{rev.src}</p> : null}
+          {q.type === "open" ? <Why text={rev?.ai} /> : null}
           {q.type === "open" && rev?.tr ? <p dir="rtl" style={{ marginTop: 14 }}>{rev.tr.join(" ")}</p> : null}
           {rev && q.type === "open" ? <span className="more">{proof}<Report id={q.id} /></span> : null}
           </div>
@@ -290,9 +291,10 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               <div className="said"><strong>{state !== "wait" ? <Icon name={state === "good" ? "check" : "cross"} /> : null}{state === "good" ? <>صحيح{run.current >= 3 ? <em>{run.current} متتالية</em> : null}</> : state === "bad" ? "الإجابة الصحيحة" : "لا توجد إجابة مؤكدة في المصدر"}</strong>
               {state === "bad" ? <p className={(right?.length ?? 0) > 30 ? "sr" : undefined}><bdi>{rev?.a}. {right}</bdi></p> : null}</div>
               <Fixed was={right} now={rev?.fix} quiet={state === "bad" && !!rev?.ai} />
-              {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : state === "bad" ? <Why text={rev?.ai} /> : null}
-              {rev?.tr ? (tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : <button className="textlink" onClick={() => setTr(true)}>الترجمة</button>) : null}
-              <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} fixed={rev?.fix} why={rev?.ai} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}<Report key={q.id} id={q.id} /></span>
+              {state === "bad" ? <Why text={rev?.ai} /> : null}
+              {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : null}
+              {rev?.tr && tr ? <div className="tr">{rev.tr.map((t, k) => <p key={k}>{t}</p>)}</div> : null}
+              <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} fixed={rev?.fix} why={rev?.ai} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}{rev?.tr && !tr ? <button type="button" className="textlink" onClick={() => setTr(true)}>الترجمة</button> : null}<Report key={q.id} id={q.id} /></span>
             </div>
           ) : null}
           {exam ? (

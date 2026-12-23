@@ -76,7 +76,14 @@ export function Gist({ text }: { text?: string }) {
   return <span className="gist" dir="rtl"><button type="button" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>ترجمة</button>{open ? <span className="fold"><span><span className="ar">{text}{"\u00a0"}<Ai /></span></span></span> : null}</span>;
 }
 /** The one line that says why an answer is right. English words and patterns inside it keep their own direction. */
-export const Why = ({ text }: { text?: string | null }) => text ? <p className="why" dir="rtl">{text.split(/((?:'s )?[A-Za-z][A-Za-z0-9' +\/,.()-]*[A-Za-z0-9)]|[A-Za-z])/).map((x, k) => (k % 2 ? <b key={k} dir="ltr" lang="en" className={x.length < 25 ? "unbroken" : undefined}>{x}</b> : x))}{"\u00a0"}<Ai what="شرح" /></p> : null;
+export function Why({ text }: { text?: string | null }) {
+  if (!text) return null;
+  const parts = text.split(/((?:'s )?[A-Za-z][A-Za-z0-9' +\/,.()-]*[A-Za-z0-9)]|[A-Za-z])/), en = (x: string, k: number) => <b key={k} dir="ltr" lang="en" className={x.length < 25 ? "unbroken" : undefined}>{x}</b>;
+  // the last word and the mark stay on one line
+  while (parts.length > 1 && !parts.at(-1)) parts.pop();
+  const n = parts.length - 1, last = parts[n], cut = n % 2 ? (last.length < 25 ? 0 : -1) : last.lastIndexOf(" ") + 1;
+  return <p className="why" dir="rtl">{parts.slice(0, n).map((x, k) => (k % 2 ? en(x, k) : x))}{cut < 0 ? en(last, n) : last.slice(0, cut)}<span className="unbroken">{cut < 0 ? null : n % 2 ? en(last, n) : last.slice(cut)} <Ai what="شرح" /></span></p>;
+}
 /** the wrong word of a question struck out, and what belongs there */
 export const Fixed = ({ was, now, quiet }: { was?: string | null; now?: string; /** the line under it carries the mark for both */ quiet?: boolean }) => was && now ? <p className="fixed" dir="ltr"><span className="sr">التصحيح: </span><s>{was.replace(/[.,]$/, "").trim()}</s>{now === "-" ? <em dir="rtl">تُحذف</em> : <><i aria-hidden="true" /><b>{now}</b></>}{quiet ? null : <Ai what="تصحيح" />}</p> : null;
 /** the Arabic meaning of a word, marked when the source has none and it was written by AI */
