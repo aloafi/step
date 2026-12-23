@@ -20,31 +20,32 @@ export function Pattern({ form, from = 0 }: { form: string; from?: number }) {
 }
 
 /** The rule as a picture: the pieces of the pattern drop in one after another, then the example lights up. The one the question is about (`at`) stands alone, and a long list starts with four: the button brings the others. */
-export function Rules({ id, at = -1 }: { id: string; at?: number }) {
+export function Rules({ id, at = -1, drill = false }: { id: string; at?: number; /** a rule opens questions of its own */ drill?: boolean }) {
   const [more, setMore] = useState(false), all = SKILLS[id].rules, first = all[at] ? 1 : all.length > 5 ? 4 : all.length, list = all[at] ? [all[at], ...all.filter((_, i) => i !== at)] : all;
   let n = 0;
   return (
     <div className={`rules ${all[at] ? "sure" : ""}`}>
       {list.slice(0, more ? undefined : first).map((r, i) => {
         if (i === first) n = 0; const from = n; n += pieces(r.form).filter((x) => !isSign(x)).length;
-        return (<div className="rule" key={i}>
+        const body = <>
           <p>{r.when}</p>
           <Pattern form={r.form} from={from} />
           <span className="ex" dir={AR.test(r.ex) ? "rtl" : "ltr"} style={{ "--k": n + 1 } as React.CSSProperties}>{r.ex.split("*").map((x, k) => (k % 2 ? <mark key={k}>{x}</mark> : x))}</span>
-        </div>);
+        </>, nth = all.indexOf(r);
+        return drill && !r.few ? <Link className="rule go" key={nth} href={`/train?s=${id}&r=${nth}`} aria-label={`تدرّب على: ${r.when}`}>{body}<Icon name="target" size={20} /></Link> : <div className="rule" key={nth}>{body}</div>;
       })}
       {!more && list.length > first ? <button type="button" className="rules-more" onClick={() => setMore(true)}>{all[at] ? "باقي القواعد" : "المزيد"} <bdi>+{list.length - first}</bdi></button> : null}
     </div>
   );
 }
 
-export default function RuleCard({ id, at, why, close, children }: { id: string; at?: number; /** why this answer is right */ why?: string | null; close: () => void; children?: React.ReactNode }) {
+export default function RuleCard({ id, at, why, drill, close, children }: { id: string; at?: number; drill?: boolean; /** why this answer is right */ why?: string | null; close: () => void; children?: React.ReactNode }) {
   const s = SKILLS[id]; if (!s) return null;
   return (
     <Modal label={s.name} close={close} className="rule-card">
         <header><h2 dir="auto">{s.name}</h2><button type="button" className="icon-btn" aria-label="إغلاق" onClick={close} autoFocus><Icon name="close" /></button></header>
         <Why text={why} />
-        <Rules id={id} at={at} />
+        <Rules id={id} at={at} drill={drill} />
         {children}
         <small>شرح مولّد بالذكاء الاصطناعي</small>
     </Modal>
@@ -60,7 +61,7 @@ export function RuleButton({ skill, text, right, wrong, fixed, why, sure = false
   return (
     <>
       <button type="button" className={`rule-btn ${wrong ? "hey" : ""}`} onClick={() => setOpen(true)}><Icon name="bulb" size={18} />{tells && !why ? <><span className="sr">{s.name}: </span><Pattern form={led(form, text)} /></> : <bdi>{s.name}</bdi>}</button>
-      {open ? <RuleCard id={skill!} at={at} why={wrong ? null : why} close={() => setOpen(false)}>{train ? <Link className="btn" href={`/train?s=${skill}`}>تدرّب</Link> : null}</RuleCard> : null}
+      {open ? <RuleCard id={skill!} at={at} why={wrong ? null : why} drill={train} close={() => setOpen(false)}>{train ? <Link className="btn" href={`/train?s=${skill}${at >= 0 && !s.rules[at].few ? `&r=${at}` : ""}`}>تدرّب</Link> : null}</RuleCard> : null}
     </>
   );
 }

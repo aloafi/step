@@ -35,7 +35,7 @@ export default function Skills() {
         <h2 dir="ltr">Reading</h2>
         {comb(READING, [3, 2], "wide")}
       </div>
-      {open ? <RuleCard key={open} id={open} close={() => setOpen(null)}>
+      {open ? <RuleCard key={open} id={open} drill close={() => setOpen(null)}>
         {now ? <div className="last-ten" role="img" aria-label={`${now.c} صحيحة من آخر ${now.n}`}>{Array.from({ length: 10 }, (_, i) => <i key={i} className={i < now.c ? "yes" : i < now.n ? "no" : ""} style={{ "--k": i } as React.CSSProperties} />)}</div> : null}
         <Link className="btn c-green" href={`/train?s=${open}`}>تدرّب</Link>
       </RuleCard> : null}

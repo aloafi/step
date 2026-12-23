@@ -17,6 +17,6 @@ export function Words({ id }: { id: string }) {
 }
 /** ten questions of one skill */
 export function Train() {
-  const s = useSearchParams().get("s") ?? "";
-  return SKILLS[s] ? <Loose key={s} kind="skill" skill={s} /> : <Loose kind="quick" />;
+  const from = useSearchParams(), s = from.get("s") ?? "", r = Number(from.get("r") ?? -1), rule = SKILLS[s]?.rules[r] ? r : undefined;
+  return SKILLS[s] ? <Loose key={`${s}.${rule}`} kind="skill" skill={s} rule={rule} /> : <Loose kind="quick" />;
 }
