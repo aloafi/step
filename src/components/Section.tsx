@@ -4,11 +4,15 @@ import { useDashboard } from "@/lib/api";
 import { bloom } from "@/lib/bloom";
 import { SECTIONS, type ModelCard, type SectionId } from "@/lib/types";
 import { count, Icon, Stairs, Top } from "./bits";
+import Flame from "./Flame";
 import Wave from "./Wave";
 
 export default function Section({ id, models }: { id: SectionId; models: ModelCard[] }) {
   const s = SECTIONS.find((x) => x.id === id)!;
   const { data: d } = useDashboard();
+  // where the student stands in this list: the model left open, or the first unfinished one after the last that was touched
+  const part = (m: ModelCard) => Math.min(1, (d?.models[m.id]?.done ?? 0) / m.q), touched = models.map(part).reduce((k, r, i) => (r > 0 ? i : k), -1);
+  const here = d?.last?.section === id ? d.last.model : touched < 0 ? null : (models.slice(touched).find((m) => part(m) < 1) ?? models.find((m) => part(m) < 1))?.id;
   return (
     <div className={`page c-${s.color}`}>
       <Top back="/" />
@@ -17,9 +21,10 @@ export default function Section({ id, models }: { id: SectionId; models: ModelCa
       {id === "listening" ? <Link className="comb-card" href="/vocab/spell" onClick={bloom}><b>اسمع واكتب</b><span className="waves" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--k": i } as React.CSSProperties} />)}</span></Link> : null}
       <div className="models">
         {models.map((m) => {
-          const p = d?.models[m.id], r = p ? Math.min(1, p.done / m.q) : 0;
+          const p = d?.models[m.id], r = part(m);
           return (
-            <Link key={m.id} href={`/m/${m.id}`} aria-label={`${m.title}، ${count(m.q)}`} className={`model ${r === 1 ? "done" : ""}`}>
+            <Link key={m.id} href={`/m/${m.id}`} aria-label={`${m.title}، ${count(m.q)}${m.id === here ? "، وصلت هنا" : ""}`} className={`model ${r === 1 ? "done" : ""} ${m.id === here ? "here" : ""}`}>
+              {m.id === here ? <i className="stand" aria-hidden="true"><Flame lit /></i> : null}
               <Wave value={r} />
               <span className="t"><b>{String(m.n).padStart(2, "0")}</b><Stairs value={r} /></span>
               <span className="n">{count(m.q)}</span>

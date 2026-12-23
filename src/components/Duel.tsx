@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { settled, student, type Attempt } from "@/lib/api";
+import { makeDuel, nick } from "@/lib/duel";
 import { useMe } from "@/lib/me";
 import type { Question, Run } from "@/lib/types";
 import { clock, count, Failed, Icon, Loading, Top } from "./bits";
@@ -10,8 +11,6 @@ import Player from "./Player";
 import Race, { ahead, right } from "./Race";
 
 type Room = { code: string; host: string; mine: boolean; n: number; players: number; full?: boolean; done?: boolean; runs?: Run[]; questions?: Question[] } & Partial<Attempt>;
-export const makeDuel = (attempt: string | null, name = "") => settled().then(() => student<string>("new_duel", { p_attempt: attempt, p_name: name || null }));
-export const nick = () => { try { return localStorage.getItem("step-nick") ?? ""; } catch { return ""; } };
 
 /** The same questions for two friends behind a link, then a race between their two fires. */
 export default function Duel() {

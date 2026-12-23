@@ -3,10 +3,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { lastLoose, results, student, useLoad } from "@/lib/api";
+import { makeDuel, nick } from "@/lib/duel";
 import { SKILLS } from "@/lib/skills";
 import { SECTIONS, type Result } from "@/lib/types";
 import { clock, Failed, Icon, Loading, Rich, Top } from "./bits";
-import { makeDuel, nick } from "./Duel";
 import Flame from "./Flame";
 import Peak from "./Peak";
 

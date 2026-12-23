@@ -2,12 +2,19 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { rpc } from "@/lib/api";
-import { count, plain, times, Top } from "./bits";
+import { Icon, plain, times, Top } from "./bits";
 
 type Found = { passages: { id: string; m: string; title: string; en: string | null; ar: string | null }[]; questions: { id: string; m: string; title: string; text: string; n: number }[] };
+const past = (): string[] => { try { const x = JSON.parse(localStorage.getItem("step-finds") ?? "[]"); return Array.isArray(x) ? x.filter((t) => typeof t === "string").slice(0, 6) : []; } catch { return []; } };
+/** the words that were looked for, in the colour the site uses for what matters right now */
+function Lit({ text, word }: { text: string; word: string }) {
+  const parts = word.split(/\s+/).filter((w) => w.length > 1).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); if (!parts.length) return <>{text}</>;
+  return <>{text.split(new RegExp(`(${parts.join("|")})`, "gi")).map((t, i) => (i % 2 ? <em key={i}>{t}</em> : t))}</>;
+}
 /** Finds a passage by its name or a question by any words in it, and opens it in place. */
 export default function Search() {
-  const [q, setQ] = useState(""), [got, setGot] = useState<{ for: string; r: Found } | null>(null), [bad, setBad] = useState(false);
+  const [q, setQ] = useState(""), [got, setGot] = useState<{ for: string; r: Found } | null>(null), [bad, setBad] = useState(false), [old, setOld] = useState<string[]>([]);
+  useEffect(() => setOld(past()), []);
   const word = q.trim();
   useEffect(() => {
     setBad(false); if (word.length < 2) { setGot(null); return; }
@@ -15,16 +22,19 @@ export default function Search() {
     return () => { on = false; clearTimeout(t); };
   }, [word]);
   const r = got?.r;
+  // only a search that led somewhere is remembered
+  const led = () => { try { localStorage.setItem("step-finds", JSON.stringify([word, ...past().filter((x) => x !== word)].slice(0, 6))); } catch {} };
   return (
     <div className="page">
       <Top back="/" />
       <h1 className="sr">البحث</h1>
       <input className="field find" type="search" autoFocus enterKeyHint="search" placeholder="اسم القطعة أو كلمة من السؤال" aria-label="البحث" dir={q ? "auto" : "rtl"} value={q} onChange={(e) => setQ(e.target.value)} />
+      {!word && old.length ? <div className="olds" role="group" aria-label="بحثت عنه سابقًا">{old.map((x) => <button key={x} type="button" onClick={() => setQ(x)}><Icon name="clock" size={17} /><bdi>{x}</bdi></button>)}</div> : null}
       <div aria-live="polite" aria-busy={word.length > 1 && got?.for !== word && !bad} className="found">
         {bad ? <p className="note">تعذّر البحث، تأكد من الاتصال</p> : null}
         {r && !r.passages.length && !r.questions.length ? <div className="empty"><strong>لا توجد نتائج</strong></div> : null}
-        {r?.passages.length ? <><h2>القطع</h2><div className="bars">{r.passages.map((p, i) => <Link key={p.id} href={`/m/${p.m}/${p.id}`} className={`bar h${i % 8}`}><span className="name" dir="auto">{p.en || p.ar || p.title}</span><span className="cnt" dir="ltr">{p.title}</span></Link>)}</div></> : null}
-        {r?.questions.length ? <><h2>الأسئلة</h2>{r.questions.map((x) => <Link key={x.id} href={`/m/${x.m}/play?mode=learning&q=${x.id}`} className="hit"><span dir="auto">{plain(x.text)}</span><small><bdi>{x.title}</bdi>{x.n > 1 ? `، ${times(x.n)}` : ""}</small></Link>)}</> : null}
+        {r?.passages.length ? <><h2>القطع</h2><div className="bars">{r.passages.map((p, i) => <Link key={p.id} href={`/m/${p.m}/${p.id}`} className={`bar h${i % 8}`} onClick={led}><span className="name" dir="auto"><Lit text={p.en || p.ar || p.title} word={word} /></span><span className="cnt" dir="ltr">{p.title}</span></Link>)}</div></> : null}
+        {r?.questions.length ? <><h2>الأسئلة</h2>{r.questions.map((x) => <Link key={x.id} href={`/m/${x.m}/play?mode=learning&q=${x.id}`} className="hit" onClick={led}><span dir="auto"><Lit text={plain(x.text)} word={word} /></span><small><bdi>{x.title}</bdi>{x.n > 1 ? `، ${times(x.n)}` : ""}</small></Link>)}</> : null}
       </div>
     </div>
   );

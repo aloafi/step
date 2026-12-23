@@ -8,11 +8,12 @@ import { lead, paceEnds, play, setPace, stop, useVoice } from "@/lib/voice";
 import { Icon, Rich } from "./bits";
 import { Say } from "./Say";
 
-export default function PassageText({ p, tone }: { p: Passage; tone: number }) {
+export default function PassageText({ p, tone, page = false }: { p: Passage; tone: number; /** the passage is what the page is about */ page?: boolean }) {
   const lines = useMemo(() => passageLines(p.text), [p.text]);
   const id = `p:${p.id}`, voice = useVoice(), box = useRef<HTMLElement>(null);
   const pieces = useMemo(() => lines.flatMap((l, i) => l.bits.map((text, k) => ({ key: `${id}.${i}.${k}`, text, clip: `${p.id}.${i}-${k}` }))), [lines, id, p.id]);
   useEffect(() => { if (voice.group === id) box.current?.querySelector(".saying")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [voice.key, voice.group, id]);
+  const Title = page ? "h1" : "div";
   const on = voice.group === id, led = on && voice.silent, ends = paceEnds(voice.wpm);
   // silent reading: the light walks over the words at a speed the student chooses
   const [read, setRead] = useState(false);
@@ -29,7 +30,7 @@ export default function PassageText({ p, tone }: { p: Passage; tone: number }) {
   };
   return (
     <>
-      <div className={`ptitle h${tone % 8}`} dir="auto">{passageTitle(p)}</div>
+      <Title className={`ptitle h${tone % 8}`} dir="auto">{passageTitle(p)}</Title>
       {p.audio ? <audio controls preload="none" src={p.audio} style={{ width: "100%", marginBottom: 14 }} /> : null}
       {lines.length ? <div className={`say-row stick ${on ? "live" : ""}`}>{led ? null : <Say id={id} pieces={pieces} label="استمع للقطعة" bar resume />}
         {led ? <span className="pace"><button type="button" onClick={stop} aria-label="أوقف القراءة"><Icon name="stop" size={20} /></button><button type="button" disabled={ends[0]} onClick={() => setPace(-1)} aria-label="أبطأ">−</button><b aria-live="polite"><span key={voice.wpm}>{voice.wpm}</span><small>كلمة بالدقيقة</small></b><button type="button" disabled={ends[1]} onClick={() => setPace(1)} aria-label="أسرع">+</button></span>
