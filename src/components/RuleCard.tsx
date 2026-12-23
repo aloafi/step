@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { fit, led } from "@/lib/fit";
 import { SKILLS } from "@/lib/skills";
-import { Icon } from "./bits";
+import { Icon, Why } from "./bits";
 import Modal from "./Modal";
 
 const AR = /[\u0600-\u06ff]/;
@@ -38,11 +38,12 @@ export function Rules({ id, at = -1 }: { id: string; at?: number }) {
   );
 }
 
-export default function RuleCard({ id, at, close, children }: { id: string; at?: number; close: () => void; children?: React.ReactNode }) {
+export default function RuleCard({ id, at, why, close, children }: { id: string; at?: number; /** why this answer is right */ why?: string | null; close: () => void; children?: React.ReactNode }) {
   const s = SKILLS[id]; if (!s) return null;
   return (
     <Modal label={s.name} close={close} className="rule-card">
         <header><h2 dir="auto">{s.name}</h2><button type="button" className="icon-btn" aria-label="إغلاق" onClick={close} autoFocus><Icon name="close" /></button></header>
+        <Why text={why} />
         <Rules id={id} at={at} />
         {children}
         <small>شرح مولّد بالذكاء الاصطناعي</small>
@@ -51,15 +52,15 @@ export default function RuleCard({ id, at, close, children }: { id: string; at?:
 }
 
 /** Opens the rule card of a question. After a wrong answer the button is the rule itself, when it is certain which one it is. */
-export function RuleButton({ skill, text, right, wrong, fixed, sure = false, train = false }: { /** what belongs in the place of the wrong word */ fixed?: string; skill?: string | null; text: string; right?: string | null; /** the wrong option that was chosen */ wrong?: string; /** nothing at all unless the rule tells the two apart */ sure?: boolean; /** the card leads on to ten questions of the topic */ train?: boolean }) {
+export function RuleButton({ skill, text, right, wrong, fixed, why, sure = false, train = false }: { /** the written reason; after a wrong answer it stands above this button, so the button only names the topic */ why?: string | null; /** what belongs in the place of the wrong word */ fixed?: string; skill?: string | null; text: string; right?: string | null; /** the wrong option that was chosen */ wrong?: string; /** nothing at all unless the rule tells the two apart */ sure?: boolean; /** the card leads on to ten questions of the topic */ train?: boolean }) {
   const [open, setOpen] = useState(false), s = skill ? SKILLS[skill] : undefined, at = !s ? -1 : skill === "fix" ? fit(skill, text, fixed ?? "") : right ? fit(skill!, text, right, wrong) : -1, form = at < 0 ? "" : s!.rules[at].form;
   // "can / must / should" says nothing to someone who took "must" for "should"
   const tells = !!wrong && !!form && (AR.test(form) || !pieces(form).includes(wrong.trim().toLowerCase()));
-  if (!s || (sure && !tells)) return null;
+  if (!s || (sure && !tells && !why)) return null;
   return (
     <>
-      <button type="button" className={`rule-btn ${wrong ? "hey" : ""}`} onClick={() => setOpen(true)}><Icon name="bulb" size={18} />{tells ? <><span className="sr">{s.name}: </span><Pattern form={led(form, text)} /></> : <bdi>{s.name}</bdi>}</button>
-      {open ? <RuleCard id={skill!} at={at} close={() => setOpen(false)}>{train ? <Link className="btn" href={`/train?s=${skill}`}>تدرّب</Link> : null}</RuleCard> : null}
+      <button type="button" className={`rule-btn ${wrong ? "hey" : ""}`} onClick={() => setOpen(true)}><Icon name="bulb" size={18} />{tells && !why ? <><span className="sr">{s.name}: </span><Pattern form={led(form, text)} /></> : <bdi>{s.name}</bdi>}</button>
+      {open ? <RuleCard id={skill!} at={at} why={wrong ? null : why} close={() => setOpen(false)}>{train ? <Link className="btn" href={`/train?s=${skill}`}>تدرّب</Link> : null}</RuleCard> : null}
     </>
   );
 }

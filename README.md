@@ -86,6 +86,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - "Which underlined word is incorrect?" questions also show what belongs there (`questions.fixed`, 0039, written by AI and marked so). For punctuation and capital letters the rule comes from the slip in the option that was chosen (`slip` in `fit.ts`).
 - Words kept from passages are reviewed in their own deck and in the words of the day, which hold up to five places for new ones (`daily` in `Vocab.tsx`).
 - A passage and its question stand side by side on a wide screen, one above the other on an upright tablet, and take turns behind two tabs on a phone (media queries in `globals.css`, `SMALL` in `Player.tsx`).
+- Every grammar question has one short Arabic line that says why its answer is right (`ai_explanation`, 0042, `Why` in `bits.tsx`): shown at once after a wrong answer and in the review of a result, behind the bulb after a right one. Written by AI and marked so; capital-letter lines are built from the options themselves. The lines name the answers, so `seed/why.json.asc` is encrypted like the bank and loaded with `private.load_why`.
 - `npm test` checks the rules that cut, count and compare texts.
 
 ## Accounts
