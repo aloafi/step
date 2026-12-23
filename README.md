@@ -51,7 +51,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - `/quick` (ten standalone grammar questions, unsolved first), `/saved` and `/mistakes` share `Loose.tsx`.
 - Reports from students appear in `/admin` under البلاغات. A student can report 30 a day, one per question.
 - Progress belongs to the browser. "انقل تقدمك" makes a private link (`/#k=...`); whoever has it can use that progress.
-- `/search` finds passages by name and questions by words (`public.search`, no answers returned); `?q=<question id>` opens a model at that question.
+- `/search` opens on the reading passages that came back in the most models (`top_passages`); the same count stands beside them in their models. It finds passages by name and questions by words (`public.search`, no answers returned); `?q=<question id>` opens a model at that question.
 - `/repeated`: grammar and reading questions that appear in three models or more, most repeated first. Every question carries `n`, the number of models it appears in.
 - Words of the day (`/vocab/today`): due reviews first (after 1, 3, 7, 14, 30 days by level), then new words, fifteen in all.
 - The exam date is kept on the device only.
@@ -70,15 +70,17 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 
 - A mistake answered right once leaves the list, comes back once after three days (`again`), and closes with a second right answer (`private.open_mistakes`).
 
-- `questions.clue` is the one sentence of the passage that holds the answer (0021, 0022): matched by a script, then read one by one, and always a copy of the source. It is sent only with the answer. After a question is answered the passage turns to it; questions without a single clear sentence have none.
+- `questions.clue` is the one sentence of the passage that holds the answer (0021, 0022, 0035): matched by a script or chosen by hand, then read one by one, and always a copy of the source. It is sent only with the answer. After a question is answered the passage turns to it; questions without a single clear sentence have none.
 - `/find` ("أين الجواب؟"): five passages; the student taps the sentence that holds the answer, and only then sees the options (`get_hunt`, `Hunt`). Answers count like any other.
 - Passages start a new line at the source's own paragraph numbers (`passageLines`), and the paragraph a question names lights up. Words of the Synonyms lists open inside passages (`Known`); a word that is mostly used in another sense there is left out.
 
-- `questions.signs` marks the words that give a grammar question away ("since", "by", "If ... had"): rules per topic, read one by one, not from the source (0024, 0029). When two long options part ways in a word or a comma, `differ` marks the place in both.
+- `questions.signs` marks the words that give a grammar question away ("since", "by", "If ... had"): rules per topic or chosen by hand, read one by one, not from the source (0024, 0029, 0033). When two long options part ways in a word or a comma, `differ` marks the place in both.
 - A set of up to 12 questions ends with a second round: the missed ones come back until they are right, at most twice more. The first answer is the one that counts, and the result is closed before the round begins.
 - The second stop of the road is grammar one day and reading the next; within three weeks of the exam a mock exam takes its place every few days (`pickTrain` in `Road`).
 - Opening the site writes nothing (`private.student_seen`); a student row is made by the first answer, word or saved question.
 - `/d/<code>` is the address of a duel that is sent around; chats show who is asking (`duel_card`) and `public/figures/duel.jpg`.
+- `src/lib/fit.ts` tells which rule of a topic a question is about by reading the right answer inside the sentence; when it is not certain it says nothing. After a wrong answer the rule button is that rule, unless the chosen option stands in the same pattern.
+- The Arabic meaning of a word comes from the source where it gives one (`meaning_ar`); the others were written by AI (`meaning_ai`, 0034) and carry a small "AI" mark.
 - `npm test` checks the rules that cut, count and compare texts.
 
 ## Accounts
