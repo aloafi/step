@@ -27,10 +27,11 @@ export default function Overview({ model }: { model: Card }) {
             const done = d?.passages[x.id] ?? 0;
             return (
               <Link key={x.id} href={`/m/${model.id}/${x.id}`} className={`bar h${i % 8}`}>
+                {done ? <i className="so-far" aria-hidden="true" style={{ "--v": Math.min(1, done / n), "--i": i } as React.CSSProperties} /> : null}
                 <span className="num">{i + 1}</span>
                 <span className="name" dir="auto">{x.name}{x.ar ? <small dir="rtl" style={{ textAlign: "left" }}>{x.ar}</small> : null}</span>
                 {x.often ? <span className="chip often" dir="ltr" title={came(x.often)} aria-label={came(x.often)}>×{x.often}</span> : null}
-                <span className="cnt" dir="rtl">{done ? `${Math.min(done, n)} من ${n}` : count(n)}</span>
+                {done >= n ? <span className="all" role="img" aria-label="حُلّت كلها"><Icon name="check" size={18} /></span> : <span className="cnt" dir="rtl">{done ? `${done} من ${n}` : count(n)}</span>}
               </Link>
             );
           })}

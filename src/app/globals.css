@@ -117,7 +117,7 @@ img { max-width: 100%; height: auto; display: block; }
 .bar { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 16px; background: var(--h-bg); color: var(--h-ink); border-inline-start: 8px solid var(--h); box-shadow: 0 1px 2px rgb(0 0 0 / .06); direction: ltr; text-align: left; transition: transform .15s; }
 .bar:hover { transform: translateX(-3px); }
 .bar .num { font: 800 18px/1 var(--display); min-width: 28px; }
-.bar .name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+.bar .name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.35; }
 .bar .name small { display: block; font-weight: 400; font-size: 14px; }
 .bar .cnt { font-size: 14px; white-space: nowrap; }
 .h0 { --h: #1cb0f6; --h-bg: #e0f4fe; --h-ink: #0b3b52; } .h1 { --h: #7ac943; --h-bg: #ebf8df; --h-ink: #234708; } .h2 { --h: #ffa63d; --h-bg: #fff1de; --h-ink: #553000; }
@@ -583,3 +583,6 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 @media (min-width: 800px) { .handbook .rules { grid-template-columns: 1fr 1fr; column-gap: 34px; } .handbook .rule:nth-child(2) { border-top: 0; } } @media print { .handbook :is(.top, .hot), .rule.go > svg { display: none; } .handbook section { border-color: #ccc; } }
 /* a result as a picture */
 .share .shot { aspect-ratio: 4 / 5; width: min(100%, 46dvh); margin: 6px auto 18px; border-radius: 22px; background: #131c21; perspective: 900px; } .share .shot img { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 14px 34px rgb(0 0 0 / .28); animation: flip-in .55s cubic-bezier(.2, 1.25, .4, 1); } @keyframes flip-in { from { opacity: 0; transform: rotateY(-38deg) scale(.86); } } .share .row { justify-content: center; } .share .shut { display: flex; margin: -10px 0 0 -8px; margin-inline: auto -8px; }
+/* how much of a passage is done: a line that grows along the foot of its bar, and a tick at the end */
+.bars .bar { position: relative; overflow: hidden; } .bar .so-far { position: absolute; inset: auto 0 0; height: 5px; background: var(--h); transform-origin: left; transform: scaleX(var(--v)); animation: so-far .7s calc(var(--i) * 40ms + .1s) cubic-bezier(.2, .9, .3, 1) backwards; } @keyframes so-far { from { transform: scaleX(0); } } .bar .all { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; animation: pop .4s calc(var(--i, 0) * 40ms + .5s) cubic-bezier(.3, 1.7, .5, 1) backwards; }
+.sheet .more .textlink { position: relative; } .sheet .more .textlink::after { content: ""; position: absolute; inset: -7px -4px; }
