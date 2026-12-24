@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { rpc } from "@/lib/api";
 import { around, pattern } from "@/lib/find";
+import { topics } from "@/lib/topics";
 import { Icon, Loading, plain, times, Top } from "./bits";
 
 type Found = {
@@ -27,6 +28,7 @@ export default function Search({ top = [] }: { top?: { t: string; n: number }[] 
     return () => { on = false; clearTimeout(t); };
   }, [word]);
   const r = got?.r, find = useMemo(() => pattern(r?.near ? [] : r?.terms ?? got?.for.split(/\s+/) ?? []), [r, got?.for]);
+  const rules = useMemo(() => topics(word), [word]); // known here, so they stand before the answer comes
   // only a search that led somewhere is remembered
   const led = () => { try { localStorage.setItem("step-finds", JSON.stringify([word, ...past().filter((x) => x !== word)].slice(0, 6))); } catch {} };
   return (
@@ -37,9 +39,10 @@ export default function Search({ top = [] }: { top?: { t: string; n: number }[] 
       {!word && old.length ? <div className="olds" role="group" aria-label="بحثت عنه سابقًا">{old.map((x) => <button key={x} type="button" onClick={() => setQ(x)}><Icon name="clock" size={17} /><bdi>{x}</bdi></button>)}</div> : null}
       {!word && top.length ? <section className="tops"><h2>القطع الأكثر تكرارًا</h2>{top.map((x, i) => <button key={x.t} type="button" onClick={() => setQ(x.t)} style={{ "--v": x.n / top[0].n, "--i": i } as React.CSSProperties}><bdi>{x.t}</bdi><small>{x.n} {x.n > 10 ? "نموذجًا" : "نماذج"}</small></button>)}</section> : null}
       <div aria-live="polite" aria-busy={word.length > 1 && got?.for !== word && !bad} className="found">
+        {rules.length ? <nav className="topics" aria-label="القواعد">{rules.map((x) => <Link key={x.id} href={x.id ? `/rules#${x.id}` : "/rules"} onClick={led}><Icon name="book" size={20} /><b dir="auto">{x.name}</b></Link>)}</nav> : null}
         {word.length > 1 && !r && !bad ? <Loading /> : null}
         {bad ? <p className="note">تعذّر البحث، تأكد من الاتصال</p> : null}
-        {r && !r.passages.length && !r.questions.length ? <div className="empty"><strong>لا توجد نتائج</strong></div> : null}
+        {r && !r.passages.length && !r.questions.length && !rules.length ? <div className="empty"><strong>لا توجد نتائج</strong></div> : null}
         {r?.passages.length ? <><h2>{r.near ? "أقرب النتائج" : "القطع"}</h2><div className="bars">{r.passages.map((p, i) => <Link key={p.id} href={`/m/${p.m}/${p.id}`} className={`bar h${i % 8}`} onClick={led}><span className="name"><bdi><Lit text={p.en || p.ar || p.title} find={find} /></bdi>{p.at || (p.en && p.ar) ? <small dir="auto"><Lit text={p.at ? around(p.at, find) : p.ar!} find={find} /></small> : null}</span><span className="cnt" dir="ltr">{p.title}</span></Link>)}</div></> : null}
         {r?.questions.length ? <><h2>الأسئلة</h2>{r.questions.map((x) => <Link key={x.id} href={`/m/${x.m}/play?mode=learning&q=${x.id}`} className="hit" onClick={led}><span dir="auto"><Lit text={plain(x.text)} find={find} />{x.at ? <small dir="rtl"><Lit text={around(x.at, find)} find={find} /></small> : null}</span><small><bdi>{x.title}</bdi>{x.n > 1 ? `، ${times(x.n)}` : ""}</small></Link>)}</> : null}
       </div>
