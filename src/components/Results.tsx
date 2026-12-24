@@ -7,7 +7,7 @@ import { differ } from "@/lib/differ";
 import { heardPart } from "@/lib/ear";
 import { makeDuel, nick } from "@/lib/duel";
 import { SKILLS } from "@/lib/skills";
-import { trail } from "@/lib/trail";
+import { markHeard, trail } from "@/lib/trail";
 import { SECTIONS, type Result } from "@/lib/types";
 import { clock, Failed, Fixed, Gist, Icon, Loading, Rich, Top, Why } from "./bits";
 import Flame from "./Flame";
@@ -21,6 +21,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
   const { data: r, failed, retry } = useLoad(async () => results.get(id) ?? (await student<Result>("get_result", { p_attempt: id })), [id], results.get(id) ?? null);
   const [only, setOnly] = useState<"wrong" | "all">("wrong"), [asking, setAsking] = useState(false), router = useRouter();
   useEffect(() => { if (r && !r.wrong && !r.blank) setOnly("all"); }, [r]);
+  useEffect(() => { if (r && trail(r.passage)?.ear) markHeard(); }, [r]);
   const goal = r ? score(r) : 0;
   if (failed) return <Failed retry={retry} />;
   if (!r) return <Loading />;

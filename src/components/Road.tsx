@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { getPref, usePref } from "@/lib/api";
+import { dayNo, heardToday } from "@/lib/trail";
 import type { Dashboard } from "@/lib/types";
 import { Icon } from "./bits";
 import ExamDay, { left } from "./ExamDay";
@@ -14,19 +15,19 @@ const STOPS = [
 const X = [9, 29.5, 50, 70.5, 91], Y = [44, 26, 44, 26, 44];
 const WAY = "M91 44C81 44 80.5 26 70.5 26S60 44 50 44S39.5 26 29.5 26S19 44 9 44";
 
-// The second stop looks after the balance of the exam: grammar one day, reading the next, and a mock exam every few days once the date is near.
-const TRAIN = { quick: { id: "train", name: "التدريب", icon: "target", href: "/quick", need: 10 }, find: { id: "train", name: "القطع", icon: "find", href: "/find", need: 5 }, mock: { id: "train", name: "محاكي", icon: "clock", href: "/mock", need: 10 } } as const;
+// The second stop looks after the balance of the exam: grammar, reading and listening in turn, and a mock exam every few days once the date is near.
+const TRAIN = { quick: { id: "train", name: "التدريب", icon: "target", href: "/quick", need: 10 }, find: { id: "train", name: "القطع", icon: "find", href: "/find", need: 5 }, ear: { id: "train", name: "الاستماع", icon: "sound", href: "/ear", need: 0 }, mock: { id: "train", name: "محاكي", icon: "clock", href: "/mock", need: 10 } } as const;
 const pickTrain = (d: Dashboard | null | undefined, exam: string) => {
   if (!d) return TRAIN.quick;
   const to = exam ? left(exam) : -1;
   if (d.mock === 0 || (to >= 2 && to <= 21 && (d.mock ?? 99) >= (to <= 7 ? 2 : 4))) return TRAIN.mock;
-  return Math.floor((Date.now() + 3 * 36e5) / 864e5) % 2 ? TRAIN.find : TRAIN.quick;
+  return [TRAIN.quick, TRAIN.find, TRAIN.ear][dayNo() % 3];
 };
 
 /** Today's road: four stops to the flag of the exam day. The flame stands at the next one to do. */
 export default function Road({ d }: { d: Dashboard | null | undefined }) {
   usePref("exam"); const p = d?.path, n = p?.n ?? 0, train = pickTrain(d, d ? getPref("exam") : "");
-  const done = [!!d?.daily, n - (d?.daily ? 10 : 0) >= train.need, (p?.w ?? 0) >= 10, (p?.f ?? 0) >= 3 || (!!d && !d.mistakes && n > 0)];
+  const done = [!!d?.daily, train === TRAIN.ear ? heardToday() : n - (d?.daily ? 10 : 0) >= train.need, (p?.w ?? 0) >= 10, (p?.f ?? 0) >= 3 || (!!d && !d.mistakes && n > 0)];
   const next = done.indexOf(false), all = !!d && next < 0, count = done.filter(Boolean).length;
   return (
     <nav className={`road ${all ? "all" : ""} ${d ? "" : "wait"}`} aria-label={`طريق اليوم، ${count} من 4`}>
