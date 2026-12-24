@@ -6,6 +6,7 @@ import { attempts, known, results, save, settled, student, type Attempt } from "
 import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { play, spot, stop, toggle, useVoice, type Piece } from "@/lib/voice";
+import { lineOf } from "@/lib/ear";
 import { passageLines, passagePieces } from "@/lib/spoken";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { Ai, clock, confetti, count, times, Failed, Fixed, Icon, Loading, Nothing, Rich, Why } from "./bits";
@@ -85,6 +86,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   // "According to paragraph (3)": the passage marks that paragraph
   const cost = useMemo(() => (limit ? costs(qs, passages) : []), [limit, qs, passages]);
   const paras = useMemo(() => [...(q?.text ?? "").matchAll(/paragraphs?((?:\s*(?:and|,|&)?\s*\(?\d{1,2}\)?)+)/gi)].flatMap((m) => m[1].match(/\d+/g)!.map(Number)), [q?.text]);
+  // a question about a word brings its sentence: always where the text is covered, and on a phone, where the text stands behind the question
+  const told = useMemo(() => (passage?.text && q ? lineOf(q.text, passageLines(passage.text), paras) : null), [passage, q, paras]);
   const [looks, setLook] = useState(0), again = i > 0 && qs[i - 1]?.p === q?.p;
   const turn = (t: "p" | "q") => { setTab(t); if (t === "p") setLook((n) => n + 1); };
   const answered = att ? qs.filter((x) => att.answers[x.id]).length : 0;
@@ -278,6 +281,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {redo ? <span className={`chip heal firm ${rev?.c ? "ok" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : "again"} size={16} />فرصة ثانية</span> : heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
           <div className="say-row">{tape ? <span className="tape"><Say id={`p:${q.p}`} pieces={tape} label="استمع للقطعة" bar resume /></span> : <Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} />}<Keep id={q.id} /></div>
           <h1 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words signs={rev?.signs} /></h1>
+          {told ? <blockquote className={`told-line ${ear ? "" : "near"}`} lang="en" dir="ltr">{told.text.slice(0, told.at)}<mark>{told.text.slice(told.at, told.at + told.len)}</mark>{told.text.slice(told.at + told.len)}</blockquote> : null}
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">
               {q.opts.map((o, k) => (

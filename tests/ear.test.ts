@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { heard, heardPart, lengths, long } from "../src/lib/ear.ts";
+import { heard, heardPart, lengths, lineOf, long } from "../src/lib/ear.ts";
 import type { Model } from "../src/lib/types";
 const words = (n: number, w = "word") => Array.from({ length: n }, () => w).join(" ");
 const model = (id: string, texts: (string | null)[], opts: { ok?: number; open?: number; figs?: boolean } = {}): Model => ({
@@ -25,4 +25,11 @@ test("the listening part of a mock is what follows the grammar", () => {
   const q = (id: string, p: string | null = null) => ({ id, p });
   assert.deepEqual([...heardPart([q("r1", "a"), q("g1"), q("g2"), q("r2", "b"), q("r3", "b"), q("r4", "c")])], ["b", "c"]);
   assert.equal(heardPart([q("r1", "a"), q("g1")]).size, 0); assert.equal(heardPart([q("r1", "a")]).size, 0); assert.equal(heardPart([]).size, 0);
+});
+test("a question about a word comes with its sentence", () => {
+  const L = [{ n: 1, bits: ["Plants grow. ", "Many species live here."] }, { n: 3, bits: ["They come from a single species of mustard. ", "It is old."] }], cut = (q: string, p: number[] = []) => { const r = lineOf(q, L, p); return r && [r.text, r.text.slice(r.at, r.at + r.len)]; };
+  assert.deepEqual(cut("The word “species” in paragraph (3) is closest in meaning to......", [3]), ["They come from a single species of mustard.", "species"]);
+  assert.deepEqual(cut("The word species in the passage is closest in meaning to"), ["Many species live here.", "species"]);
+  assert.deepEqual(cut("The pronoun “they” in paragraph (3) refers to", [3]), ["They come from a single species of mustard.", "They"]);
+  assert.equal(cut("What is the main idea of the passage?"), null); assert.equal(cut("Why does the writer mention “mustard” seeds?"), null); assert.equal(cut("The word “zebra” is closest in meaning to"), null);
 });

@@ -21,3 +21,16 @@ export const lengths = <T,>(list: T[]) => { const k = Math.ceil(list.length / 3)
 export const long = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 /** the listening part of a mock exam: the passages that come after the grammar */
 export function heardPart(qs: { id: string; p: string | null }[]): Set<string> { const g = qs.map((q) => q.id[0]).lastIndexOf("g"); return new Set(g < 0 ? [] : qs.slice(g + 1).flatMap((q) => (q.p ? [q.p] : []))); }
+/** "The word “species” in paragraph (3)": a question about a word needs the sentence it stands in, which nobody can point at in a recording. Returns that sentence and the word in it. */
+export function lineOf(question: string, lines: { n: number | null; bits: string[] }[], paras: number[]): { text: string; at: number; len: number } | null {
+  if (!/\b(?:words?|pronouns?|phrases?|expressions?|refers?|meaning)\b/i.test(question)) return null;
+  const word = (/["\u201c\u201d\u2018]\s*([A-Za-z][A-Za-z' -]{0,40}?)\s*(?:in paragraph)?["\u201c\u201d\u2019]/.exec(question) ?? /\b(?:word|pronoun|phrase|expression)\s+\(?([A-Za-z-]{2,24})\)?\s+(?:in|at|is|refers?|means?)\b/i.exec(question))?.[1]; if (!word || /^(?:in|is|that|which)$/i.test(word)) return null;
+  const find = new RegExp(`(?<![A-Za-z])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[ -]/g, "[ -]").replace(/s$/, "s?")}(?![A-Za-z])`, "i");
+  // a small word like "it" stands in many places: only when it comes once is it certain which one is meant
+  const small = /^(?:it|its|they|them|their|theirs|this|that|these|those|he|she|his|her|him|we|us|our|one|ones|which|who|so|then|also|while|as)$/i.test(word);
+  for (const pool of [lines.filter((l) => l.n !== null && paras.includes(l.n)), lines]) {
+    const hits = pool.flatMap((l) => l.bits.map((b) => b.replace(/\[\/?u\]/g, "").trim())).flatMap((text) => [...text.matchAll(new RegExp(find.source, "gi"))].map((m) => ({ text, at: m.index, len: m[0].length })));
+    if (hits.length) return (small && hits.length > 1) || hits[0].text.length > 300 ? null : hits[0];
+  }
+  return null;
+}
