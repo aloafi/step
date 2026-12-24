@@ -123,7 +123,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     if (!q || !att) return;
     setRev(null); setErr(flash.current); flash.current = ""; setTr(false); setPick(redo ? null : att.answers[q.id]?.o ?? null);
     const key = q.p ?? "";
-    setTab(rich && seen.current !== key ? "p" : "q"); seen.current = key;
+    setTab(rich && seen.current !== key && q.id !== aim ? "p" : "q"); // whoever came for one question sees it first
+    seen.current = key;
     scrollTo({ top: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q?.id, epoch]);
