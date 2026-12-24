@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
 import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
@@ -115,8 +115,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q?.id, epoch, auto, tab]);
 
-  // a new passage opens on its text; its later questions open on the question
-  useEffect(() => {
+  // a new passage opens on its text; its later questions open on the question. Done before the screen is drawn, so the verdict of one question never stands on the next
+  useLayoutEffect(() => {
     if (!q || !att) return;
     setRev(null); setErr(flash.current); flash.current = ""; setTr(false); setPick(redo ? null : att.answers[q.id]?.o ?? null);
     const key = q.p ?? "";
