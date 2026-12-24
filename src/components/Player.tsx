@@ -16,6 +16,7 @@ import { Keep } from "./Keep";
 import Report from "./Report";
 import { RuleButton } from "./RuleCard";
 import { Say } from "./Say";
+import Send from "./Send";
 import Track from "./Track";
 import { costs, pace } from "@/lib/pace";
 
@@ -302,7 +303,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
               {state === "bad" ? <Why text={rev?.ai} /> : null}
               {rev?.src ? <p className="tr" dir="auto">{rev.src}</p> : null}
               {rev?.tr && tr ? <div className="tr ar">{rev.tr.map((t, k) => <p key={k}>{t}{rev.trai && k === rev.tr!.length - 1 ? <>{"\u00a0"}<Ai /></> : null}</p>)}</div> : null}
-              <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} fixed={rev?.fix} why={rev?.ai} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}{rev?.tr && !tr ? <button type="button" className="textlink" onClick={() => setTr(true)}>الترجمة</button> : null}<Report key={q.id} id={q.id} /></span>
+              <span className="more">{proof}{exam ? null : <RuleButton key={`${q.id}-${epoch}`} skill={q.s} text={q.text} right={right} fixed={rev?.fix} why={rev?.ai} wrong={state === "bad" ? q.opts.find((o) => o.l === pick)?.t : undefined} />}{rev?.tr && !tr ? <button type="button" className="textlink" onClick={() => setTr(true)}>الترجمة</button> : null}<Report key={q.id} id={q.id} /><Send key={`s-${q.id}`} q={q} /></span>
             </div>
           ) : null}
           {exam ? (
