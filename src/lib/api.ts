@@ -115,12 +115,6 @@ export function keep(id: string, on: boolean) {
   const put = (v: boolean) => { kept = new Set(kept ?? []); if (v) kept.add(id); else kept.delete(id); if (board) board = { ...board, saved: [...kept] }; tell(); };
   put(on); void save(student("set_saved", { p_question: id, p_on: on })).catch(() => put(!on));
 }
-const briefs = new Map<string, Promise<(string | null)[] | null>>();
-/** a passage said shortly in Arabic, one entry for each of its lines; asked for once */
-export function getBrief(id: string) {
-  const had = briefs.get(id); if (had) return had;
-  const b = rpc<(string | null)[] | null>("get_brief", { p_id: id }); briefs.set(id, b); b.catch(() => briefs.delete(id)); return b;
-}
 /** the practice set played last, so its result can offer another round */
 let loose = "";
 export const setLoose = (path: string) => { loose = path; try { sessionStorage.setItem("step-loose", path); } catch {} };
