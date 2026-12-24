@@ -65,6 +65,27 @@ const pending = new Set<Promise<unknown>>();
 export function save<T>(p: Promise<T>): Promise<T> { pending.add(p); const off = () => void pending.delete(p); p.then(off, off); return p; }
 export const settled = () => Promise.allSettled([...pending]);
 
+/** Answers that could not leave the device yet. They are written down, so closing the page does not lose them, and go out the next time the site is open and connected. */
+type Owed = [attempt: string, question: string, body: object];
+const owedKey = "step-owed";
+const debts = (): Owed[] => { try { return JSON.parse(localStorage.getItem(owedKey) ?? "[]"); } catch { return []; } };
+const book = (d: Owed[]) => { try { if (d.length) localStorage.setItem(owedKey, JSON.stringify(d)); else localStorage.removeItem(owedKey); } catch {} };
+export const paid = (attempt: string, question: string) => { const d = debts(); if (d.length) book(d.filter((x) => x[0] !== attempt || x[1] !== question)); };
+export const owe = (attempt: string, question: string, body: object) => { paid(attempt, question); book([...debts(), [attempt, question, body]]); };
+let paying: Promise<void> | null = null;
+/** how many sets are being solved in this tab: the player sends its own */
+export const open = { sets: 0 };
+export function repay(): Promise<void> {
+  if (!debts().length) return Promise.resolve();
+  return (paying ??= save((async () => {
+    for (const [a, q, body] of debts()) {
+      if (!debts().some((x) => x[0] === a && x[1] === q)) continue; // answered again meanwhile
+      try { await student("answer", { p_attempt: a, p_question: q, ...body }); paid(a, q); }
+      catch (e) { if (!(e as { final?: boolean }).final) return; paid(a, q); } // refused for good: that set is closed
+    }
+  })()).finally(() => { paying = null; }));
+}
+
 export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = [], known: T | null = null) {
   const [data, set] = useState<T | null>(known);
   const [failed, fail] = useState(false);

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
+import { attempts, known, open, owe, paid, repay, results, save, settled, student, type Attempt } from "@/lib/api";
 import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { play, spot, stop, toggle, useVoice, type Piece } from "@/lib/voice";
@@ -63,7 +63,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     // first question at once when it is certain where the student stands; the server confirms behind it
     const old = attempts.get(slot), d = known(), guess = old ?? (anew || goal.current || (d && !d.models[modelId!]?.done) ? { id: "", time: 0, answers: {} } : null);
     if (guess) show(guess);
-    const asking = server.current = student<Attempt>("start_attempt", { p_model: modelId, p_mode: mode, p_passage: passageId, p_fresh: anew });
+    const asking = server.current = repay().then(() => student<Attempt>("start_attempt", { p_model: modelId, p_mode: mode, p_passage: passageId, p_fresh: anew }));
     asking.then((a) => {
       if (server.current !== asking) return;
       if (fresh && location.href.includes("&fresh=1")) history.replaceState(null, "", location.href.replace(/&fresh=1/, ""));
@@ -71,6 +71,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       if (guess && (same || (acted.current && !guess.id))) setAtt((x) => ({ id: a.id, time: a.time, answers: { ...a.answers, ...x?.answers } })); else show(a);
     }).catch(() => { if (server.current === asking) setFail(true); });
   }, [modelId, mode, passageId, fresh, given, qs, slot, show]);
+  useEffect(() => { open.sets++; return () => void open.sets--; }, []);
   useEffect(begin, [begin]);
 
   useEffect(() => { if (att?.id && modelId) attempts.set(slot, att); }, [att, slot, modelId]);
@@ -153,11 +154,11 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const keep = useCallback((id: string, body: object, undo: () => void) => {
     latest.current.set(id, body); held.current.delete(id);
     send(id, body).then(() => {
-      if (latest.current.get(id) === body) lost.current.delete(id);
+      if (latest.current.get(id) === body) { lost.current.delete(id); void server.current?.then((a) => paid(a.id, id)); }
       if (!held.current.size) { setAway((a) => (a === "off" ? "back" : a)); setErr((x) => (x === AWAY ? "" : x)); }
     }, (e: { final?: boolean }) => {
       if (latest.current.get(id) !== body) return;
-      if (e.final) { undo(); lost.current.add(id); setErr(LOST); } else { held.current.set(id, body); setAway("off"); }
+      if (e.final) { undo(); lost.current.add(id); setErr(LOST); } else { held.current.set(id, body); setAway("off"); void server.current?.then((a) => owe(a.id, id, { ...body, p_time: spent.current() }), () => {}); }
     });
   }, [send]);
   const resend = useCallback(() => { for (const [id, body] of [...held.current]) keep(id, body, () => note(id, null)); return settled(); }, [keep, note]);
