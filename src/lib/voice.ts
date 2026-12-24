@@ -66,6 +66,8 @@ function clip(p: Piece): Promise<Clip> {
   }
   return c;
 }
+/** the first sentence is fetched before it is asked for, where listening is what the page is for */
+export const warm = (p?: Piece) => { if (p?.clip && document.documentElement.dataset.voice === "1") void clip(p).catch(() => {}); };
 function playClip({ src, at }: Clip, key: string, words: string[]) {
   let quiet = () => {};
   return new Promise<void>((ok, no) => {

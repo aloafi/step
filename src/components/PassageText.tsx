@@ -5,7 +5,7 @@ import { passageLines, passagePieces } from "@/lib/spoken";
 import { useBrief } from "@/lib/brief";
 import { sound } from "@/lib/sound";
 import { startTrace } from "@/lib/trace";
-import { lead, paceEnds, play, setPace, stop, useVoice } from "@/lib/voice";
+import { lead, paceEnds, play, setPace, stop, useVoice, warm } from "@/lib/voice";
 import { Ai, Gist, Icon, Rich } from "./bits";
 import Known from "./Known";
 import { Say } from "./Say";
@@ -25,6 +25,7 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
     else scrollTo({ top: scrollY + r.top - Math.max(90, (innerHeight - r.height) / 3), behavior });
   }, [look, clue]);
   const [hid, setHid] = useState(ear);
+  useEffect(() => { if (ear) warm(pieces[0]); }, [ear, pieces]);
   // said until it was done once
   const [asks, setAsks] = useState(""); // "gone" keeps its place, so the text does not move under the finger
   useEffect(() => { try { if (!localStorage.getItem("step-asked")) setAsks("now"); } catch {} }, []);
