@@ -3,20 +3,20 @@ import { useEffect, useRef, useState } from "react";
 import { settled, student, useLoad } from "@/lib/api";
 import { MEDALS, see, seen, tier, type Counts } from "@/lib/medals";
 import { sound } from "@/lib/sound";
-import { confetti, Failed, Loading, Top } from "./bits";
+import { confetti, Failed, Top } from "./bits";
 
 const METAL = ["", "bronze", "silver", "gold"], SAID = ["لم يُفتح", "برونزي", "فضي", "ذهبي"];
 /** Coins on a shelf. The ring round each one is the way to the next metal; a tap turns the coin over to show the count. */
 export default function Medals() {
-  const { data, failed, retry } = useLoad(() => settled().then(() => student<Counts>("get_medals")));
+  const { data: known, failed, retry } = useLoad(() => settled().then(() => student<Counts>("get_medals")));
   const [turned, setTurned] = useState<string | null>(null), old = useRef<Record<string, number> | null>(null), [fresh, setFresh] = useState<string[]>([]);
   useEffect(() => {
-    if (!data) return; old.current ??= seen();
-    const won = MEDALS.filter((m) => tier(m, data) > (old.current![m.id] ?? 0)).map((m) => m.id); setFresh(won); see(data);
+    if (!known) return; old.current ??= seen();
+    const won = MEDALS.filter((m) => tier(m, known) > (old.current![m.id] ?? 0)).map((m) => m.id); setFresh(won); see(known);
     if (!won.length) return; const t = setTimeout(() => { sound.done(); confetti(); }, 900); return () => clearTimeout(t);
-  }, [data]);
+  }, [known]);
   if (failed) return <Failed retry={retry} />;
-  if (!data) return <Loading />;
+  const data = known ?? ({} as Counts);
   return (
     <div className="page">
       <Top back="/" />

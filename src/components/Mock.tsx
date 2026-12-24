@@ -5,7 +5,7 @@ import { settled, student, useLoad, type Attempt } from "@/lib/api";
 import { heardPart } from "@/lib/ear";
 import type { Passage, Question } from "@/lib/types";
 import Flame from "./Flame";
-import { count, Failed, Icon, Loading, Top } from "./bits";
+import { count, Failed, Icon, Top } from "./bits";
 import Modal from "./Modal";
 import Player from "./Player";
 
@@ -49,17 +49,18 @@ export default function Mock() {
   const [heard, setHeard] = useState(false);
   useEffect(() => { try { setHeard(localStorage.getItem("step-mock-ear") === "1"); } catch {} }, []);
   const flip = () => { const on = !heard; setHeard(on); try { localStorage.setItem("step-mock-ear", on ? "1" : "0"); } catch {} };
-  const [set, setSet] = useState<Paper | null>(null), [busy, setBusy] = useState(0), [err, setErr] = useState(false), [ask, setAsk] = useState(0);
+  const [set, setSet] = useState<Paper | null>(null), [busy, setBusy] = useState(0), [err, setErr] = useState(false), [ask, setAsk] = useState(0), [want, setWant] = useState(0);
   const start = async (n: number) => {
     if (busy) return; setAsk(0); setBusy(n); setErr(false);
     try { setSet(await student<Paper>("get_mock", { p_size: n })); scrollTo({ top: 0 }); } catch { setErr(true); }
     setBusy(0);
   };
   const part = useMemo(() => (set ? heardPart(set.questions) : undefined), [set]);
+  const open = data?.open ?? null, left = open ? open.size - Object.keys(open.answers).length : 0;
+  // the page stands before it is known whether an exam was left open; a size chosen by then waits for the answer
+  useEffect(() => { if (!data || !want) return; setWant(0); if (left < (open?.size ?? 0)) setAsk(want); else void start(want); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [data, want]);
   if (failed) return <Failed retry={retry} />;
-  if (!data) return <Loading />;
   if (set) return <Player modelId={null} mode="exam" passages={set.passages} questions={set.questions} exit="/" tone="blue" given={set} ear={part} limit={([...SIZES, ...HEARD].find((s) => s.n === set.size)?.min ?? 105) * 60} />;
-  const open = data.open, left = open ? open.size - Object.keys(open.answers).length : 0;
   return (
     <div className="page">
       <Top back="/" />
@@ -69,8 +70,8 @@ export default function Mock() {
         <p><i className="dot c-blue" />قراءة<i className="dot c-green" />قواعد<button type="button" className={heard ? "on" : ""} aria-pressed={heard} onClick={flip}><i className="dot c-orange">{heard ? null : <Icon name="plus" size={12} />}</i>استماع</button></p>
         {open ? <button className="btn c-orange wide" onClick={() => setSet(open)}>أكمل اختبارك، باقي {count(left)}</button> : null}
         {err ? <div className="warn" role="alert">تعذّر الاتصال، أعد المحاولة</div> : null}
-        <div className="sizes">{(heard ? HEARD : SIZES).map((s, k) => <button key={k} className={`size-card c-${s.tone}`} aria-busy={busy === s.n} disabled={!!busy} onClick={() => (left < (open?.size ?? 0) ? setAsk(s.n) : void start(s.n))}><b key={s.n}>{s.n}</b><span>سؤالًا</span><small><Icon name="clock" size={18} />{s.time}</small></button>)}</div>
-        {data.past.length ? <Climb past={data.past} /> : null}
+        <div className="sizes">{(heard ? HEARD : SIZES).map((s, k) => <button key={k} className={`size-card c-${s.tone}`} aria-busy={busy === s.n || want === s.n} disabled={!!busy} onClick={() => setWant(s.n)}><b key={s.n}>{s.n}</b><span>سؤالًا</span><small><Icon name="clock" size={18} />{s.time}</small></button>)}</div>
+        {data?.past.length ? <Climb past={data.past} /> : null}
       </div>
       {ask && open ? <Modal label="اختبار لم يكتمل" close={() => setAsk(0)}><h2>عندك اختبار لم يكتمل</h2><p>إذا بدأت اختبارًا جديدًا لن تستطيع إكماله.</p>
           <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => void start(ask)}>ابدأ جديدًا</button><button autoFocus className="btn c-orange" style={{ flex: 1 }} onClick={() => setSet(open)}>أكمل اختبارك</button></div>
