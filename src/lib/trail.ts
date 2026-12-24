@@ -5,7 +5,7 @@ export const leave = (t: Trail) => { try { localStorage.setItem(KEY, JSON.string
 export const trail = (id: string | null): Trail | null => { try { const t = JSON.parse(localStorage.getItem(KEY) ?? "null") as Trail | null; return id && t?.id === id ? t : null; } catch { return null; } };
 /** the day in Riyadh, counted from 1970 */
 export const dayNo = () => Math.floor((Date.now() + 3 * 36e5) / 864e5);
-const HEARD = "step-heard-day";
-/** a passage was listened to and answered today */
-export const markHeard = () => { try { localStorage.setItem(HEARD, String(dayNo())); } catch {} };
-export const heardToday = () => { try { return Number(localStorage.getItem(HEARD)) === dayNo(); } catch { return false; } };
+/** what was done today and only this device can tell: a passage listened to and answered, the rules gone over */
+type Deed = "heard" | "rules";
+export const markToday = (d: Deed) => { try { localStorage.setItem(`step-${d}-day`, String(dayNo())); } catch {} };
+export const wasToday = (d: Deed) => { try { return Number(localStorage.getItem(`step-${d}-day`)) === dayNo(); } catch { return false; } };

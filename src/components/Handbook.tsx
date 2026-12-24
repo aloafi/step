@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { GRAMMAR } from "@/lib/skills";
+import { markToday } from "@/lib/trail";
 import { Top } from "./bits";
 import { Rules } from "./RuleCard";
 
 /** Every grammar rule on one page, to go over before the exam. The pieces of a topic drop in as it comes into view, the bar on top follows, and a rule opens questions of its own. */
 export default function Handbook() {
   const [at, setAt] = useState(GRAMMAR[0].id), bar = useRef<HTMLElement>(null), page = useRef<HTMLDivElement>(null);
+  useEffect(() => markToday("rules"), []);
   useEffect(() => {
     const cards = [...page.current!.querySelectorAll<HTMLElement>("section")];
     const come = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); come.unobserve(e.target); } }), { rootMargin: "0px 0px 80px" });
