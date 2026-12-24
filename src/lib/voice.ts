@@ -161,4 +161,5 @@ export async function lead(group: string, pieces: Piece[], from = 0): Promise<bo
   }
   if (me !== turn) return false; tell("", 0); set({ group: null, key: null, silent: false }); return true;
 }
-export const toggle = (group: string, pieces: Piece[]) => (state.group === group ? stop() : void play(group, pieces));
+/** from where it was stopped, if it was */
+export const toggle = (group: string, pieces: Piece[]) => (state.group === group ? stop() : void play(group, pieces, Math.max(0, pieces.findIndex((p) => p.key === spot(group)))));

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attempts, known, results, save, settled, student, type Attempt } from "@/lib/api";
 import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
-import { play, spot, stop, useVoice, type Piece } from "@/lib/voice";
+import { play, spot, stop, toggle, useVoice, type Piece } from "@/lib/voice";
 import { passageLines, passagePieces } from "@/lib/spoken";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { Ai, clock, confetti, count, times, Failed, Fixed, Icon, Loading, Nothing, Rich, Why } from "./bits";
@@ -227,6 +227,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (!q || sheet || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest("input,textarea,select,.modal")) return;
+      if (tape && e.key === " " && !(e.target as HTMLElement).closest("button,a")) { e.preventDefault(); return toggle(`p:${q.p}`, tape); } // the recording starts and stops as in any player
       const k = e.code.startsWith("Digit") ? Number(e.code[5]) - 1 : /^Key[A-E]$/.test(e.code) ? "ABCDE".indexOf(e.code[3]) : -1;
       if (q.type === "mcq" && k >= 0 && q.opts[k]) { e.preventDefault(); void choose(q.opts[k].l); }
       else if (e.key === "Enter" && !(e.target as HTMLElement).closest("a,.say,.rule-out,.opts ~ *,.sheet button")) {
