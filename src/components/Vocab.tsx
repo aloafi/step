@@ -174,7 +174,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
         {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? <Meaning w={w} /> : <><bdi>{w.s}</bdi>{w.ar ? <> (<Meaning w={w} />)</> : null}</>}</p></div> : null}
         {shown ? <button className={`btn ${good ? "c-green" : "c-red"}`} onClick={next}>متابعة</button> : <button className="btn" disabled={!pick} onClick={check}>تحقّق</button>}
       </div></footer>}>
-      <h2 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}><Rich text={w.w} words /></span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h2>
+      <h1 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}><Rich text={w.w} words /></span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h1>
       <div className="opts" role="radiogroup" aria-label="المرادف">
         {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => { if (pick === o) { if (Date.now() - picked.current > 350) check(); return; } picked.current = Date.now(); setPick(o); }} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span>{o}</span></button>)}
       </div>

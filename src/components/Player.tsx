@@ -266,7 +266,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
           {redo ? <span className={`chip heal firm ${rev?.c ? "ok" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : "again"} size={16} />فرصة ثانية</span> : heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
           <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
-          <h2 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words signs={rev?.signs} /></h2>
+          <h1 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words signs={rev?.signs} /></h1>
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">
               {q.opts.map((o, k) => (
