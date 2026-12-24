@@ -15,7 +15,7 @@ export default function Ear({ list }: { list: Heard[] }) {
   return (
     <div className="page c-orange">
       <Top back="/s/listening" />
-      <div className="head"><div><h1>درّب أذنك</h1><p>اسمع القطعة ونصها مخفي، ثم أجب</p></div></div>
+      <div className="head"><div><h1>درّب أذنك</h1><p>قطع القراءة بالصوت ونصها مخفي. اسمع ثم أجب</p></div></div>
       {next ? <Link className="comb-card ear-card" href={to(next)} onClick={bloom}><b><bdi>{next.name}</bdi><small dir="ltr">{long(next.s)}</small></b><span className="waves" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--k": i } as React.CSSProperties} />)}</span></Link> : null}
       <div className="seg" role="group" aria-label="طول القطعة">{NAMES.map((n, i) => <button key={n} type="button" aria-pressed={set === i} onClick={() => setPick(i)}>{n}</button>)}</div>
       <div className="bars ears" key={set}>
