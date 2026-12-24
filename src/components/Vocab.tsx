@@ -13,7 +13,7 @@ import { Say } from "./Say";
 import Track from "./Track";
 import Wave from "./Wave";
 
-const line = (w: Word) => own(w) ? [{ key: `${w.id}.w`, text: w.w }] : [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
+export const line = (w: Word) => own(w) ? [{ key: `${w.id}.w`, text: w.w, ...(w.clip ? { clip: w.clip } : {}) }] : [{ key: `${w.id}.w`, text: w.w, clip: `${w.id}.w` }, { key: `${w.id}.s`, text: w.s, clip: `${w.id}.s` }];
 
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** Fifteen words: first the ones due again (the better known, the longer the wait), then new ones. Up to five places are held for words just kept from a passage. */
@@ -24,7 +24,7 @@ const daily = (all: Word[]) => { const due = all.filter((w) => w.seen && (w.d ??
 const LEARNED = 3, learning = (all: Word[]) => all.filter((w) => w.lvl < LEARNED).sort((a, b) => a.lvl - b.lvl || (b.d ?? 99) - (a.d ?? 99));
 const hard = (w: Word) => w.x > 0 && w.lvl < 2;
 const name = (n: number) => `Synonyms ${String(n).padStart(2, "0")}`;
-const words = (n: number) => (n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتان" : n <= 10 ? `${n} كلمات` : `${n} كلمة`);
+export const words = (n: number) => (n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتان" : n <= 10 ? `${n} كلمات` : `${n} كلمة`);
 
 export function VocabHome() {
   const { data, failed, retry } = useLoad(load, [], knownWords()), kept = useLoad(loadMine).data?.filter((w) => w.lvl < LEARNED).length ?? 0;
@@ -43,6 +43,7 @@ export function VocabHome() {
         {h ? <Link className="drill" href="/vocab/hard?mode=cards" onClick={bloom} aria-label={`الكلمات الصعبة، ${h}`}><i className="t-hard" aria-hidden="true"><Icon name="flame" size={30} /></i><b>الصعبة {h}</b></Link> : null}
         {kept ? <Link className="drill" href="/vocab/mine?mode=cards" onClick={bloom} aria-label={`كلماتي من القطع، ${kept}`}><i className="t-mine" aria-hidden="true"><Icon name="book" size={30} /></i><b>كلماتي {kept}</b></Link> : null}
       </nav>
+      <Link className="comb-card c-blue" href="/vocab/texts" onClick={bloom}><b>كلمات القطع</b><span className="ticker" aria-hidden="true">{["produce", "increase", "system", "develop", "produce"].map((x, i) => <i key={i}>{x}</i>)}</span></Link>
       <div className="models">
         {sets.map((s, i) => { const r = s.filter((w) => w.lvl > 0).length / s.length; return (
           <Link key={i} href={`/vocab/${i + 1}`} aria-label={`${name(i + 1)}، ${words(s.length)}`} className={`model ${r === 1 ? "done" : ""}`}><Wave value={r} /><span className="t"><b>{String(i + 1).padStart(2, "0")}</b><Stairs value={r} /></span><span className="n">{words(s.length)}</span></Link>
@@ -103,10 +104,11 @@ function Example({ word, text }: { word: string; text: string }) {
   return <small className="used" lang="en" dir="ltr">{at < 0 ? text : <>{text.slice(0, at)}<mark>{text.slice(at, end)}</mark>{text.slice(end)}</>}</small>;
 }
 
-function Cards({ list, back }: { list: Word[]; back: string }) {
+type Mark = (w: Word, good: boolean) => void;
+export function Cards({ list, back, mark = rate }: { list: Word[]; back: string; /** where the answer is kept */ mark?: Mark }) {
   const [i, setI] = useState(0), [on, setOn] = useState(false), [ok, setOk] = useState(0);
   const w = list[i];
-  const go = (good: boolean) => { rate(w, good); if (good) setOk(ok + 1); setOn(false); setI(i + 1); };
+  const go = (good: boolean) => { mark(w, good); if (good) setOk(ok + 1); setOn(false); setI(i + 1); };
   // the card follows the finger: right means known, left means hard
   const card = useRef<HTMLDivElement>(null), grab = useRef<{ x: number; id: number } | null>(null), moved = useRef(false), leaving = useRef(false);
   const lean = (dx: number, how = "none") => { const c = card.current; if (!c) return; c.style.transition = how; c.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 22}deg)` : ""; c.style.setProperty("--yes", String(Math.max(0, Math.min(1, dx / 110)))); c.style.setProperty("--no", String(Math.max(0, Math.min(1, -dx / 110)))); };
@@ -143,8 +145,8 @@ function Cards({ list, back }: { list: Word[]; back: string }) {
   );
 }
 
-const key = (s: string) => s.toLowerCase().split(/\s*,\s*/).map((x) => x.trim());
-function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) {
+const key = (s: string) => s.toLowerCase().split(/\s*[,\u060c]\s*/).map((x) => x.trim());
+export function Quiz({ list, all, back, mark = rate }: { list: Word[]; all: Word[]; back: string; mark?: Mark }) {
   const [i, setI] = useState(0), [pick, setPick] = useState(""), [shown, show] = useState(false), [ok, setOk] = useState(0), [run, setRun] = useState(0), [out, setOut] = useState(0);
   const w = list[i];
   // wrong choices are other entries of the same source list, never words tied to this one
@@ -157,7 +159,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
     return shuffle([w.s, ...out]);
   }, [w, all]);
   const picked = useRef(0);
-  const check = () => { if (!pick) return; show(true); const good = pick === w.s; rate(w, good); if (good) { setOk(ok + 1); setRun(run + 1); sound.good(run + 1); } else { if (run >= 3) setOut(out + 1); setRun(0); sound.bad(); } };
+  const check = () => { if (!pick) return; show(true); const good = pick === w.s; mark(w, good); if (good) { setOk(ok + 1); setRun(run + 1); sound.good(run + 1); } else { if (run >= 3) setOut(out + 1); setRun(0); sound.bad(); } };
   const next = () => { show(false); setPick(""); setI(i + 1); };
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -176,7 +178,7 @@ function Quiz({ list, all, back }: { list: Word[]; all: Word[]; back: string }) 
       </div></footer>}>
       <h1 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}><Rich text={w.w} words /></span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h1>
       <div className="opts" role="radiogroup" aria-label="المرادف">
-        {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => { if (pick === o) { if (Date.now() - picked.current > 350) check(); return; } picked.current = Date.now(); setPick(o); }} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span>{o}</span></button>)}
+        {opts.map((o, k) => <button key={o} type="button" role="radio" aria-checked={pick === o} disabled={shown} onClick={() => { if (pick === o) { if (Date.now() - picked.current > 350) check(); return; } picked.current = Date.now(); setPick(o); }} className={`opt ${shown && o === w.s ? "right" : shown && o === pick ? "wrong" : ""}`}><kbd>{"ABCD"[k]}</kbd><span dir="auto">{o}</span></button>)}
       </div>
     </Frame>
   );

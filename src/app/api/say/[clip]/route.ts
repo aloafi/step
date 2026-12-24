@@ -1,5 +1,6 @@
 import { after } from "next/server";
-import { getModel, getWords } from "@/lib/server";
+import { allModels, getModel, getWords } from "@/lib/server";
+import { textWords } from "@/lib/textwords";
 import { partText, passageLines, sayWords, spoken } from "@/lib/spoken";
 import { claim, fingerprint, keep, kept, release, type Kept } from "@/lib/store";
 
@@ -15,8 +16,12 @@ type Line = { text: string; tone: string; before?: string; after?: string };
 /** A mood for the whole sentence. Options and words get none: a warmer option would hint at the answer. */
 const mood = (t: string) => (/[?\u061f]\s*$/.test(t) ? "[curious]" : /!/.test(t) ? "[expressive]" : "[warmly]");
 
-/** l03-q001.A, r44-p02.3-1 (line and sentence) or v001.w */
+/** the words of /vocab/texts, worked out once for as long as this server lives */
+let common: Promise<Set<string>> | null = null;
+const commonWords = () => (common ??= allModels().then((ms) => Promise.all(ms.filter((m) => m.id[0] === "r").map((m) => getModel(m.id)))).then((ms) => new Set(textWords(ms).words.map((x) => x.w))).catch((e) => { common = null; throw e; }));
+/** l03-q001.A, r44-p02.3-1 (line and sentence), v001.w or t-produce */
 async function lookup(id: string): Promise<Line | null> {
+  const met = /^t-([a-z]{2,20})$/.exec(id); if (met) return (await commonWords()).has(met[1]) ? { text: met[1], tone: "" } : null;
   const word = /^(v\d{3})\.([ws])$/.exec(id); if (word) return { text: spoken((await getWords())[word[1]]?.[word[2] as "w" | "s"] ?? ""), tone: "" };
   const m = /^([grl]\d{2})-(?:([a-z]\d{2,3})\.(q|[A-E])|([a-z]\d{2,3})\.(\d{1,3})-(\d{1,3}))$/.exec(id); if (!m) return null;
   const model = await getModel(m[1]); if (!model) return null;
@@ -36,7 +41,7 @@ const speak = (sound: BodyInit, words: string, s = YEAR) => new Response(sound, 
 
 export async function GET(req: Request, { params }: { params: Promise<{ clip: string }> }) {
   const id = (await params).clip, key = process.env.ELEVENLABS_API_KEY;
-  if (!/^[lgrv]\d/.test(id)) return none(404);
+  if (!/^(?:[lgrv]\d|t-)/.test(id)) return none(404);
   const line = await lookup(id);
   if (!line?.text || line.text.length > 700) return none(404);
   const { text } = line;
@@ -46,7 +51,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ clip: st
   let old: Kept | null;
   try { old = await kept(own); } catch (e) { console.error("store", String(e)); return none(503); }
   if (old) return speak(old.sound, old.words);
-  if (!key || !SECTIONS.includes(id[0])) return none(503);
+  if (!key || !SECTIONS.includes(id[0] === "t" ? "v" : id[0])) return none(503);
   // 2. somebody is recording it this second: wait for theirs instead of paying for a second one
   let turn = await claim(slip, who);
   for (let i = 0; i < 12 && turn === "wait"; i++) { await new Promise((ok) => setTimeout(ok, 450)); old = await kept(own).catch(() => null); if (old) return speak(old.sound, old.words); }
