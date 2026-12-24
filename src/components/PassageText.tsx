@@ -1,11 +1,12 @@
 "use client";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { getBrief } from "@/lib/api";
 import { passageTitle, type Passage } from "@/lib/types";
 import { passageLines } from "@/lib/spoken";
 import { sound } from "@/lib/sound";
 import { startTrace } from "@/lib/trace";
 import { lead, paceEnds, play, setPace, stop, useVoice } from "@/lib/voice";
-import { Gist, Icon, Rich } from "./bits";
+import { Ai, Gist, Icon, Rich } from "./bits";
 import Known from "./Known";
 import { Say } from "./Say";
 
@@ -37,6 +38,18 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
   const [size, setSize] = useState(0);
   useEffect(() => { try { setSize(Number(localStorage.getItem("step-size")) || 0); } catch {} }, []);
   const grow = () => { const n = (size + 1) % 4; setSize(n); try { localStorage.setItem("step-size", String(n)); } catch {} };
+  // each paragraph said shortly in Arabic, fetched when asked for; the paragraph being read stays where it is while the lines open around it
+  const [brief, setBrief] = useState<(string | null)[] | null>(null), [ar, setAr] = useState<"" | "wait" | "on" | "lost">(""), held = useRef<[Element, number] | null>(null);
+  const scroller = () => { const side = box.current?.closest(".passage-side"); return side && side.scrollHeight > side.clientHeight + 4 && getComputedStyle(side).overflowY !== "visible" ? side : null; };
+  const turn = (to: "" | "on") => {
+    const edge = (scroller()?.getBoundingClientRect().top ?? 0) + 70, el = [...(box.current?.children ?? [])].find((x) => x.getBoundingClientRect().bottom > edge);
+    held.current = el ? [el, el.getBoundingClientRect().top] : null; setAr(to);
+  };
+  useLayoutEffect(() => { const h = held.current; held.current = null; if (h) (scroller() ?? window).scrollBy({ top: h[0].getBoundingClientRect().top - h[1], behavior: "instant" }); }, [ar]);
+  const inArabic = () => {
+    if (ar === "on") return turn(""); if (ar === "wait") return;
+    setAr("wait"); getBrief(p.id).then((b) => { if (!b) return setAr("lost"); setBrief(b); turn("on"); }, () => setAr("lost"));
+  };
   // while it reads, a tap on a sentence moves the reading there; selecting text does not
   const jump = (e: React.MouseEvent) => {
     if (!on || getSelection()?.toString()) return;
@@ -50,14 +63,16 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
       {lines.length ? <div className={`say-row stick ${on ? "live" : ""}`}>{led ? null : <Say id={id} pieces={pieces} label="استمع للقطعة" bar resume />}
         {led ? <span className="pace"><button type="button" onClick={stop} aria-label="أوقف القراءة"><Icon name="stop" size={20} /></button><button type="button" disabled={ends[0]} onClick={() => setPace(-1)} aria-label="أبطأ">−</button><b aria-live="polite"><span key={voice.wpm}>{voice.wpm}</span><small>كلمة بالدقيقة</small></b><button type="button" disabled={ends[1]} onClick={() => setPace(1)} aria-label="أسرع">+</button></span>
           : on ? null : <button type="button" className={`walk ${read ? "done" : ""}`} onClick={() => walk()} aria-label="درّب سرعة قراءتك"><Icon name={read ? "check" : "walk"} size={22} /></button>}
-        <button type="button" className="size" onClick={grow} aria-label={`حجم الخط ${size + 1} من 4`}>Aa</button>{on && !led ? <small dir="rtl">اضغط أي جملة لتقرأ منها</small> : asks && !on && hold !== undefined ? <small dir="rtl" className={asks}>اضغط أي كلمة صعبة لمعناها</small> : null}</div> : null}
+        {hold !== undefined && (p.text ?? "").trim().length > 200 ? <button type="button" className={`size in-ar ${ar}`} aria-pressed={ar === "on"} aria-label="خلاصة كل فقرة بالعربي" onPointerDown={() => void getBrief(p.id).catch(() => {})} onClick={inArabic}>بالعربي</button> : null}
+        <button type="button" className="size" onClick={grow} aria-label={`حجم الخط ${size + 1} من 4`}>Aa</button>{on && !led ? <small dir="rtl">اضغط أي جملة لتقرأ منها</small> : ar === "on" ? <small dir="rtl">خلاصة كل فقرة تحتها <Ai what="خلاصة" /></small> : ar === "lost" ? <small dir="rtl" role="status">ما وصلت الخلاصة، اضغط مرة ثانية</small> : asks && !on && hold !== undefined ? <small dir="rtl" className={asks}>اضغط أي كلمة صعبة لمعناها</small> : null}</div> : null}
       {p.text || p.figs.length ? (
         <article className={`reading ${on ? "live" : ""} ${led ? "led" : ""}`} style={{ fontSize: 17 + size * 2 }} onClick={jump} lang="en" ref={box}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {p.figs.map((f) => <figure key={f.src}><img src={f.src} width={f.w} height={f.h} alt={`رسم من المصدر، صفحة ${f.page}`} /></figure>)}
           {lines.map((l, i) => {
             const inner = l.bits.map((t, k) => { const it = !!clue && t.includes(clue); return <Fragment key={k}><span data-say={`${id}.${i}.${k}`} className={`${voice.key === `${id}.${i}.${k}` ? "saying" : ""} ${it ? "clue" : ""}`}><Rich text={t} words /></span>{it ? <Gist key={clue} text={gist} /> : null}</Fragment>; });
-            return l.head || (!i && twin) ? <h3 key={i} className={!i && twin ? "sr" : undefined}>{inner}</h3> : <p key={i}>{l.n ? <i className={`pn ${paras?.includes(l.n) && lines.filter((x) => x.n === l.n).length === 1 ? "on" : ""}`} aria-label={`paragraph ${l.n}`}>{l.n}</i> : null}{inner}</p>;
+            const line = l.head || (!i && twin) ? <h3 className={!i && twin ? "sr" : undefined}>{inner}</h3> : <p>{l.n ? <i className={`pn ${paras?.includes(l.n) && lines.filter((x) => x.n === l.n).length === 1 ? "on" : ""}`} aria-label={`paragraph ${l.n}`}>{l.n}</i> : null}{inner}</p>;
+            return <Fragment key={i}>{line}{ar === "on" && brief?.[i] && !(!i && twin) ? <p className="brief" dir="rtl" lang="ar">{brief[i]}</p> : null}</Fragment>;
           })}
         </article>
       ) : null}
