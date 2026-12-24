@@ -128,6 +128,7 @@ export function Cards({ list, back, mark = rate }: { list: Word[]; back: string;
   return (
     <Frame i={i} n={list.length} back={back} foot={
       <footer className="sheet"><div>{on ? <><button className="btn c-green half" onClick={() => leave(true)}>أعرفها</button><button className="btn ghost half" onClick={() => leave(false)}>صعبة</button></> : <button className="btn" onClick={() => setOn(true)}>اقلب البطاقة</button>}</div></footer>}>
+      <h1 className="sr" lang="en">{w.w}</h1>
       <div className={`pack left-${Math.min(2, list.length - i - 1)}`}>
       <div key={w.id} ref={card} className="swipe"
         onPointerDown={(e) => { if (e.button) return; grab.current = { x: e.clientX, id: e.pointerId }; moved.current = false; }}
