@@ -11,6 +11,9 @@ import { Cards, line, Quiz, words as count } from "./Vocab";
 import Wave from "./Wave";
 
 const KEY = "step-text-words", known = (): string[] => { try { const x = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(x) ? x : []; } catch { return []; } };
+// words whose meanings touch: one is never a wrong choice for the other
+const KIN = ["country nation national", "global worldwide international", "usually generally especially", "consist contain involve", "power force energy", "method technique process approach", "business commercial trade industry", "increase growth gain grow", "improve develop development", "region area field site center", "society community social culture", "result effect influence affect cause", "suggest consider believe", "condition situation case instance", "huge wide major significant mass", "seem appear", "create produce manufacture establish production", "highly quite rather relatively", "amount rate level average total percent", "specific certain individual personal", "role function", "damage attack suffer", "allow enable support", "describe report record", "compare relate link associated", "remain continue exist", "goal demand", "medicine treatment medical treat", "action act activity", "basic major key common", "present introduce provide"].map((g) => g.split(" "));
+const kin = (a: string, b: string) => KIN.some((g) => g.includes(a) && g.includes(b));
 const inTexts = (n: number) => `${n} ${n <= 10 ? "قطع" : "قطعة"}`;
 /** The words met in the most reading passages, in sets like the synonyms. A known one is only remembered on the device; a hard one joins the student's own words, where it comes back on its day. */
 export default function TextWords({ words, texts }: { words: TextWord[]; texts: number }) {
@@ -26,7 +29,7 @@ export default function TextWords({ words, texts }: { words: TextWord[]; texts: 
   };
   const sets = Array.from({ length: Math.ceil(all.length / SET) }, (_, i) => all.slice(i * SET, i * SET + SET)), list = sets[n - 1], back = `/vocab/texts${list ? `?n=${n}` : ""}`;
   if (list && mode === "cards") return <Cards key={`c${n}`} list={list} back={back} mark={mark} />;
-  if (list && mode === "quiz") return <Quiz key={`q${n}`} list={list} all={all} back={back} mark={mark} />;
+  if (list && mode === "quiz") return <Quiz key={`q${n}`} list={list} all={all} back={back} mark={mark} kin={kin} />;
   const state = (w: Word) => (sure.has(w.w) || (own.get(w.w)?.lvl ?? 0) >= 3 ? "up" : own.has(w.w) ? "low" : "");
   return (
     <div className="page c-violet">

@@ -146,8 +146,9 @@ export function Cards({ list, back, mark = rate }: { list: Word[]; back: string;
   );
 }
 
-const key = (s: string) => s.toLowerCase().split(/\s*[,\u060c]\s*/).map((x) => x.trim());
-export function Quiz({ list, all, back, mark = rate }: { list: Word[]; all: Word[]; back: string; mark?: Mark }) {
+/** the separate meanings; an Arabic one also counts by its first word, so «يؤثر على» and «يؤثر» are the same */
+const key = (s: string) => s.toLowerCase().split(/\s*[,\u060c]\s*/).flatMap((x) => { const t = x.trim(); return /[\u0621-\u064a]/.test(t) && t.includes(" ") ? [t, t.split(" ")[0]] : [t]; });
+export function Quiz({ list, all, back, mark = rate, kin }: { list: Word[]; all: Word[]; back: string; mark?: Mark; /** two words too close to stand against each other */ kin?: (a: string, b: string) => boolean }) {
   const [i, setI] = useState(0), [pick, setPick] = useState(""), [shown, show] = useState(false), [ok, setOk] = useState(0), [run, setRun] = useState(0), [out, setOut] = useState(0);
   const w = list[i];
   // wrong choices are other entries of the same source list, never words tied to this one
@@ -156,9 +157,9 @@ export function Quiz({ list, all, back, mark = rate }: { list: Word[]; all: Word
     const ties = new Set([...key(w.w), ...key(w.s)]);
     for (const x of all) if ([...key(x.w), ...key(x.s)].some((t) => ties.has(t))) for (const t of [...key(x.w), ...key(x.s)]) ties.add(t);
     const out: string[] = [];
-    for (const x of shuffle(all)) { if (out.length === 3) break; if (!key(x.s).some((t) => ties.has(t)) && !out.includes(x.s)) out.push(x.s); }
+    for (const x of shuffle(all)) { if (out.length === 3) break; if (!key(x.s).some((t) => ties.has(t)) && !out.includes(x.s) && !kin?.(w.w, x.w)) out.push(x.s); }
     return shuffle([w.s, ...out]);
-  }, [w, all]);
+  }, [w, all, kin]);
   const picked = useRef(0);
   const check = () => { if (!pick) return; show(true); const good = pick === w.s; mark(w, good); if (good) { setOk(ok + 1); setRun(run + 1); sound.good(run + 1); } else { if (run >= 3) setOut(out + 1); setRun(0); sound.bad(); } };
   const next = () => { show(false); setPick(""); setI(i + 1); };
