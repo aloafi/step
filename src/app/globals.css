@@ -634,5 +634,7 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
   .player .sheet { padding: 7px 20px calc(7px + env(safe-area-inset-bottom)); padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); } .player .sheet > div { flex-wrap: nowrap; }
   .player .sheet .btn { min-height: 44px; height: 44px; padding-block: 0; } .player .sheet .msg { flex-basis: 0; max-height: 40dvh; overflow: auto; } .player .sheet .flag { height: 44px; }
   .question-side .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; direction: ltr; } .question-side .opts .opt { height: 100%; } .question-side .chip { margin-bottom: 6px; }
+  .pbody > .opts { grid-template-columns: 1fr 1fr; gap: 10px; } .flip { height: 38vh; }
+  .board-page { max-width: 760px; padding-top: 0; padding-bottom: 6px; } .tally { height: 34px; } .tally b { font-size: 30px; } .board, .col { gap: 6px; } .pair { min-height: 42px; padding: 2px 10px; border-radius: 13px; border-bottom-width: 4px; }
   .top { height: 54px; } .modal > :is(div, form) { max-height: calc(100dvh - 16px); padding-top: 16px; padding-bottom: 14px; }
 }
