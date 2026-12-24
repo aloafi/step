@@ -77,6 +77,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const passage = q?.p ? passages.find((p) => p.id === q.p) ?? null : null;
   const pi = passage ? passages.indexOf(passage) : 0;
   const ear = typeof heard === "boolean" ? heard : !!q?.p && heard.has(q.p);
+  // the list of a mixed paper shows its parts by colour
+  const parts = given && exam ? (x: Question) => (typeof heard !== "boolean" && x.p && heard.has(x.p) ? "orange" : x.id[0] === "g" ? "green" : "blue") : null;
   const rich = !!passage && !!(passage.text || passage.figs.length || passage.audio);
   now.current = q?.id;
   const from = useRef(0), back = i < from.current; useEffect(() => { from.current = i; }, [i]);
@@ -323,7 +325,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       {sheet ? (
         <Modal label={sheet === "nums" ? "كل الأسئلة" : "إنهاء الاختبار"} close={() => setSheet("")} tone={tone} locked={late}>
             <h2>{late ? "انتهى الوقت" : answered === qs.length ? "أجبت عن كل الأسئلة" : `${count(qs.length - answered)} بلا إجابة`}</h2>
-            {late ? null : <div className="nums">{qs.map((x, k) => <button key={x.id} className={`${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""} ${flags.has(x.id) ? "flagged" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}${flags.has(x.id) ? "، عليه علامة" : ""}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>}
+            {late ? null : <div className={`nums ${parts ? "parts" : ""}`}>{qs.map((x, k) => <button key={x.id} className={`${parts ? `c-${parts(x)}` : ""} ${att.answers[x.id] ? "on" : ""} ${k === i ? "now" : ""} ${flags.has(x.id) ? "flagged" : ""}`} aria-label={`سؤال ${k + 1}${att.answers[x.id] ? "" : "، بلا إجابة"}${flags.has(x.id) ? "، عليه علامة" : ""}`} onClick={() => { setI(k); setSheet(""); }}>{k + 1}</button>)}</div>}
             {err ? <div className="warn" role="alert">{err}</div> : null}
             <div className="row">{late ? null : <button className="btn ghost" style={{ flex: 1 }} onClick={() => setSheet("")}>العودة</button>}<button className="btn" style={{ flex: 1 }} disabled={busy} aria-busy={busy} onClick={() => void finish()}>{late ? "اعرض النتيجة" : "إنهاء الاختبار"}</button></div>
             <p className="note" dir="ltr">{clock(time())}</p>
