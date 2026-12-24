@@ -623,3 +623,4 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 .drills + .comb-card { margin-top: 14px; }
 .told-line { margin: -8px 0 20px; padding: 12px 16px; border-radius: 14px; background: var(--canvas); font-size: 16px; line-height: 1.75; animation: brief .32s cubic-bezier(.2, .8, .3, 1) both; } .told-line mark { padding: 1px 5px; border-radius: 6px; background: var(--green-soft); color: inherit; font-weight: 700; }
 .told-line.near { display: none; } @media (max-width: 699px), (max-width: 900px) and (max-height: 899px) { .told-line.near { display: block; } }
+.hot a.solo { padding-inline: 12px 14px; } .hot a.solo svg { color: var(--violet-d, #7b4bd8); }
