@@ -57,6 +57,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - The exam date is kept on the device only.
 - Search engines: `src/app/sitemap.ts` lists sections, models and passages with a text; `robots.ts` keeps `/api`, `/admin` and results out; every model and passage has its own title, description and canonical address, and the player points to its model.
 - `/mock`: a timed mixed exam (70 or 21 questions, reading to grammar as 4 to 3). `get_mock` keeps its question list on the attempt (`question_ids`), so it can be resumed. Listening is left out: the source has no recordings. The small clock on the progress bar is where a steady reader would be by now (`src/lib/pace.ts`: 120 words a minute and 25 seconds of thought a question, stretched to the time of the paper); it turns orange when the answers fall more than two behind.
+- A result can leave as a picture (`Share.tsx`, `src/lib/card.ts`): drawn on the device with a canvas, handed to the phone's share sheet or saved; nothing is uploaded.
 - `/vocab/match`: sixty seconds of matching words to synonyms. Words that share a synonym never appear on one board. The best score is kept on the device.
 - Three right answers in a row light the progress bar (`Track`). Sounds are made in the browser (`src/lib/sound.ts`) and can be turned off from the home page.
 

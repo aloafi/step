@@ -11,6 +11,7 @@ import { clock, Failed, Fixed, Gist, Icon, Loading, Rich, Top, Why } from "./bit
 import Flame from "./Flame";
 import Peak from "./Peak";
 import { RuleButton } from "./RuleCard";
+import Share from "./Share";
 
 const score = (r: Result) => { const graded = r.mode === "exam" ? r.total : r.correct + r.wrong; return graded ? Math.round((r.correct / graded) * 100) : 0; };
 
@@ -34,7 +35,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
   const dare = () => { setAsking(true); void makeDuel(id, nick()).then((c) => router.push(`/duel?c=${c}`)).catch(() => setAsking(false)); };
   return (
     <div className="page">
-      <Top back={r.model ? `/m/${r.model}` : r.day ? "/daily" : r.duel ? `/duel?c=${r.duel}` : "/"} />
+      <Top back={r.model ? `/m/${r.model}` : r.day ? "/daily" : r.duel ? `/duel?c=${r.duel}` : "/"}>{r.correct ? <Share title={r.model ? `${SECTIONS.find((s) => s.id[0] === r.model![0])?.en ?? ""} ${r.model.slice(1)}` : r.mock ? "STEP Mock" : r.day ? "Daily 10" : "STEP"} pct={pct} line={`${r.correct} / ${r.mode === "exam" ? r.total : r.correct + r.wrong}`} /> : null}</Top>
       <Peak key={id} score={pct} party={r.correct >= r.wrong + r.blank} say={blank ? "بقيت أسئلة بلا إجابة" : pct === 100 ? "وصلت القمة" : pct >= 90 ? "ممتاز" : pct >= 75 ? "جيد جدًا" : pct >= 50 ? "جيد، راجع أخطاءك وترتفع" : "راجع الأخطاء وأعد المحاولة"} />
       <div className="tiles">
         <div className="c-green"><b>{r.correct}</b><span>صحيحة</span></div><div className="c-red"><b>{r.wrong}</b><span>خاطئة</span></div>
