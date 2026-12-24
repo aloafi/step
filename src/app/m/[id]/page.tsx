@@ -16,7 +16,7 @@ export default async function Page({ params }: P) {
   if (!model) notFound();
   // only what the page shows: the questions themselves load with the player
   const { id, section, title, questions: qs } = model, top = section === "reading" ? await getTop() : [];
-  const passages = model.passages.map((p, i) => ({ id: p.id, i, name: passageTitle(p), ar: p.en && p.ar ? p.ar : null, often: often(top, p), n: qs.filter((q) => q.p === p.id).length, body: !!p.text || p.figs.length > 0 }))
-    .filter((p) => p.n || p.body).map(({ body: _, ...p }) => p);
-  return <Overview model={{ id, section, title, total: qs.length, mcq: qs.filter((q) => q.type === "mcq" && q.ok).length, audio: model.passages.some((p) => p.audio), passages }} />;
+  const passages = model.passages.map((p, i) => ({ id: p.id, i, name: passageTitle(p), ar: p.en && p.ar ? p.ar : null, often: often(top, p), n: qs.filter((q) => q.p === p.id).length, body: !!p.text || p.figs.length > 0, text: (p.text?.length ?? 0) > 200 || p.figs.length > 0 }))
+    .filter((p) => p.n || p.body).map(({ body: _, ...p }) => p), mixed = passages.some((p) => p.text) && passages.some((p) => !p.text);
+  return <Overview model={{ id, section, title, total: qs.length, mcq: qs.filter((q) => q.type === "mcq" && q.ok).length, audio: model.passages.some((p) => p.audio), passages: passages.map(({ text, ...p }) => (mixed && text ? { ...p, text } : p)) }} />;
 }

@@ -25,11 +25,11 @@ export default function Section({ id, models, top }: { id: SectionId; models: Mo
         {models.map((m) => {
           const p = d?.models[m.id], r = part(m);
           return (
-            <Link key={m.id} href={`/m/${m.id}`} aria-label={`${m.title}، ${count(m.q)}${m.id === here ? "، وصلت هنا" : ""}`} className={`model ${r === 1 ? "done" : ""} ${m.id === here ? "here" : ""}`}>
+            <Link key={m.id} href={`/m/${m.id}`} aria-label={`${m.title}، ${count(m.q)}${m.texts ? "، مع نصوص القطع" : ""}${m.id === here ? "، وصلت هنا" : ""}`} className={`model ${r === 1 ? "done" : ""} ${m.id === here ? "here" : ""}`}>
               {m.id === here ? <i className="stand" aria-hidden="true"><Flame lit /></i> : null}
               <Wave value={r} />
               <span className="t"><b>{String(m.n).padStart(2, "0")}</b><Stairs value={r} /></span>
-              <span className="n">{count(m.q)}</span>
+              <span className="n">{count(m.q)}{m.texts ? <span className="texts"><Icon name="text" size={14} />مع النصوص</span> : null}</span>
               {p && r > 0 ? <span className="n">{Math.round(r * 100)}%{p.attempts ? <bdi> · {tries(p.attempts)}</bdi> : null}</span> : null}
             </Link>
           );

@@ -1,6 +1,6 @@
 export type SectionId = "reading" | "grammar" | "listening" | "vocabulary";
 export type Mode = "learning" | "exam";
-export type ModelCard = { id: string; section: SectionId; n: number; title: string; q: number; mcq: number };
+export type ModelCard = { id: string; section: SectionId; n: number; title: string; q: number; mcq: number; /** nearly every passage comes with its text */ texts?: boolean };
 export type Catalog = { models: ModelCard[]; vocab: number };
 export type Figure = { src: string; w: number; h: number; page: number };
 export type Passage = { id: string; n: number; label: string | null; en: string | null; ar: string | null; origin: string; text: string | null; /** the source prints this text in another model, named here */ from?: string; audio: string | null; figs: Figure[] };

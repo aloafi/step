@@ -4,7 +4,7 @@ import { useDashboard } from "@/lib/api";
 import { SECTIONS, type SectionId } from "@/lib/types";
 import { came, count, Icon, Stairs, Top } from "./bits";
 
-type Card = { id: string; section: SectionId; title: string; total: number; mcq: number; audio: boolean; passages: { id: string; name: string; ar: string | null; often?: number; n: number; i: number }[] };
+type Card = { id: string; section: SectionId; title: string; total: number; mcq: number; audio: boolean; passages: { id: string; name: string; ar: string | null; often?: number; n: number; i: number; /** can be read here, unlike others of this model */ text?: boolean }[] };
 export default function Overview({ model }: { model: Card }) {
   const { data: d } = useDashboard();
   const color = SECTIONS.find((s) => s.id === model.section)!.color;
@@ -30,6 +30,7 @@ export default function Overview({ model }: { model: Card }) {
                 {done ? <i className="so-far" aria-hidden="true" style={{ "--v": Math.min(1, done / n), "--i": i } as React.CSSProperties} /> : null}
                 <span className="num">{i + 1}</span>
                 <span className="name" dir="auto">{x.name}{x.ar ? <small dir="rtl" style={{ textAlign: "left" }}>{x.ar}</small> : null}</span>
+                {x.text ? <span className="has-text" role="img" aria-label="مع نص القطعة" title="مع نص القطعة"><Icon name="text" size={18} /></span> : null}
                 {x.often ? <span className="chip often" dir="ltr" title={came(x.often)} aria-label={came(x.often)}>×{x.often}</span> : null}
                 {done >= n ? <span className="all" role="img" aria-label="حُلّت كلها"><Icon name="check" size={18} /></span> : <span className="cnt" dir="rtl">{done ? `${done} من ${n}` : count(n)}</span>}
               </Link>
