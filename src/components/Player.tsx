@@ -6,6 +6,8 @@ import { attempts, known, results, save, settled, student, type Attempt } from "
 import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
+import { passageLines, passagePieces } from "@/lib/spoken";
+import { setEar } from "@/lib/ear";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { Ai, clock, confetti, count, times, Failed, Fixed, Icon, Loading, Nothing, Rich, Why } from "./bits";
 import Modal from "./Modal";
@@ -19,11 +21,11 @@ import Track from "./Track";
 import { costs, pace } from "@/lib/pace";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
-type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string };
+type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string; /** the passage is listened to and its text stays covered */ ear?: boolean };
 
 /** where the passage and the question take turns on the screen, as in the stylesheet */
 const SMALL = "(max-width: 699px), (max-width: 900px) and (max-height: 899px)";
-export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, onDone, heal = false, tone = "green" }: Props) {
+export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, onDone, heal = false, tone = "green", ear = false }: Props) {
   const router = useRouter();
   const exam = mode === "exam";
   const [fresh] = useState(asked); // the address loses it once the new attempt starts
@@ -95,12 +97,14 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   useEffect(() => { if (!exam || !att?.id) return; try { const f = JSON.parse(localStorage.getItem("step-flags") ?? "null"); if (f?.id === att.id) setFlags(new Set(f.q)); } catch {} }, [exam, att?.id]);
   const mark = (id: string) => setFlags((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); try { localStorage.setItem("step-flags", JSON.stringify({ id: att?.id, q: [...n] })); } catch {} return n; });
 
-  const voice = useVoice(), auto = voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
+  const voice = useVoice(), auto = ear ? false : voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
   const pieces = useMemo<Piece[]>(() => (q ? [{ key: `${q.id}.q`, text: q.text, clip: `${q.id}.q` }, ...q.opts.map((o) => ({ key: `${q.id}.${o.l}`, text: o.t, clip: `${q.id}.${o.l}` }))] : []), [q]);
+  const tape = useMemo(() => (ear && passage ? passagePieces(passage.id, passageLines(passage.text)) : null), [ear, passage]);
+  useEffect(() => { if (ear) setEar(passageId); }, [ear, passageId]);
   useEffect(() => stop, []);
   // reads each question as it appears; turning the switch on also starts the one on screen
   useEffect(() => {
-    stop();
+    if (!ear || voice.group !== `p:${q?.p}`) stop(); // as in the exam, the recording goes on while the questions are read
     if (!q || !att || !auto || att.answers[q.id] || (rich && tab === "p" && matchMedia(SMALL).matches)) return;
     const t = setTimeout(() => void play(q.id, pieces), 250); return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -179,7 +183,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const check = async (known?: boolean) => {
     if (!att || !q || busy) return;
     if (q.type === "mcq" && !pick) return;
-    stop(); setErr(""); acted.current = true;
+    if (!ear) stop(); setErr(""); acted.current = true;
     if (redo) {
       const r = shown.current.get(q.id); if (!r) return void finish();
       const c = r.a === pick; run.current = c ? run.current + 1 : 0; if (c) sound.good(run.current); else sound.bad(); try { navigator.vibrate?.(c ? 12 : [18, 50, 18]); } catch {}
@@ -253,8 +257,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       <main className={`pbody ${rich ? "split" : ""}`} data-tab={tab}>
         {rich && passage ? (
           <>
-            <div className="tabs" role="tablist" dir="rtl"><button role="tab" aria-selected={tab === "p"} onClick={() => turn("p")}>القطعة</button><button role="tab" aria-selected={tab === "q"} onClick={() => turn("q")}>السؤال</button></div>
-            <section className="passage-side" tabIndex={0} aria-label="القطعة"><PassageText key={passage.id} p={passage} tone={pi} clue={rev?.clue} gist={rev?.gist} paras={paras} hold={exam ? undefined : rev ? "" : `${q.text} ${q.opts.map((o) => o.t).join(" ")}`} look={looks ? `${looks}` : again ? q.id : ""} /></section>
+            <div className="tabs" role="tablist" dir="rtl"><button role="tab" aria-selected={tab === "p"} onClick={() => turn("p")}>{ear ? "الصوت" : "القطعة"}</button><button role="tab" aria-selected={tab === "q"} onClick={() => turn("q")}>السؤال</button></div>
+            <section className="passage-side" tabIndex={0} aria-label="القطعة"><PassageText key={passage.id} p={passage} tone={pi} clue={rev?.clue} gist={rev?.gist} paras={paras} hold={exam ? undefined : rev ? "" : `${q.text} ${q.opts.map((o) => o.t).join(" ")}`} look={looks ? `${looks}` : again ? q.id : ""} ear={ear} /></section>
           </>
         ) : null}
         <section className="question-side" dir="ltr">
@@ -266,7 +270,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
           {redo ? <span className={`chip heal firm ${rev?.c ? "ok" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : "again"} size={16} />فرصة ثانية</span> : heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
-          <div className="say-row"><Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} /><Keep id={q.id} /></div>
+          <div className="say-row">{tape ? <span className="tape"><Say id={`p:${q.p}`} pieces={tape} label="استمع للقطعة" bar resume /></span> : <Say id={q.id} pieces={pieces} label="استمع" bar auto={auto} />}<Keep id={q.id} /></div>
           <h1 className="qtext" dir="auto" data-say={`${q.id}.q`}><Rich text={q.text} words signs={rev?.signs} /></h1>
           {q.type === "mcq" ? (
             <div className="opts" role="radiogroup" aria-label="الخيارات">

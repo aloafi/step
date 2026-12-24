@@ -41,6 +41,8 @@ export function passageLines(text: string | null): Line[] {
   }
   return out;
 }
+/** the sentences of a passage as pieces for the voice, wherever its listen button stands */
+export const passagePieces = (id: string, lines: Line[]) => lines.flatMap((l, i) => l.bits.map((text, k) => ({ key: `p:${id}.${i}.${k}`, text, clip: `${id}.${i}-${k}` })));
 /** the words a voice says, in order; the server times them and the page marks them, so both must count the same way */
 export const sayWords = (t: string) => t.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w));
 

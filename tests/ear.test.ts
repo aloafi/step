@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { heard, lengths, long } from "../src/lib/ear.ts";
+import type { Model } from "../src/lib/types";
+const words = (n: number, w = "word") => Array.from({ length: n }, () => w).join(" ");
+const model = (id: string, texts: (string | null)[], opts: { ok?: number; open?: number; figs?: boolean } = {}): Model => ({
+  id, section: id[0] === "r" ? "reading" : "listening", n: 1, title: id,
+  passages: texts.map((text, i) => ({ id: `${id}-p${i}`, n: i, label: null, en: `T${i}`, ar: null, origin: "", text, audio: null, figs: opts.figs ? [{ src: "", w: 1, h: 1, page: 1 }] : [] })),
+  questions: texts.flatMap((_, i) => [...Array(opts.ok ?? 2)].map((_, k) => ({ id: `${id}-q${i}${k}`, m: id, p: `${id}-p${i}`, type: "mcq" as const, text: "?", lang: "en", ok: true, opts: [] })).concat([...Array(opts.open ?? 0)].map((_, k) => ({ id: `${id}-o${i}${k}`, m: id, p: `${id}-p${i}`, type: "open" as never, text: "?", lang: "en", ok: true, opts: [] })))),
+});
+test("only passages that work as a recording", () => {
+  assert.deepEqual(heard([model("r01", [words(75), words(20, "short"), words(900, "long"), null])]).map((x) => [x.id, x.s, x.n]), [["r01-p0", 30, 2]]);
+  assert.equal(heard([model("r02", [words(75)], { figs: true })]).length, 0);
+  assert.equal(heard([model("r03", [words(75)], { open: 3 })]).length, 0);
+  assert.equal(heard([model("l01", [words(75)]), null]).length, 0);
+});
+test("the same text is there once, with the most questions", () => {
+  assert.deepEqual(heard([model("r01", [words(75)]), model("r02", [words(75)], { ok: 4 }), model("r03", [words(75)], { ok: 3 })]).map((x) => x.id), ["r02-p0"]);
+});
+test("shortest first, in three parts that hold everything", () => {
+  const l = heard([model("r01", [words(300, "c"), words(75, "a"), words(150, "b")])]); assert.deepEqual(l.map((x) => long(x.s)), ["0:30", "1:00", "2:00"]);
+  assert.deepEqual(lengths([1, 2, 3, 4, 5]), [[1, 2], [3, 4], [5]]); assert.deepEqual(lengths([]), [[], [], []]);
+});
