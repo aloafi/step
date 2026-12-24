@@ -117,7 +117,7 @@ img { max-width: 100%; height: auto; display: block; }
 .bar { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 16px; background: var(--h-bg); color: var(--h-ink); border-inline-start: 8px solid var(--h); box-shadow: 0 1px 2px rgb(0 0 0 / .06); direction: ltr; text-align: left; transition: transform .15s; }
 .bar:hover { transform: translateX(-3px); }
 .bar .num { font: 800 18px/1 var(--display); min-width: 28px; }
-.bar .name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.35; }
+.bar .name { flex: 1; min-width: 0; padding-bottom: 4px; margin-bottom: -4px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.35; }
 .bar .name small { display: block; font-weight: 400; font-size: 14px; }
 .bar .cnt { font-size: 14px; white-space: nowrap; }
 .h0 { --h: #1cb0f6; --h-bg: #e0f4fe; --h-ink: #0b3b52; } .h1 { --h: #7ac943; --h-bg: #ebf8df; --h-ink: #234708; } .h2 { --h: #ffa63d; --h-bg: #fff1de; --h-ink: #553000; }
@@ -145,7 +145,7 @@ img { max-width: 100%; height: auto; display: block; }
 .count { font: 700 16px/1 var(--display); color: var(--mute); direction: ltr; white-space: nowrap; }
 .pbody { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 20px max(220px, calc(var(--bar, 0px) + 28px)); }
 .pbody.split { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: start; direction: ltr; }
-.pbody.split > .passage-side { position: sticky; top: 12px; max-height: calc(100dvh - 190px); overflow: auto; border-radius: 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.pbody.split > .passage-side { position: sticky; top: 12px; max-height: calc(100dvh - 190px); overflow: hidden auto; border-radius: 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .to-q { display: none; }
 .tabs { display: none; margin-bottom: 14px; padding: 4px; border-radius: 16px; background: #efefef; }
 .tabs button { flex: 1; min-height: 44px; border-radius: 13px; font: 700 16px/1 var(--display); color: var(--mute); }
@@ -224,7 +224,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* a passage and its question: beside each other, or one above the other on an upright tablet, or behind each other (this last one is SMALL in Player.tsx) */
 @media (max-width: 699px), (max-width: 900px) and (max-height: 899px) {
-  .pbody.split { display: block; max-width: 720px; direction: rtl; } .pbody.split .tabs { display: flex; } .pbody.split > .passage-side { position: static; max-height: none; }
+  .pbody.split { display: block; max-width: 720px; direction: rtl; } .pbody.split .tabs { display: flex; } .pbody.split > .passage-side { position: static; max-height: none; overflow: visible; }
   .pbody.split[data-tab="q"] > .passage-side, .pbody.split[data-tab="p"] > .question-side { display: none; }
   .player[data-tab="p"] .to-q { display: inline-flex; } .player[data-tab="p"] .to-q ~ * { display: none; }
 }
@@ -609,3 +609,4 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 .ear-card { min-height: 104px; margin-bottom: 0; } .ear-card:active { margin-bottom: 3px; } .ear-card + .seg { margin-top: 22px; } .ear-card b { min-width: 0; display: grid; gap: 4px; } .ear-card b bdi { overflow-wrap: anywhere; } .ear-card small { justify-self: start; padding: 4px 10px 3px; border-radius: 10px; background: rgb(255 255 255 / .28); font: 800 15px/1.2 var(--display); }
 .bars.ears { margin-top: 4px; } .ears .num { min-width: 42px; } .ears .bar { animation: ears .34s calc(var(--i) * .035s) cubic-bezier(.2, .8, .3, 1) both; } @keyframes ears { from { opacity: 0; transform: translateY(12px); } } .note .to-ear { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .comb-card .keys i, .ears .bar { animation: none; } }
+@media (min-width: 901px) { .passage-side .say-row.live { margin-inline: 0; } }
