@@ -20,8 +20,8 @@ export function Pattern({ form, from = 0 }: { form: string; from?: number }) {
 }
 
 /** The rule as a picture: the pieces of the pattern drop in one after another, then the example lights up. The one the question is about (`at`) stands alone, and a long list starts with four: the button brings the others. */
-export function Rules({ id, at = -1, drill = false }: { id: string; at?: number; /** a rule opens questions of its own */ drill?: boolean }) {
-  const [more, setMore] = useState(false), all = SKILLS[id].rules, first = all[at] ? 1 : all.length > 5 ? 4 : all.length, list = all[at] ? [all[at], ...all.filter((_, i) => i !== at)] : all;
+export function Rules({ id, at = -1, drill = false, all: whole = false }: { id: string; at?: number; /** no button for the rest */ all?: boolean; /** a rule opens questions of its own */ drill?: boolean }) {
+  const [more, setMore] = useState(whole), all = SKILLS[id].rules, first = all[at] ? 1 : all.length > 5 ? 4 : all.length, list = all[at] ? [all[at], ...all.filter((_, i) => i !== at)] : all;
   let n = 0;
   return (
     <div className={`rules ${all[at] ? "sure" : ""}`}>

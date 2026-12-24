@@ -64,6 +64,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 - An option can be ruled out by dragging it sideways (`Choice`), and an exam question can be flagged for later.
 
 - `/skills`: a honeycomb of 21 grammar topics and 5 kinds of reading questions. `private.q_skills` says what each question practises (by content fingerprint); the level of a skill is the last ten answers in it. `/train?s=<skill>` gives ten questions of one skill, past mistakes first; quick practice leans towards weak skills. The rule cards (`src/lib/skills.ts`) are written with AI and labelled so. `&r=<n>` narrows it to one rule of the topic (`private.q_skills.rule`, 0044, told by `src/lib/fit.ts` from the source's answer); in the skill map and in a result every rule opens its own questions.
+- `/rules` (`Handbook.tsx`): every grammar rule on one page with its topics in a bar on top; a rule opens questions of its own. The same rules as the cards of the map (`src/lib/skills.ts`), written by AI and marked so.
 
 - `public/sw.js` keeps code, pictures, recordings and the last copy of visited pages on the device. Raise `V` in it to drop everything kept. Endless animations use only `transform` and `opacity`, and the head script leaves out React's `animationiteration` listener, so they never wake the processor.
 

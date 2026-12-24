@@ -26,6 +26,8 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
   // said until it was done once
   const [asks, setAsks] = useState(""); // "gone" keeps its place, so the text does not move under the finger
   useEffect(() => { try { if (!localStorage.getItem("step-asked")) setAsks("now"); } catch {} }, []);
+  // a text that opens with its own title says it once: the coloured heading above is enough for the eye, the voice still reads it
+  const plain = (t?: string | null) => (t ?? "").toLowerCase().replace(/[^a-z0-9]/g, ""), twin = !!lines[0] && !!plain(p.en) && plain(lines[0].bits.join(" ")) === plain(p.en);
   const Title = page ? "h1" : "div";
   const on = voice.group === id, led = on && voice.silent, ends = paceEnds(voice.wpm);
   // silent reading: the light walks over the words at a speed the student chooses
@@ -55,7 +57,7 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
           {p.figs.map((f) => <figure key={f.src}><img src={f.src} width={f.w} height={f.h} alt={`رسم من المصدر، صفحة ${f.page}`} /></figure>)}
           {lines.map((l, i) => {
             const inner = l.bits.map((t, k) => { const it = !!clue && t.includes(clue); return <Fragment key={k}><span data-say={`${id}.${i}.${k}`} className={`${voice.key === `${id}.${i}.${k}` ? "saying" : ""} ${it ? "clue" : ""}`}><Rich text={t} words /></span>{it ? <Gist key={clue} text={gist} /> : null}</Fragment>; });
-            return l.head ? <h3 key={i}>{inner}</h3> : <p key={i}>{l.n ? <i className={`pn ${paras?.includes(l.n) && lines.filter((x) => x.n === l.n).length === 1 ? "on" : ""}`} aria-label={`paragraph ${l.n}`}>{l.n}</i> : null}{inner}</p>;
+            return l.head || (!i && twin) ? <h3 key={i} className={!i && twin ? "sr" : undefined}>{inner}</h3> : <p key={i}>{l.n ? <i className={`pn ${paras?.includes(l.n) && lines.filter((x) => x.n === l.n).length === 1 ? "on" : ""}`} aria-label={`paragraph ${l.n}`}>{l.n}</i> : null}{inner}</p>;
           })}
         </article>
       ) : null}

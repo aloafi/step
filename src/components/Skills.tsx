@@ -32,6 +32,7 @@ export default function Skills() {
         <h1>خريطة مهاراتك</h1>
         {weak ? <Link className="btn c-orange" href={`/train?s=${weak}`}><Icon name="target" size={22} />قوِّ أضعف مهارة: <bdi>{SKILLS[weak].name}</bdi></Link> : GRAMMAR.filter((s) => !data[s.id]).length > 5 ? <Link className="btn c-orange" href="/quick"><Icon name="target" size={22} />اكشف خريطتك</Link> : null}
         {comb(GRAMMAR, ROWS)}
+        <Link className="btn" href="/rules"><Icon name="book" size={22} />ملخص القواعد</Link>
         <h2 dir="ltr">Reading</h2>
         {comb(READING, [3, 2], "wide")}
       </div>
