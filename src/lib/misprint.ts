@@ -60,6 +60,8 @@ export type Slip = { wrong: string; right: string; ar: string };
 const SLIPS = LIST.split("\n").map((l) => { const [place, right, ar] = l.split(">"), at = place.indexOf("["), wrong = place.slice(at + 1, place.indexOf("]")); return { text: place.replace(/[[\]]/g, ""), at, wrong, right, ar }; });
 /** the misprints of one sentence: where each wrong word starts */
 export const slips = (sentence: string) => SLIPS.flatMap((s) => { const k = sentence.indexOf(s.text); return k < 0 ? [] : [{ start: k + s.at, wrong: s.wrong, right: s.right, ar: s.ar }]; });
+/** a sentence as it should have been printed, for the voice */
+export const repaired = (sentence: string) => slips(sentence).sort((a, b) => b.start - a.start).reduce((t, s) => t.slice(0, s.start) + s.right + t.slice(s.start + s.wrong.length), sentence);
 /** the words on the page that stand where a misprint stands */
 export function misprints(root: HTMLElement): Map<HTMLElement, Slip> {
   const found = new Map<HTMLElement, Slip>();

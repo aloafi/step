@@ -31,3 +31,10 @@ test("a gap is said as blank, and every spoken word has a place on the page", ()
   assert.equal(places(t).length, sayWords(spoken(t)).length);
   for (const [a, b] of places(t)) assert.ok(a < b && b <= t.length);
 });
+
+test("a word the source prints wrongly is said right and still lights in its own place", () => {
+  const shown = "When wind causes the blades to spin, they tum the shaft. The tuning shaft provides power.";
+  assert.equal(spoken(shown), "When wind causes the blades to spin, they turn the shaft. The turning shaft provides power.");
+  const at = places(shown), words = sayWords(spoken(shown)); assert.equal(at.length, words.length);
+  assert.equal(shown.slice(...at[words.indexOf("turn")]), "tum"); assert.equal(shown.slice(...at[words.indexOf("turning")]), "tuning");
+});

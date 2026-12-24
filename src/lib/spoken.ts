@@ -1,8 +1,9 @@
+import { repaired, slips } from "./misprint.ts"; // with its ending, so the tests can run this file as it is
 import type { Question } from "./types";
 
-/** The text a voice should say for a line of the site: no markup, and a gap in a sentence is said as "blank". */
+/** The text a voice should say for a line of the site: no markup, a word the source prints wrongly is said right, and a gap in a sentence is said as "blank". */
 export function spoken(t: string): string {
-  return t.replace(/\[\/?u\]/g, "").replace(/\s*=\s*(?:\u2026|\.{2,}|-{3,}|_{2,})+\s*$/u, " means?").replace(/\s=\s/g, " means ")
+  return repaired(t.replace(/\[\/?u\]/g, "")).replace(/\s*=\s*(?:\u2026|\.{2,}|-{3,}|_{2,})+\s*$/u, " means?").replace(/\s=\s/g, " means ")
     .replace(/[\s.\u2026_\-\u2013\u2014]*(?:\u2026|\.{3,}|_{3,}|-{4,})[\s.\u2026_\-\u2013\u2014]*(?=\s*[?\u061f:.,"\u201d)]*\s*$)/u, " ")
     .replace(/\s*(?:\u2026|\.{3,}|_{3,}|-{4,})[.\u2026_\-\s]*/gu, " blank ").replace(/\s\/\s/g, ", ").replace(/\?{2,}/g, "?").replace(/[()[\]\u201c\u201d"]/g, " ").replace(/[ \t]+/g, " ").replace(/\s+([?\u061f:.,])/g, "$1").trim();
 }
@@ -48,7 +49,7 @@ const TOKEN = new RegExp(`(?:${GAP})[.\u2026_\\-]*|(?:(?!${GAP})\\S)+`, "gu");
 const bare = (w: string) => w.toLowerCase().replace(/[^\p{L}\d]/gu, "");
 /** For every spoken word, where it stands in the text on the page ([start, end]). A gap is said "blank", "=" is said "means"; anything unmatched stays on the word before it. */
 export function places(shown: string): [number, number][] {
-  const here = [...shown.matchAll(TOKEN)].map((m) => ({ s: m.index, e: m.index + m[0].length, w: bare(m[0]) || (m[0] === "=" ? "means" : new RegExp(GAP, "u").test(m[0]) ? "blank" : "") })).filter((x) => x.w);
+  const odd = slips(shown), here = [...shown.matchAll(TOKEN)].map((m) => ({ s: m.index, e: m.index + m[0].length, w: bare(odd.find((o) => o.start >= m.index && o.start < m.index + m[0].length)?.right ?? m[0]) || (m[0] === "=" ? "means" : new RegExp(GAP, "u").test(m[0]) ? "blank" : "") })).filter((x) => x.w);
   const said = sayWords(spoken(shown)).map(bare), n = said.length, k = here.length;
   const best = Array.from({ length: n + 1 }, () => new Uint16Array(k + 1));
   for (let i = n - 1; i >= 0; i--) for (let j = k - 1; j >= 0; j--) best[i][j] = said[i] === here[j].w ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
