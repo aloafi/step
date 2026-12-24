@@ -30,7 +30,7 @@ export default function Skills() {
       <Top back="/s/grammar" />
       <div className="skills">
         <h1>خريطة مهاراتك</h1>
-        {weak ? <Link className="btn c-orange" href={`/train?s=${weak}`}><Icon name="target" size={22} />قوِّ أضعف مهارة: <bdi>{SKILLS[weak].name}</bdi></Link> : null}
+        {weak ? <Link className="btn c-orange" href={`/train?s=${weak}`}><Icon name="target" size={22} />قوِّ أضعف مهارة: <bdi>{SKILLS[weak].name}</bdi></Link> : GRAMMAR.filter((s) => !data[s.id]).length > 5 ? <Link className="btn c-orange" href="/quick"><Icon name="target" size={22} />اكشف خريطتك</Link> : null}
         {comb(GRAMMAR, ROWS)}
         <h2 dir="ltr">Reading</h2>
         {comb(READING, [3, 2], "wide")}

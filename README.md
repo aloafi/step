@@ -48,7 +48,7 @@ Every page is built ahead of time and served from the nearest edge; mode and pas
 ## Small extras
 
 - Night mode: `Theme.tsx`; colours are overridden at the end of `globals.css`, and a line in the page head applies the choice before drawing.
-- `/quick` (ten standalone grammar questions, unsolved first), `/saved` and `/mistakes` share `Loose.tsx`.
+- `/quick` (ten standalone grammar questions: up to five from the topics that go wrong, the rest one each from the topics least is known about, 0048), `/saved` and `/mistakes` share `Loose.tsx`.
 - Reports from students appear in `/admin` under البلاغات. A student can report 30 a day, one per question.
 - Progress belongs to the browser. "انقل تقدمك" makes a private link (`/#k=...`); whoever has it can use that progress.
 - `/search` opens on the reading passages that came back in the most models (`top_passages`); the same count stands beside them in their models. It finds passages by name and questions by words (`public.search`, no answers returned); `?q=<question id>` opens a model at that question.
