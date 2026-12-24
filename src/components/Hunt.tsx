@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { results, setLoose, settled, student, useLoad, type Attempt } from "@/lib/api";
+import { owe, repay, results, setLoose, settled, student, useLoad, type Attempt } from "@/lib/api";
 import { sound } from "@/lib/sound";
 import { passageLines } from "@/lib/spoken";
 import type { Passage, Question, Result, Reveal } from "@/lib/types";
@@ -41,9 +41,11 @@ export default function Hunt() {
   };
   const answer = async (l: string) => {
     if (pick || busy) return; setPick(l); setBusy(true); setErr("");
-    const id = q.id, send = () => start().then((a) => student<Reveal>("answer", { p_attempt: a.id, p_question: id, p_option: l, p_time: spent() }));
+    const id = q.id, body = (a: Attempt) => ({ p_attempt: a.id, p_question: id, p_option: l, p_time: spent() }), send = () => start().then((a) => student<Reveal>("answer", body(a)));
+    // a dropped connection only delays the answer; it goes out before the result is asked for
+    const late = (e: { final?: boolean }) => { if (e.final) setErr("لم تُحفظ الإجابة السابقة"); else void start().then((a) => owe(`${a.id}:${id}`, "answer", body(a)), () => {}); };
     try {
-      const known = await ahead.current; let r = known; const p = send(); sent.current.push(p.catch(() => {})); if (!r) r = await p; else p.catch(() => setErr("لم تُحفظ الإجابة السابقة"));
+      const known = await ahead.current; let r = known; const p = send(); sent.current.push(p.catch(() => {})); if (!r) r = await p; else p.catch(late);
       const c = r.ok ? r.a === l : null; setRev({ ...r, c });
       if (c) { sound.good(run + 1); setRun(run + 1); } else { sound.bad(); if (run >= 3) setOut(out + 1); setRun(0); }
     } catch { setPick(null); setErr("تعذّر الاتصال، أعد المحاولة"); }
@@ -52,7 +54,7 @@ export default function Hunt() {
   const next = async () => {
     if (i < data.questions.length - 1) { setI(i + 1); setMiss([]); setFound(""); setNear(false); setPick(null); setRev(null); setErr(""); scrollTo({ top: 0 }); return; }
     setBusy(true);
-    try { await Promise.all(sent.current); const a = await start(), done = await student<Result>("finish_attempt", { p_attempt: a.id, p_time: spent() }); results.set(a.id, done); router.replace(`/result/${a.id}`); }
+    try { await Promise.all(sent.current); await repay(); const a = await start(), done = await student<Result>("finish_attempt", { p_attempt: a.id, p_time: spent() }); results.set(a.id, done); router.replace(`/result/${a.id}`); }
     catch { setBusy(false); setErr("تعذّر الاتصال، أعد المحاولة"); }
   };
 
