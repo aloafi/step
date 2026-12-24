@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useDashboard } from "@/lib/api";
 import { SECTIONS, SET, type Catalog } from "@/lib/types";
 import { bloom } from "@/lib/bloom";
+import { trail } from "@/lib/trail";
 import { count, Icon, Stairs, Top } from "./bits";
 import Account from "./Account";
 import Flame from "./Flame";
@@ -33,7 +34,7 @@ export default function Home({ catalog }: { catalog: Catalog }) {
         <div className="resume">
           <i className="fill" aria-hidden="true" style={{ "--v": d.last.answered / Math.max(1, d.last.total) } as React.CSSProperties} />
           <div className="grow"><strong dir="auto" className={d.last.name ? "name" : ""}>{d.last.name || d.last.title}</strong><span className="sub">{d.last.answered} من {d.last.total}</span></div>
-          <Link className="btn c-green" href={`/m/${d.last.model}/play?mode=${d.last.mode}${d.last.passage ? `&p=${d.last.passage}` : ""}`}>أكمل</Link>
+          <Link className="btn c-green" href={`/m/${d.last.model}/play?mode=${d.last.mode}${d.last.passage ? `&p=${d.last.passage}${trail(d.last.passage)?.ear ? "&ear=1" : ""}` : ""}`}>أكمل</Link>
         </div>
       ) : d && !fresh ? (
         <div className="resume">
