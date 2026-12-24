@@ -7,8 +7,8 @@ export const generateStaticParams = async () => (await Promise.all((await allMod
 export async function generateMetadata({ params }: { params: Promise<{ id: string; passage: string }> }) {
   const { id, passage } = await params, m = await getModel(id), p = m?.passages.find((x) => x.id === passage); if (!m || !p) return {};
   // people look for a passage in Arabic, so its Arabic summary speaks for it; the English opening stands in when there is none
-  const text = (p.text ?? "").replace(/\s+/g, " ").trim(), told = text.length > 200 ? (await getBrief(p.id))?.filter(Boolean).slice(0, 3).join(" ") : null, about = told || (text.length > 40 ? text : "");
-  return { title: `${passageTitle(p)}${p.en && p.ar ? ` (${p.ar})` : ""}، ${m.title}`, description: about.length > 155 ? `${about.slice(0, 150).replace(/\s\S*$/, "")}…` : about || undefined, alternates: { canonical: `/m/${id}/${p.id}` } };
+  const text = (p.text ?? "").replace(/\s+/g, " ").trim(), told = text.length > 200 ? (await getBrief(p.id))?.filter(Boolean).slice(0, 3).join(" ") : null, about = told || (text.length > 40 ? text : p.scene ?? "");
+  return { title: `${passageTitle(p)}${p.ar && p.ar !== passageTitle(p) ? ` (${p.ar})` : ""}، ${m.title}`, description: about.length > 155 ? `${about.slice(0, 150).replace(/\s\S*$/, "")}…` : about || undefined, alternates: { canonical: `/m/${id}/${p.id}` } };
 }
 export default async function Page({ params }: { params: Promise<{ id: string; passage: string }> }) {
   const { id, passage } = await params;

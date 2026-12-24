@@ -261,6 +261,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {err ? <div className="warn" role="alert" dir="rtl">{err}</div> : null}
           <div key={q.id} className={back ? "turn back" : "turn"}>
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
+          {!rich && passage?.scene ? <p className="scene" dir="rtl">{passage.scene}</p> : null}
           {!rich && q.id[0] === "r" && q.p && qs[i - 1]?.p !== q.p ? <small className="no-text" dir="rtl">بلا نص في الملف</small> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
