@@ -60,3 +60,13 @@ export type Slip = { wrong: string; right: string; ar: string };
 const SLIPS = LIST.split("\n").map((l) => { const [place, right, ar] = l.split(">"), at = place.indexOf("["), wrong = place.slice(at + 1, place.indexOf("]")); return { text: place.replace(/[[\]]/g, ""), at, wrong, right, ar }; });
 /** the misprints of one sentence: where each wrong word starts */
 export const slips = (sentence: string) => SLIPS.flatMap((s) => { const k = sentence.indexOf(s.text); return k < 0 ? [] : [{ start: k + s.at, wrong: s.wrong, right: s.right, ar: s.ar }]; });
+/** the words on the page that stand where a misprint stands */
+export function misprints(root: HTMLElement): Map<HTMLElement, Slip> {
+  const found = new Map<HTMLElement, Slip>();
+  for (const line of root.querySelectorAll<HTMLElement>("p [data-say]")) for (const slip of slips(line.textContent ?? "")) {
+    const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT); let at = 0, n = walk.nextNode() as Text | null;
+    while (n && at + n.data.length <= slip.start) { at += n.data.length; n = walk.nextNode() as Text | null; }
+    const el = n?.parentElement?.closest<HTMLElement>(".w"); if (el) found.set(el, slip);
+  }
+  return found;
+}

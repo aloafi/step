@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { keepWord, knownWords, loadMine, loadWords, rateWord } from "@/lib/api";
 import type { look } from "@/lib/gloss";
-import type { Slip, slips } from "@/lib/misprint";
+import type { misprints, Slip } from "@/lib/misprint";
 import type { Word } from "@/lib/types";
 import { sound } from "@/lib/sound";
 import { useVoice } from "@/lib/voice";
@@ -16,10 +16,10 @@ const bare = (t: string) => t.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, "");
 
 /** Words inside a passage open when they are tapped. Those of the Synonyms lists carry a dotted line and show the source's own synonym; the other hard ones show their Arabic meaning, written by AI and marked so. Both can be kept for later. */
 export default function Known({ box, hold, used }: { box: React.RefObject<HTMLElement | null>; /** words of the question on screen stay closed until it is answered */ hold: string; /** a word was opened */ used?: () => void }) {
-  const [all, setAll] = useState<Word[] | null>(knownWords()), [open, setOpen] = useState<{ w: Word; /** the source prints this word wrongly */ slip?: Slip; ex?: string; x: number; y: number; below: boolean } | null>(null), [kept, setKept] = useState<string[]>([]), [gloss, setGloss] = useState<{ look: typeof look; slips: typeof slips } | null>(null);
+  const [all, setAll] = useState<Word[] | null>(knownWords()), [open, setOpen] = useState<{ w: Word; /** the source prints this word wrongly */ slip?: Slip; ex?: string; x: number; y: number; below: boolean } | null>(null), [kept, setKept] = useState<string[]>([]), [gloss, setGloss] = useState<{ look: typeof look; misprints: typeof misprints } | null>(null);
   const told = useRef(used); told.current = used;
   const reading = !!useVoice().group?.startsWith("p:"); // the passage itself, not the word in the bubble
-  useEffect(() => { const t = setTimeout(() => void Promise.all([import("@/lib/gloss"), import("@/lib/misprint")]).then(([a, b]) => setGloss({ look: a.look, slips: b.slips }), () => {}), 500); void loadMine().then((l) => setKept((k) => [...k, ...l.map((w) => w.id)]), () => {}); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => void Promise.all([import("@/lib/gloss"), import("@/lib/misprint")]).then(([a, b]) => setGloss({ look: a.look, misprints: b.misprints }), () => {}), 500); void loadMine().then((l) => setKept((k) => [...k, ...l.map((w) => w.id)]), () => {}); return () => clearTimeout(t); }, []);
   useEffect(() => { if (all) return; const t = setTimeout(() => void loadWords().then(setAll, () => {}), 600); return () => clearTimeout(t); }, [all]);
   useEffect(() => {
     const root = box.current; if (!all || !root) return;
@@ -29,14 +29,9 @@ export default function Known({ box, hold, used }: { box: React.RefObject<HTMLEl
       const k = bare(el.textContent ?? ""); if (!list.has(k) || held.has(k) || met.has(k)) continue;
       met.add(k); el.classList.add("kn"); el.tabIndex = 0; el.setAttribute("role", "button"); marked.push(el);
     }
-    // the words the source prints wrongly, found by the place where they stand
-    const odd = new Map<HTMLElement, Slip>();
-    if (gloss) for (const line of root.querySelectorAll<HTMLElement>("p [data-say]")) for (const slip of gloss.slips(line.textContent ?? "")) {
-      const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT); let at = 0, n = walk.nextNode() as Text | null;
-      while (n && at + n.data.length <= slip.start) { at += n.data.length; n = walk.nextNode() as Text | null; }
-      const el = n?.parentElement?.closest<HTMLElement>(".w"); if (!el || el.classList.contains("kn")) continue;
-      odd.set(el, slip); el.classList.add("slip"); el.tabIndex = 0; el.setAttribute("role", "button"); marked.push(el);
-    }
+    // the words the source prints wrongly carry the line of a spelling mistake
+    const odd = gloss ? gloss.misprints(root) : new Map<HTMLElement, Slip>();
+    for (const el of odd.keys()) { el.classList.add("slip"); el.tabIndex = 0; el.setAttribute("role", "button"); marked.push(el); }
     // the meaning of any other hard word, unless the question on screen is about it or the voice is reading (a tap then moves the reading)
     const meaning = (el: HTMLElement): Word | null => {
       if (reading || !gloss) return null; const k = bare(el.textContent ?? ""), g = held.has(k) ? null : gloss.look(k);
