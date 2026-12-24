@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { settled, student, useLoad, type Attempt } from "@/lib/api";
+import { heardPart } from "@/lib/ear";
 import type { Passage, Question } from "@/lib/types";
 import Flame from "./Flame";
 import { count, Failed, Icon, Loading, Top } from "./bits";
@@ -10,17 +11,18 @@ import Player from "./Player";
 
 type Paper = Attempt & { size: number; questions: Question[]; passages: Passage[] };
 const SIZES = [{ n: 70, min: 105, time: "ساعة و45 دقيقة", tone: "blue" }, { n: 21, min: 30, time: "30 دقيقة", tone: "green" }];
+/** the same two with a listening part */
+const HEARD = [{ n: 90, min: 130, time: "ساعتان و10 دقائق", tone: "blue" }, { n: 27, min: 38, time: "38 دقيقة", tone: "green" }];
 
-/** The hand sweeps round as the page opens; the two colours are the two parts of the exam. */
-function Watch() {
-  const R = 44, C = 2 * Math.PI * R, part = (4 / 7) * C;
+/** The hand sweeps round as the page opens; the colours are the parts of the exam. */
+function Watch({ heard }: { heard: boolean }) {
+  const R = 44, C = 2 * Math.PI * R, parts = heard ? [4 / 9, 3 / 9, 2 / 9] : [4 / 7, 3 / 7, 0];
   return (
     <svg className="watch" viewBox="0 0 120 132" aria-hidden="true">
       <g className="knob"><rect x="53" y="2" width="14" height="14" rx="4" /><rect x="93" y="17" width="12" height="9" rx="3" transform="rotate(42 99 21)" /></g>
       <circle className="case" cx="60" cy="72" r="56" /><circle className="dial" cx="60" cy="72" r="36" />
       <g fill="none" strokeWidth="11" strokeLinecap="round" transform="rotate(-90 60 72)">
-        <circle className="arc a" cx="60" cy="72" r={R} strokeDasharray={`${part - 15} ${C}`} strokeDashoffset="-7" style={{ "--len": part } as React.CSSProperties} />
-        <circle className="arc b" cx="60" cy="72" r={R} strokeDasharray={`${C - part - 15} ${C}`} strokeDashoffset={-part - 7} style={{ "--len": C - part } as React.CSSProperties} />
+        {parts.map((x, k) => <circle key={k} className={`arc ${"abc"[k]}`} cx="60" cy="72" r={R} strokeDasharray={`${Math.max(0, x * C - 15)} ${C}`} strokeDashoffset={-parts.slice(0, k).reduce((a, b) => a + b, 0) * C - 7} style={{ opacity: x ? 1 : 0 }} />)}
       </g>
       <path className="hand" d="M60 72V46" /><circle className="pin" cx="60" cy="72" r="5" />
     </svg>
@@ -44,28 +46,31 @@ function Climb({ past }: { past: Past[] }) {
 
 export default function Mock() {
   const { data, failed, retry } = useLoad(() => settled().then(async () => { const [open, past] = await Promise.all([student<Paper | null>("get_mock"), student<Past[]>("get_mocks").catch(() => [])]); return { open, past }; }));
+  const [heard, setHeard] = useState(false);
+  useEffect(() => { try { setHeard(localStorage.getItem("step-mock-ear") === "1"); } catch {} }, []);
+  const flip = () => { const on = !heard; setHeard(on); try { localStorage.setItem("step-mock-ear", on ? "1" : "0"); } catch {} };
   const [set, setSet] = useState<Paper | null>(null), [busy, setBusy] = useState(0), [err, setErr] = useState(false), [ask, setAsk] = useState(0);
   const start = async (n: number) => {
     if (busy) return; setAsk(0); setBusy(n); setErr(false);
     try { setSet(await student<Paper>("get_mock", { p_size: n })); scrollTo({ top: 0 }); } catch { setErr(true); }
     setBusy(0);
   };
+  const part = useMemo(() => (set ? heardPart(set.questions) : undefined), [set]);
   if (failed) return <Failed retry={retry} />;
   if (!data) return <Loading />;
-  if (set) return <Player modelId={null} mode="exam" passages={set.passages} questions={set.questions} exit="/" tone="blue" given={set} limit={(SIZES.find((s) => s.n === set.size)?.min ?? 105) * 60} />;
+  if (set) return <Player modelId={null} mode="exam" passages={set.passages} questions={set.questions} exit="/" tone="blue" given={set} ear={part} limit={([...SIZES, ...HEARD].find((s) => s.n === set.size)?.min ?? 105) * 60} />;
   const open = data.open, left = open ? open.size - Object.keys(open.answers).length : 0;
   return (
     <div className="page">
       <Top back="/" />
       <div className="mock">
-        <Watch />
+        <Watch heard={heard} />
         <h1>اختبار محاكي</h1>
-        <p><i className="dot c-blue" />قراءة<i className="dot c-green" />قواعد</p>
+        <p><i className="dot c-blue" />قراءة<i className="dot c-green" />قواعد<button type="button" className={heard ? "on" : ""} aria-pressed={heard} onClick={flip}><i className="dot c-orange">{heard ? null : <Icon name="plus" size={12} />}</i>استماع</button></p>
         {open ? <button className="btn c-orange wide" onClick={() => setSet(open)}>أكمل اختبارك، باقي {count(left)}</button> : null}
         {err ? <div className="warn" role="alert">تعذّر الاتصال، أعد المحاولة</div> : null}
-        <div className="sizes">{SIZES.map((s) => <button key={s.n} className={`size-card c-${s.tone}`} aria-busy={busy === s.n} disabled={!!busy} onClick={() => (left < (open?.size ?? 0) ? setAsk(s.n) : void start(s.n))}><b>{s.n}</b><span>سؤالًا</span><small><Icon name="clock" size={18} />{s.time}</small></button>)}</div>
+        <div className="sizes">{(heard ? HEARD : SIZES).map((s, k) => <button key={k} className={`size-card c-${s.tone}`} aria-busy={busy === s.n} disabled={!!busy} onClick={() => (left < (open?.size ?? 0) ? setAsk(s.n) : void start(s.n))}><b key={s.n}>{s.n}</b><span>سؤالًا</span><small><Icon name="clock" size={18} />{s.time}</small></button>)}</div>
         {data.past.length ? <Climb past={data.past} /> : null}
-        <Link className="note" href="/s/listening">الاستماع له قسمه، لأن المصدر بلا تسجيلات صوتية</Link>
       </div>
       {ask && open ? <Modal label="اختبار لم يكتمل" close={() => setAsk(0)}><h2>عندك اختبار لم يكتمل</h2><p>إذا بدأت اختبارًا جديدًا لن تستطيع إكماله.</p>
           <div className="row"><button className="btn ghost" style={{ flex: 1 }} onClick={() => void start(ask)}>ابدأ جديدًا</button><button autoFocus className="btn c-orange" style={{ flex: 1 }} onClick={() => setSet(open)}>أكمل اختبارك</button></div>

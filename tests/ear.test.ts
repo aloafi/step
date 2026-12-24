@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { heard, lengths, long } from "../src/lib/ear.ts";
+import { heard, heardPart, lengths, long } from "../src/lib/ear.ts";
 import type { Model } from "../src/lib/types";
 const words = (n: number, w = "word") => Array.from({ length: n }, () => w).join(" ");
 const model = (id: string, texts: (string | null)[], opts: { ok?: number; open?: number; figs?: boolean } = {}): Model => ({
@@ -20,4 +20,9 @@ test("the same text is there once, with the most questions", () => {
 test("shortest first, in three parts that hold everything", () => {
   const l = heard([model("r01", [words(300, "c"), words(75, "a"), words(150, "b")])]); assert.deepEqual(l.map((x) => long(x.s)), ["0:30", "1:00", "2:00"]);
   assert.deepEqual(lengths([1, 2, 3, 4, 5]), [[1, 2], [3, 4], [5]]); assert.deepEqual(lengths([]), [[], [], []]);
+});
+test("the listening part of a mock is what follows the grammar", () => {
+  const q = (id: string, p: string | null = null) => ({ id, p });
+  assert.deepEqual([...heardPart([q("r1", "a"), q("g1"), q("g2"), q("r2", "b"), q("r3", "b"), q("r4", "c")])], ["b", "c"]);
+  assert.equal(heardPart([q("r1", "a"), q("g1")]).size, 0); assert.equal(heardPart([q("r1", "a")]).size, 0); assert.equal(heardPart([]).size, 0);
 });

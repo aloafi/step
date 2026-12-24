@@ -19,3 +19,5 @@ const name = (p: Passage) => p.en || p.ar || p.label || `Passage ${p.n}`;
 /** three lengths, a third of the list each */
 export const lengths = <T,>(list: T[]) => { const k = Math.ceil(list.length / 3); return [list.slice(0, k), list.slice(k, 2 * k), list.slice(2 * k)]; };
 export const long = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+/** the listening part of a mock exam: the passages that come after the grammar */
+export function heardPart(qs: { id: string; p: string | null }[]): Set<string> { const g = qs.map((q) => q.id[0]).lastIndexOf("g"); return new Set(g < 0 ? [] : qs.slice(g + 1).flatMap((q) => (q.p ? [q.p] : []))); }

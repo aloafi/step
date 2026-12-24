@@ -20,11 +20,11 @@ import Track from "./Track";
 import { costs, pace } from "@/lib/pace";
 
 const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
-type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string; /** the passage is listened to and its text stays covered */ ear?: boolean };
+type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string; /** the passage is listened to and its text stays covered; in a mock exam only some are */ ear?: boolean | Set<string> };
 
 /** where the passage and the question take turns on the screen, as in the stylesheet */
 const SMALL = "(max-width: 699px), (max-width: 900px) and (max-height: 899px)";
-export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, onDone, heal = false, tone = "green", ear = false }: Props) {
+export default function Player({ modelId, mode, passageId = null, passages, questions, exit, at: aim = null, fresh: asked = false, given, limit, onDone, heal = false, tone = "green", ear: heard = false }: Props) {
   const router = useRouter();
   const exam = mode === "exam";
   const [fresh] = useState(asked); // the address loses it once the new attempt starts
@@ -75,6 +75,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const q = qs[i];
   const passage = q?.p ? passages.find((p) => p.id === q.p) ?? null : null;
   const pi = passage ? passages.indexOf(passage) : 0;
+  const ear = typeof heard === "boolean" ? heard : !!q?.p && heard.has(q.p);
   const rich = !!passage && !!(passage.text || passage.figs.length || passage.audio);
   now.current = q?.id;
   const from = useRef(0), back = i < from.current; useEffect(() => { from.current = i; }, [i]);
