@@ -1,0 +1,5 @@
+/** What the result of a single passage should lead to: the passage after it, heard or read as this one was. It lives in the tab, since the server only knows the answers. */
+export type Trail = { id: string; ear?: boolean; next?: string };
+const KEY = "step-trail";
+export const leave = (t: Trail) => { try { sessionStorage.setItem(KEY, JSON.stringify(t)); } catch {} };
+export const trail = (id: string | null): Trail | null => { try { const t = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Trail | null; return id && t?.id === id ? t : null; } catch { return null; } };

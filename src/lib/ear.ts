@@ -19,7 +19,3 @@ const name = (p: Passage) => p.en || p.ar || p.label || `Passage ${p.n}`;
 /** three lengths, a third of the list each */
 export const lengths = <T,>(list: T[]) => { const k = Math.ceil(list.length / 3); return [list.slice(0, k), list.slice(k, 2 * k), list.slice(2 * k)]; };
 export const long = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-/** the passage that is being listened to in this tab, so its result leads to the next one */
-const KEY = "step-ear";
-export const setEar = (id: string | null) => { try { if (id) sessionStorage.setItem(KEY, id); else sessionStorage.removeItem(KEY); } catch {} };
-export const byEar = (id: string | null) => { try { return !!id && sessionStorage.getItem(KEY) === id; } catch { return false; } };

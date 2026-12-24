@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { lastLoose, results, student, useLoad } from "@/lib/api";
 import { differ } from "@/lib/differ";
 import { makeDuel, nick } from "@/lib/duel";
-import { byEar } from "@/lib/ear";
 import { SKILLS } from "@/lib/skills";
+import { trail } from "@/lib/trail";
 import { SECTIONS, type Result } from "@/lib/types";
 import { clock, Failed, Fixed, Gist, Icon, Loading, Rich, Top, Why } from "./bits";
 import Flame from "./Flame";
@@ -26,7 +26,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
   const pct = goal, blank = r.blank > r.total / 2;
   // after a whole model, the one that follows it in the same section
   const after = r.model && !r.passage ? order.filter((x) => x[0] === r.model![0]).sort() : [], next = r.model ? after[after.indexOf(r.model) + 1] : undefined;
-  const ear = byEar(r.passage); // it was listened to: the next one is heard too
+  const { ear, next: then } = trail(r.passage) ?? {}; // after one passage, the one that follows it
   // the skill that cost the most points here
   const lost = new Map<string, number>(); for (const q of r.items) if (q.s && SKILLS[q.s] && q.c === false) lost.set(q.s, (lost.get(q.s) ?? 0) + 1);
   const focus = [...lost].sort((a, b) => b[1] - a[1])[0];
@@ -44,7 +44,7 @@ export default function Results({ id, order = [] }: { id: string; order?: string
         {r.blank > 0 ? <div><b>{r.blank}</b><span>بلا إجابة</span></div> : null}<div><b dir="ltr">{clock(r.time)}</b><span>الوقت</span></div>
       </div>
       {r.mock ? <div className="by">{SECTIONS.map((s, k) => { const own = r.items.filter((q) => q.id[0] === s.id[0]), ok = own.filter((q) => q.c).length; return own.length ? <div key={s.id} className={`c-${s.color}`}><b dir="ltr">{s.en}</b><span className="track"><i style={{ width: `${(ok / own.length) * 100}%`, "--i": k } as React.CSSProperties} /></span><span dir="ltr">{ok} / {own.length}</span></div> : null; })}</div> : null}
-      <div className="row" style={{ justifyContent: "center" }}>{next ? <Link className="btn" href={`/m/${next}`}>النموذج التالي ({Number(next.slice(1))})</Link> : <Link className="btn" href={ear ? "/ear" : r.model ? `/m/${r.model}` : r.day ? "/daily" : r.duel ? `/duel?c=${r.duel}` : "/"}>{ear ? "قطعة أخرى" : "تم"}</Link>}{r.day || r.duel ? null : <Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : r.mock ? "اختبار جديد" : lastLoose() === "/quick" ? "عشرة أخرى" : lastLoose() === "/repeated" ? "المجموعة التالية" : "أعد المحاولة"}</Link>}{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
+      <div className="row" style={{ justifyContent: "center" }}>{next ? <Link className="btn" href={`/m/${next}`}>النموذج التالي ({Number(next.slice(1))})</Link> : then && !ear ? <Link className="btn" href={`/m/${r.model}/play?mode=${r.mode}&p=${then}`}>القطعة التالية</Link> : <Link className="btn" href={ear ? "/ear" : r.model ? `/m/${r.model}` : r.day ? "/daily" : r.duel ? `/duel?c=${r.duel}` : "/"}>{ear ? "قطعة أخرى" : "تم"}</Link>}{r.day || r.duel ? null : <Link className="btn ghost" href={again}>{r.model ? "أعد المحاولة" : r.mock ? "اختبار جديد" : lastLoose() === "/quick" ? "عشرة أخرى" : lastLoose() === "/repeated" ? "المجموعة التالية" : "أعد المحاولة"}</Link>}{r.wrong && r.model ? <Link className="btn ghost" href="/mistakes">تدرّب على أخطائك</Link> : null}</div>
       {fit ? <button type="button" className="dare" disabled={asking} aria-busy={asking} onClick={dare}><span aria-hidden="true"><Flame lit /><i className="blue"><Flame lit /></i></span><b>تحدَّ صاحبك بنفس الأسئلة</b></button> : null}
       {focus && focus[1] >= 2 ? <Link className="focus" href={`/train?s=${focus[0]}`}><Icon name="target" size={26} /><span>أكثر أخطائك هنا في<b dir="auto">{SKILLS[focus[0]].name}</b></span><em>تدرّب</em></Link> : null}
       <div className="seg"><button aria-pressed={only === "wrong"} onClick={() => setOnly("wrong")}>مراجعة الأخطاء</button><button aria-pressed={only === "all"} onClick={() => setOnly("all")}>كل الأسئلة</button></div>

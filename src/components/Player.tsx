@@ -7,7 +7,6 @@ import { differ } from "@/lib/differ";
 import { sound } from "@/lib/sound";
 import { play, stop, useVoice, type Piece } from "@/lib/voice";
 import { passageLines, passagePieces } from "@/lib/spoken";
-import { setEar } from "@/lib/ear";
 import { passageTitle, type Mode, type Passage, type Question, type Result, type Reveal, type Saved } from "@/lib/types";
 import { Ai, clock, confetti, count, times, Failed, Fixed, Icon, Loading, Nothing, Rich, Why } from "./bits";
 import Modal from "./Modal";
@@ -100,7 +99,6 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const voice = useVoice(), auto = ear ? false : voice.auto ? voice.auto === "1" : !!q && q.id[0] === "l";
   const pieces = useMemo<Piece[]>(() => (q ? [{ key: `${q.id}.q`, text: q.text, clip: `${q.id}.q` }, ...q.opts.map((o) => ({ key: `${q.id}.${o.l}`, text: o.t, clip: `${q.id}.${o.l}` }))] : []), [q]);
   const tape = useMemo(() => (ear && passage ? passagePieces(passage.id, passageLines(passage.text)) : null), [ear, passage]);
-  useEffect(() => { if (ear) setEar(passageId); }, [ear, passageId]);
   useEffect(() => stop, []);
   // reads each question as it appears; turning the switch on also starts the one on screen
   useEffect(() => {
