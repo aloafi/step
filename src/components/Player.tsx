@@ -21,7 +21,7 @@ import Send from "./Send";
 import Track from "./Track";
 import { costs, pace } from "@/lib/pace";
 
-const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى";
+const LOST = "لم تُحفظ الإجابة، اختر مرة أخرى", AWAY = "انقطع الاتصال، إجاباتك محفوظة. أعد المحاولة عند عودته";
 type Props = { modelId: string | null; mode: Mode; passageId?: string | null; passages: Passage[]; questions: Question[]; exit: string; fresh?: boolean; given?: Attempt; limit?: number; onDone?: (r: Result) => void; heal?: boolean; at?: string | null; tone?: string; /** the passage is listened to and its text stays covered; in a mock exam only some are */ ear?: boolean | Set<string> };
 
 /** where the passage and the question take turns on the screen, as in the stylesheet */
@@ -38,12 +38,13 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const [rev, setRev] = useState<Reveal | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [away, setAway] = useState<"" | "off" | "back">(""); // answers are waiting for the connection, or have just gone out
   const [tab, setTab] = useState<"p" | "q">("q");
   const [sheet, setSheet] = useState<"" | "nums" | "end">("");
   const [tr, setTr] = useState(false);
   const [epoch, setEpoch] = useState(0); // grows when the whole attempt on screen is replaced
   const run = useRef(0), out = useRef(0), started = useRef(Date.now()), seen = useRef(""), acted = useRef(false), goal = useRef(aim), flash = useRef("");
-  const server = useRef<Promise<Attempt> | null>(null), queue = useRef<Promise<unknown>>(Promise.resolve()), lost = useRef(new Set<string>()), peeks = useRef(new Map<string, Promise<Reveal>>());
+  const server = useRef<Promise<Attempt> | null>(null), queue = useRef<Promise<unknown>>(Promise.resolve()), lost = useRef(new Set<string>()), held = useRef(new Map<string, object>()), latest = useRef(new Map<string, object>()), peeks = useRef(new Map<string, Promise<Reveal>>());
   const slot = `${modelId}|${mode}|${passageId}`;
   const now = useRef<string | undefined>(undefined);
   const time = () => Math.round((att?.time ?? 0) + (Date.now() - started.current) / 1000);
@@ -140,11 +141,41 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     return () => { clearTimeout(t); document.documentElement.style.removeProperty("--bar"); };
   }, [rev]);
 
+  const note = useCallback((id: string, s: Saved | null) => setAtt((a) => { if (!a) return a; const answers = { ...a.answers }; if (s) answers[id] = s; else delete answers[id]; return { ...a, answers }; }), []);
+
+  /** answers go out one after another, so a later choice never loses to an earlier one */
+  const spent = useRef(time); spent.current = time;
+  const send = useCallback((id: string, body: object) => {
+    const p = queue.current.catch(() => {}).then(async () => student<Reveal>("answer", { p_attempt: (await server.current!).id, p_question: id, p_time: spent.current(), ...body }));
+    queue.current = p; return save(p);
+  }, []);
+  /** Saved while the student goes on. A dropped connection only delays it: the answer stays on the screen and goes out when the line is back. Only a refusal by the server undoes it. */
+  const keep = useCallback((id: string, body: object, undo: () => void) => {
+    latest.current.set(id, body); held.current.delete(id);
+    send(id, body).then(() => {
+      if (latest.current.get(id) === body) lost.current.delete(id);
+      if (!held.current.size) { setAway((a) => (a === "off" ? "back" : a)); setErr((x) => (x === AWAY ? "" : x)); }
+    }, (e: { final?: boolean }) => {
+      if (latest.current.get(id) !== body) return;
+      if (e.final) { undo(); lost.current.add(id); setErr(LOST); } else { held.current.set(id, body); setAway("off"); }
+    });
+  }, [send]);
+  const resend = useCallback(() => { for (const [id, body] of [...held.current]) keep(id, body, () => note(id, null)); return settled(); }, [keep, note]);
+  useEffect(() => {
+    if (away === "back") { const t = setTimeout(() => setAway(""), 1800); return () => clearTimeout(t); }
+    if (!away) return;
+    const again = () => void resend(), t = setInterval(again, 6000);
+    const stay = (e: BeforeUnloadEvent) => e.preventDefault(); // closing the page now would lose them
+    addEventListener("online", again); addEventListener("beforeunload", stay);
+    return () => { clearInterval(t); removeEventListener("online", again); removeEventListener("beforeunload", stay); };
+  }, [away, resend]);
+
   const finish = useCallback(async () => {
     if (!att) return;
     setBusy(true); setErr("");
     try {
-      const { id } = await server.current!; await settled();
+      const { id } = await server.current!; await settled(); if (held.current.size) await resend();
+      if (held.current.size) throw new Error(AWAY);
       const kept = await early.current; if (kept) { results.set(id, kept); attempts.set(slot, { id: "", time: 0, answers: {} }); return router.replace(`/result/${id}`); }
       const back = qs.findIndex((x) => lost.current.has(x.id));
       if (back >= 0) { lost.current.clear(); flash.current = LOST; setErr(LOST); setSheet(""); setBusy(false); setI(back); return; }
@@ -153,9 +184,9 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       if (onDone) return onDone(done);
       router.replace(`/result/${id}`);
     }
-    catch { setBusy(false); setErr("لم يُحفظ الاختبار"); }
+    catch { setBusy(false); setErr(held.current.size || !navigator.onLine ? AWAY : "لم يُحفظ الاختبار"); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [att, router]);
+  }, [att, router, resend]);
 
   // the bell of a timed exam hands the paper in
   const [late, setLate] = useState(false);
@@ -165,15 +196,8 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const near = !onDone && !!att?.id && qs.length - answered <= 2;
   useEffect(() => { if (near && att?.id) router.prefetch(`/result/${att.id}`); }, [near, att?.id, router]);
 
-  const note = (id: string, s: Saved | null) => setAtt((a) => { if (!a) return a; const answers = { ...a.answers }; if (s) answers[id] = s; else delete answers[id]; return { ...a, answers }; });
-
-  /** answers go out one after another, so a later choice never loses to an earlier one */
-  const send = (id: string, body: object) => {
-    const p = queue.current.catch(() => {}).then(async () => student<Reveal>("answer", { p_attempt: (await server.current!).id, p_question: id, p_time: time(), ...body }));
-    queue.current = p; return save(p);
-  };
   const picked = useRef(0);
-  const choose = async (l: string) => {
+  const choose = (l: string) => {
     if (!att || !q || rev || busy) return;
     acted.current = true; if (ruled[q.id]?.includes(l)) strike(q.id, l, false);
     if (!exam) {
@@ -183,10 +207,9 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       if (!peeks.current.has(id)) { const p = server.current!.then((a) => student<Reveal>("peek", { p_attempt: a.id, p_question: id })); peeks.current.set(id, p); p.catch(() => peeks.current.delete(id)); }
       return;
     }
-    const before = att.answers[q.id] ?? null;
-    setPick(l); note(q.id, { o: l }); setErr("");
-    try { await send(q.id, { p_option: l }); lost.current.delete(q.id); }
-    catch { note(q.id, before); lost.current.add(q.id); if (now.current === q.id) setPick(before?.o ?? null); setErr(LOST); }
+    const id = q.id, before = att.answers[id] ?? null;
+    setPick(l); note(id, { o: l }); setErr("");
+    keep(id, { p_option: l }, () => { note(id, before); if (now.current === id) setPick(before?.o ?? null); });
   };
 
   const check = async (known?: boolean) => {
@@ -200,14 +223,13 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     }
     const id = q.id, o = q.type === "mcq" ? pick : null;
     const score = (c: boolean | null | undefined) => { note(id, { o, c }); if (c === false && run.current >= 3) out.current++; run.current = c ? run.current + 1 : c === false ? 0 : run.current; if (c) sound.good(run.current); else if (c === false) sound.bad(); try { navigator.vibrate?.(c ? 12 : c === false ? [18, 50, 18] : 0); } catch {} if (run.current && run.current % 5 === 0) confetti(); };
-    // saved in the background; if that fails the question goes back to unanswered and is asked again
-    const behind = (body: object) => void send(id, body).then(() => lost.current.delete(id), () => { note(id, null); lost.current.add(id); setErr(LOST); });
+    const behind = (body: object) => keep(id, body, () => note(id, null)); // refused by the server: unanswered again, and asked again
     if (known !== undefined) { score(known); behind({ p_known: known }); return next({ ...att.answers, [id]: { o: null, c: known } }); }
     setBusy(true);
     try {
       const ready = o ? await peeks.current.get(id)?.catch(() => null) : null;
       if (ready) { const c = ready.ok ? ready.a === o : null; score(c); shown.current.set(id, ready); setRev({ ...ready, c }); behind({ p_option: o }); }
-      else { const r = await send(id, { p_option: o }); if (o) score(r.c); shown.current.set(id, r); setRev(r); }
+      else { const r = await send(id, { p_option: o }); lost.current.delete(id); if (o) score(r.c); shown.current.set(id, r); setRev(r); }
     } catch { setErr("تعذّر الاتصال، أعد المحاولة"); }
     setBusy(false);
   };
@@ -224,7 +246,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
     const back = short ? qs.filter((x) => a[x.id]?.c === false && x.type === "mcq" && shown.current.has(x.id)).map((x) => x.id) : [];
     if (!back.length) return void finish();
     // the result is closed now, so leaving during the second round loses nothing
-    early.current = (async () => { const { id } = await server.current!; await settled(); return lost.current.size ? null : student<Result>("finish_attempt", { p_attempt: id, p_time: time() }); })().catch(() => null);
+    early.current = (async () => { const { id } = await server.current!; await settled(); return lost.current.size || held.current.size ? null : student<Result>("finish_attempt", { p_attempt: id, p_time: time() }); })().catch(() => null);
     step(back);
   };
 
@@ -301,6 +323,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
       </main>
 
       <footer className={`sheet ${state}`} aria-live="polite">
+        {away ? <p className={`away ${away}`}>{away === "off" ? "انقطع الاتصال، إجاباتك محفوظة" : "وصلت إجاباتك"}</p> : null}
         <div>
           {rich ? <button className={`btn to-q ${over && over === `p:${q.p}` ? "calls" : ""}`} onClick={() => { setTab("q"); scrollTo({ top: 0 }); }}>إلى السؤال</button> : null}
           {state ? (
