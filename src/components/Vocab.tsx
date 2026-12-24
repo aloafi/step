@@ -76,7 +76,7 @@ export function VocabSet({ id, mode }: { id: string; mode: string }) {
       <Top back="/s/vocabulary" />
       <div className="head"><h1 dir="ltr">{name(Number(id))}</h1><p>{words(list.length)}</p></div>
       <div className="row"><Link className="btn c-violet" href={`/vocab/${id}?mode=cards`}>بطاقات</Link><Link className="btn ghost" href={`/vocab/${id}?mode=quiz`}>اختيار من متعدد</Link></div>
-      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b><span data-say={`${w.id}.s`}><Rich text={w.s} words /></span>{w.ar ? <small dir="rtl">{w.ar}</small> : null}<i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
+      <ul className="words">{list.map((w) => <li key={w.id}><Say id={`v:${w.id}`} pieces={line(w)} /><b data-say={`${w.id}.w`}><Rich text={w.w} words /></b><span data-say={`${w.id}.s`}><Rich text={w.s} words /></span>{w.ar ? <small dir="rtl"><Meaning w={w} mark={false} /></small> : null}<i className={w.lvl > 0 ? "up" : w.x ? "low" : ""} role="img" aria-label={w.lvl > 0 ? "محفوظة" : w.x ? "صعبة" : "جديدة"} /></li>)}</ul>
       {list.some((w) => w.ai) ? <p className="note">بعض المعاني مترجمة بالذكاء الاصطناعي</p> : null}
     </div>
   );
@@ -175,7 +175,7 @@ export function Quiz({ list, all, back, mark = rate, kin }: { list: Word[]; all:
   return (
     <Frame run={run} out={out} i={i} n={list.length} back={back} foot={
       <footer className={`sheet ${shown ? (good ? "good" : "bad") : ""}`} aria-live="polite"><div>
-        {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? <Meaning w={w} /> : <><bdi>{w.s}</bdi>{w.ar ? <> (<Meaning w={w} />)</> : null}</>}</p></div> : null}
+        {shown ? <div className="msg"><strong><Icon name={good ? "check" : "cross"} />{good ? "صحيح" : "الإجابة الصحيحة"}</strong><p>{good ? <Meaning w={w} /> : <><bdi>{w.s}</bdi>{w.ar ? <>، <Meaning w={w} /></> : null}</>}</p></div> : null}
         {shown ? <button className={`btn ${good ? "c-green" : "c-red"}`} onClick={next}>متابعة</button> : <button className="btn" disabled={!pick} onClick={check}>تحقّق</button>}
       </div></footer>}>
       <h1 className="qtext" dir="ltr" style={{ fontSize: 34, display: "flex", alignItems: "center", gap: 12 }}><span data-say={`${w.id}.w`}><Rich text={w.w} words /></span><Say id={`z:${w.id}`} pieces={line(w).slice(0, 1)} /></h1>

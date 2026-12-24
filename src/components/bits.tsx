@@ -87,7 +87,12 @@ export function Why({ text }: { text?: string | null }) {
 /** the wrong word of a question struck out, and what belongs there */
 export const Fixed = ({ was, now, quiet }: { was?: string | null; now?: string; /** the line under it carries the mark for both */ quiet?: boolean }) => was && now ? <p className="fixed" dir="ltr"><span className="sr">التصحيح: </span><s>{was.replace(/[.,]$/, "").trim()}</s>{now === "-" ? <em dir="rtl">تُحذف</em> : <><i aria-hidden="true" /><b>{now}</b></>}{quiet ? null : <Ai what="تصحيح" />}</p> : null;
 /** the Arabic meaning of a word, marked when the source has none and it was written by AI */
-export const Meaning = ({ w }: { w: { ar: string | null; ai?: boolean } }) => <>{w.ar}{w.ar && w.ai ? <Ai /> : null}</>;
+/** Three words of the source whose printed meaning is not the one a dictionary gives: the pair stays as printed, with the usual meaning beside it. */
+const USUAL: Record<string, string> = { v020: "يعاني", v038: "متردد، لم يقرر", v051: "ينجز، يحقق" };
+export const Meaning = ({ w, mark = true }: { w: { id?: string; ar: string | null; ai?: boolean }; /** without the AI badge, where one line speaks for the whole list */ mark?: boolean }) => {
+  const usual = USUAL[w.id ?? ""];
+  return <>{w.ar}{w.ar && w.ai && mark ? <Ai /> : null}{usual ? <> (المعتاد: {usual}{mark ? <Ai /> : null})</> : null}</>;
+};
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export function confetti() {
