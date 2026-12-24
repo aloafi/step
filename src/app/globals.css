@@ -591,3 +591,5 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 .reading .brief { margin: -.45em 0 1.3em; padding: 10px 14px; border-radius: 14px; background: var(--canvas); font: 500 .94em/1.8 var(--body); text-align: right; animation: brief .32s cubic-bezier(.2, .8, .3, 1) both; } .reading h3 + .brief { margin-top: -4px; } .reading .brief:last-child { margin-bottom: 0; } @keyframes brief { from { opacity: 0; transform: translateY(-8px); } } .reading.live .brief { opacity: .6; }
 /* where a search result was found */
 .found .bar .name bdi { display: block; text-align: left; } .found .bar .name small { margin-top: 3px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .hit > span small { display: block; margin-top: 4px; }
+/* where a passage's text comes from, or that the source has none */
+.whence { margin: 0 4px 12px; font-size: 14px; color: var(--mute); text-align: right; } .whence bdi { font-weight: 700; color: var(--ink); } .no-text { margin: 0 10px 14px; font-size: 13px; color: var(--mute); white-space: nowrap; }

@@ -48,6 +48,7 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
   return (
     <>
       <Title className={`ptitle h${tone % 8}`} dir="auto">{passageTitle(p)}</Title>
+      {p.from ? <p className="whence" dir="rtl">نص القطعة نفسها من <bdi>{p.from}</bdi></p> : null}
       {p.audio ? <audio controls preload="none" src={p.audio} style={{ width: "100%", marginBottom: 14 }} /> : null}
       {lines.length ? <div className={`say-row stick ${on ? "live" : ""}`}>{led ? null : <Say id={id} pieces={pieces} label="استمع للقطعة" bar resume />}
         {led ? <span className="pace"><button type="button" onClick={stop} aria-label="أوقف القراءة"><Icon name="stop" size={20} /></button><button type="button" disabled={ends[0]} onClick={() => setPace(-1)} aria-label="أبطأ">−</button><b aria-live="polite"><span key={voice.wpm}>{voice.wpm}</span><small>كلمة بالدقيقة</small></b><button type="button" disabled={ends[1]} onClick={() => setPace(1)} aria-label="أسرع">+</button></span>

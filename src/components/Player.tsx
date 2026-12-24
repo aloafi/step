@@ -261,6 +261,7 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
           {err ? <div className="warn" role="alert" dir="rtl">{err}</div> : null}
           <div key={q.id} className={back ? "turn back" : "turn"}>
           {!rich && passage && (passage.en || passage.ar) ? <span className={`chip h${pi % 8}`} dir="auto">{passageTitle(passage)}</span> : null}
+          {!rich && q.id[0] === "r" && q.p && qs[i - 1]?.p !== q.p ? <small className="no-text" dir="rtl">بلا نص في الملف</small> : null}
           {!q.ok ? <span className="chip" dir="rtl" style={{ marginInlineStart: 8 }}>الإجابة قيد المراجعة</span> : null}
           {(q.n ?? 0) >= 3 ? <span className="chip often" dir="rtl">{times(q.n!)}</span> : null}
           {redo ? <span className={`chip heal firm ${rev?.c ? "ok" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : "again"} size={16} />فرصة ثانية</span> : heal ? <span className={`chip heal ${rev?.c ? "ok" : q.again ? "firm" : ""}`} dir="rtl"><Icon name={rev?.c ? "check" : q.again ? "again" : "cross"} size={16} />{rev?.c ? (q.again ? "رسخ عندك" : "تجاوزته") : q.again ? "تثبيت" : "أخطأت فيه سابقًا"}{rev?.c ? <i aria-hidden="true">{Array.from({ length: 8 }, (_, n) => <b key={n} style={{ "--a": `${n * 45}deg` } as React.CSSProperties} />)}</i> : null}</span> : null}
