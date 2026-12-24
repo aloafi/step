@@ -594,3 +594,5 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 /* where a passage's text comes from, or that the source has none */
 .whence { margin: 0 4px 12px; font-size: 14px; color: var(--mute); text-align: right; } .whence bdi { font-weight: 700; color: var(--ink); } .no-text { margin: 0 10px 14px; font-size: 13px; color: var(--mute); white-space: nowrap; }
 .model .texts { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-weight: 700; color: #0a6fa8; white-space: nowrap; } [data-theme="dark"] .model .texts { color: #7fd0ff; } .bar .has-text { flex: none; display: grid; place-items: center; opacity: .72; }
+/* a word the source prints wrongly */
+.reading .slip { text-decoration: underline wavy #ff9600 1.5px; text-underline-offset: 4px; cursor: pointer; } .syn s { opacity: .55; font-weight: 500; text-decoration-thickness: 2px; margin-inline-end: 4px; }
