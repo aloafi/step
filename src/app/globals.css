@@ -610,3 +610,4 @@ html:not([data-new]) .first, html[data-new] .me.wait { display: none; } .first {
 .bars.ears { margin-top: 4px; } .ears .num { min-width: 42px; } .ears .bar { animation: ears .34s calc(var(--i) * .035s) cubic-bezier(.2, .8, .3, 1) both; } @keyframes ears { from { opacity: 0; transform: translateY(12px); } } .note .to-ear { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .comb-card .keys i, .ears .bar { animation: none; } }
 @media (min-width: 901px) { .passage-side .say-row.live { margin-inline: 0; } }
+.in-ar svg:only-child { display: block; margin: 0; }

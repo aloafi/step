@@ -32,6 +32,7 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
   const plain = (t?: string | null) => (t ?? "").toLowerCase().replace(/[^a-z0-9]/g, ""), twin = !!lines[0] && !!plain(p.en) && plain(lines[0].bits.join(" ")) === plain(p.en);
   const Title = page ? "h1" : "div";
   const on = voice.group === id, led = on && voice.silent, ends = paceEnds(voice.wpm);
+  useEffect(() => { if (!on && !ear) setHid(false); }, [on, ear]); // covered while listening only, unless that is what the student came for
   // silent reading: the light walks over the words at a speed the student chooses
   const [read, setRead] = useState(false);
   const walk = (from = 0) => { startTrace(); setRead(false); void lead(id, pieces, from).then((end) => { if (end) { setRead(true); sound.done(); } }); };
@@ -54,7 +55,7 @@ export default function PassageText({ p, tone, page = false, clue, gist, paras, 
       {lines.length ? <div className={`say-row stick ${on ? "live" : ""}`}>{led ? null : <Say id={id} pieces={pieces} label="استمع للقطعة" bar resume />}
         {led ? <span className="pace"><button type="button" onClick={stop} aria-label="أوقف القراءة"><Icon name="stop" size={20} /></button><button type="button" disabled={ends[0]} onClick={() => setPace(-1)} aria-label="أبطأ">−</button><b aria-live="polite"><span key={voice.wpm}>{voice.wpm}</span><small>كلمة بالدقيقة</small></b><button type="button" disabled={ends[1]} onClick={() => setPace(1)} aria-label="أسرع">+</button></span>
           : on || hid ? null : <button type="button" className={`walk ${read ? "done" : ""}`} onClick={() => walk()} aria-label="درّب سرعة قراءتك"><Icon name={read ? "check" : "walk"} size={22} /></button>}
-        {ear ? <button type="button" className={`size in-ar ${hid ? "" : "on"}`} aria-pressed={!hid} onClick={() => setHid(!hid)}><Icon name="eye" size={18} />النص</button> : null}
+        {ear || (on && !led) ? <button type="button" className={`size in-ar ${ear && !hid ? "on" : ""}`} aria-pressed={!hid} aria-label={hid ? "أظهر النص" : "أخفِ النص واسمع فقط"} onClick={() => setHid(!hid)}><Icon name={hid ? "eye" : "veil"} size={ear ? 18 : 22} />{ear ? "النص" : null}</button> : null}
         {!hid && hold !== undefined && (p.text ?? "").trim().length > 200 ? <button type="button" className={`size in-ar ${ar.state}`} aria-pressed={ar.state === "on"} aria-label="خلاصة كل فقرة بالعربي" onPointerDown={ar.soon} onClick={ar.toggle}>بالعربي</button> : null}
         {hid ? null : <button type="button" className="size" onClick={grow} aria-label={`حجم الخط ${size + 1} من 4`}>Aa</button>}{hid ? null : on && !led ? <small dir="rtl">اضغط أي جملة لتقرأ منها</small> : ar.state === "on" ? <small dir="rtl">خلاصة كل فقرة تحتها <Ai what="خلاصة" /></small> : ar.state === "lost" ? <small dir="rtl" role="status">ما وصلت الخلاصة، اضغط مرة ثانية</small> : asks && !on && hold !== undefined ? <small dir="rtl" className={asks}>اضغط أي كلمة صعبة لمعناها</small> : null}</div> : null}
       {p.text || p.figs.length ? (
