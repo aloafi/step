@@ -63,28 +63,31 @@ export const usePref = (k: Pref) => useSyncExternalStore((f) => { prefEars.add(f
 /** Writes that are still on their way. Anything that reads progress waits for them first. */
 const pending = new Set<Promise<unknown>>();
 export function save<T>(p: Promise<T>): Promise<T> { pending.add(p); const off = () => void pending.delete(p); p.then(off, off); return p; }
-export const settled = () => Promise.allSettled([...pending]);
+/** what a lost connection left behind goes first, unless a set is being solved: the player sends its own */
+export const settled = async () => { if (!open.sets) await repay(); return Promise.allSettled([...pending]); };
 
-/** Answers that could not leave the device yet. They are written down, so closing the page does not lose them, and go out the next time the site is open and connected. */
-type Owed = [attempt: string, question: string, body: object];
+/** What could not leave the device: answers, ratings, saved questions. It is written down, so closing the page does not lose it, and goes out the next time the site is open and connected. */
+type Owed = [key: string, fn: string, body: object];
 const owedKey = "step-owed";
 const debts = (): Owed[] => { try { return JSON.parse(localStorage.getItem(owedKey) ?? "[]"); } catch { return []; } };
 const book = (d: Owed[]) => { try { if (d.length) localStorage.setItem(owedKey, JSON.stringify(d)); else localStorage.removeItem(owedKey); } catch {} };
-export const paid = (attempt: string, question: string) => { const d = debts(); if (d.length) book(d.filter((x) => x[0] !== attempt || x[1] !== question)); };
-export const owe = (attempt: string, question: string, body: object) => { paid(attempt, question); book([...debts(), [attempt, question, body]]); };
+export const paid = (key: string) => { const d = debts(); if (d.length) book(d.filter((x) => x[0] !== key)); };
+export const owe = (...x: Owed) => { paid(x[0]); book([...debts(), x]); };
 let paying: Promise<void> | null = null;
-/** how many sets are being solved in this tab: the player sends its own */
+/** how many sets are being solved in this tab */
 export const open = { sets: 0 };
 export function repay(): Promise<void> {
   if (!debts().length) return Promise.resolve();
   return (paying ??= save((async () => {
-    for (const [a, q, body] of debts()) {
-      if (!debts().some((x) => x[0] === a && x[1] === q)) continue; // answered again meanwhile
-      try { await student("answer", { p_attempt: a, p_question: q, ...body }); paid(a, q); }
-      catch (e) { if (!(e as { final?: boolean }).final) return; paid(a, q); } // refused for good: that set is closed
+    for (const [key, fn, body] of debts()) {
+      if (!debts().some((x) => x[0] === key)) continue; // done again meanwhile
+      try { await student(fn, body); paid(key); }
+      catch (e) { if (!(e as { final?: boolean }).final) return; paid(key); } // refused for good, such as an answer to a closed set
     }
   })()).finally(() => { paying = null; }));
 }
+/** a small write that is never lost; it fails only when the server refuses it */
+const sure = (key: string, fn: string, body: object) => save(student(fn, body)).then(() => paid(key), (e: { final?: boolean }) => { if (e.final) throw e; owe(key, fn, body); });
 
 export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = [], known: T | null = null) {
   const [data, set] = useState<T | null>(known);
@@ -134,7 +137,7 @@ const listen = (f: () => void) => {
 export const useKept = (id: string) => useSyncExternalStore(listen, () => !!kept?.has(id), () => false);
 export function keep(id: string, on: boolean) {
   const put = (v: boolean) => { kept = new Set(kept ?? []); if (v) kept.add(id); else kept.delete(id); if (board) board = { ...board, saved: [...kept] }; tell(); };
-  put(on); void save(student("set_saved", { p_question: id, p_on: on })).catch(() => put(!on));
+  put(on); void sure(`s:${id}`, "set_saved", { p_question: id, p_on: on }).catch(() => put(!on));
 }
 /** the practice set played last, so its result can offer another round */
 let loose = "";
@@ -177,15 +180,15 @@ export const loadDaily = async (): Promise<Word[]> => (await Promise.all([hasOwn
 export function keepWord(word: string, on: boolean, example = "") {
   if (on) owns(true);
   if (mine) mine = on ? [{ w: word, ex: example || null, lvl: 0, x: 0, d: null }, ...mine.filter((m) => m.w !== word)] : mine.filter((m) => m.w !== word);
-  return save(student("keep_word", { p_word: word, p_on: on, p_example: example.slice(0, 320) }));
+  return sure(`k:${word}`, "keep_word", { p_word: word, p_on: on, p_example: example.slice(0, 320) });
 }
 /** same rule as the database */
 export function rateWord(w: Word, ok: boolean) {
   if (w.id.startsWith(OWN)) {
     mine = mine?.map((m) => (OWN + m.w === w.id ? { ...m, lvl: ok ? Math.min(5, m.lvl + 1) : 0, x: m.x + (ok ? 0 : 1), d: 0 } : m)) ?? null;
-    return void save(student("rate_my_word", { p_word: w.w, p_ok: ok })).catch(() => {});
+    return void sure(`m:${w.w}`, "rate_my_word", { p_word: w.w, p_ok: ok }).catch(() => {});
   }
   words = words?.map((x) => (x.id === w.id ? { ...x, seen: true, d: 0, lvl: ok ? (x.seen ? Math.min(5, x.lvl + 1) : 1) : 0, x: x.x + (ok ? 0 : 1) } : x)) ?? null;
   rated++; if (words) keepWords();
-  void save(student("rate_vocab", { p_id: w.id, p_ok: ok })).catch(() => {});
+  void sure(`v:${w.id}`, "rate_vocab", { p_id: w.id, p_ok: ok }).catch(() => {});
 }

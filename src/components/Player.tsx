@@ -154,11 +154,11 @@ export default function Player({ modelId, mode, passageId = null, passages, ques
   const keep = useCallback((id: string, body: object, undo: () => void) => {
     latest.current.set(id, body); held.current.delete(id);
     send(id, body).then(() => {
-      if (latest.current.get(id) === body) { lost.current.delete(id); void server.current?.then((a) => paid(a.id, id)); }
+      if (latest.current.get(id) === body) { lost.current.delete(id); void server.current?.then((a) => paid(`${a.id}:${id}`)); }
       if (!held.current.size) { setAway((a) => (a === "off" ? "back" : a)); setErr((x) => (x === AWAY ? "" : x)); }
     }, (e: { final?: boolean }) => {
       if (latest.current.get(id) !== body) return;
-      if (e.final) { undo(); lost.current.add(id); setErr(LOST); } else { held.current.set(id, body); setAway("off"); void server.current?.then((a) => owe(a.id, id, { ...body, p_time: spent.current() }), () => {}); }
+      if (e.final) { undo(); lost.current.add(id); setErr(LOST); } else { held.current.set(id, body); setAway("off"); void server.current?.then((a) => owe(`${a.id}:${id}`, "answer", { p_attempt: a.id, p_question: id, p_time: spent.current(), ...body }), () => {}); }
     });
   }, [send]);
   const resend = useCallback(() => { for (const [id, body] of [...held.current]) keep(id, body, () => note(id, null)); return settled(); }, [keep, note]);
